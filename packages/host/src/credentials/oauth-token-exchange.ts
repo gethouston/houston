@@ -154,7 +154,7 @@ export async function exchangeRefreshToken(
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     const message = `OAuth refresh failed (${res.status}) for ${cred.provider}: ${body.slice(0, 200)}`;
-    const code = oauthErrorCode(body);
+    const code = oauthErrorCode(body)?.toLowerCase() ?? null;
     // A 5xx/429 gets no retry either: the endpoint may have consumed the grant
     // before failing, and a second POST would spend a token we no longer hold.
     if (

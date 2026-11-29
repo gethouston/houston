@@ -179,6 +179,15 @@ test("a 401 refresh_token_expired is terminal: the ChatGPT login reached its lif
   expect((err as RefreshRejectedError).status).toBe(401);
 });
 
+test("a terminal code matches whatever its case", async () => {
+  stubFetch([
+    reject(401, JSON.stringify({ error: { code: "REFRESH_TOKEN_EXPIRED" } })),
+  ]);
+  const err = await refreshError();
+  expect(err).toBeInstanceOf(RefreshRejectedError);
+  expect((err as RefreshRejectedError).code).toBe("refresh_token_expired");
+});
+
 test("a 401 naming an unrecognised code is NOT terminal", async () => {
   stubFetch([reject(401, JSON.stringify({ error: { code: "edge_hiccup" } }))]);
   const err = await refreshError();
