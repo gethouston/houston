@@ -507,6 +507,14 @@
     "classification": "sdk"
   },
   {
+    "pattern": "/v1/integrations/composio/actions/{slug}",
+    "methods": [
+      "GET"
+    ],
+    "classification": "internal-sandbox",
+    "reason": "the file leg of an integration execute: the engine host (a cloud pod or the desktop sidecar) calls it through RemoteIntegrationProvider while it stages a workspace file for an action; no client and no SDK method issues it"
+  },
+  {
     "pattern": "/v1/integrations/composio/connections",
     "methods": [
       "GET"
@@ -1249,6 +1257,14 @@
       "POST"
     ],
     "classification": "sdk"
+  },
+  {
+    "pattern": "/v1/integrations/composio/files/upload-request",
+    "methods": [
+      "POST"
+    ],
+    "classification": "internal-sandbox",
+    "reason": "the file leg of an integration execute: the engine host (a cloud pod or the desktop sidecar) calls it through RemoteIntegrationProvider while it stages a workspace file for an action; no client and no SDK method issues it"
   },
   {
     "pattern": "/v1/integrations/composio/search",
