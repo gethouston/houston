@@ -1,5 +1,5 @@
 /**
- * The model renames of the open-catalog OpenCode gateways, spread into
+ * The model renames of catalog-driven providers, spread into
  * `MODEL_ALIASES` (`./model-aliases.ts`). A dependency-free LEAF, reached
  * through the `@houston/domain/model-aliases-gateways` subpath for the same
  * plain `node --experimental-strip-types` reason as its parent.
@@ -9,6 +9,47 @@
  * this table, is the authority on what it routes.
  */
 export const GATEWAY_MODEL_ALIASES = {
+  // pi 1.7.0 dropped Sonnet 4 profiles. Global 4.6 keeps the same price;
+  // EU/US 4.6 cost more, so those pins use their cheaper Sonnet 5.5 profile.
+  // Japan Opus 5.5 costs less than Opus 5 and keeps the geography. No rename
+  // crosses a geography for APAC Sonnet 4, EU Fable 5 or Japan Sonnet 5.
+  "amazon-bedrock": {
+    "global.anthropic.claude-sonnet-4-20250514-v1:0":
+      "global.anthropic.claude-sonnet-4-6",
+    "eu.anthropic.claude-sonnet-4-20250514-v1:0":
+      "eu.anthropic.claude-sonnet-5-5",
+    "us.anthropic.claude-sonnet-4-20250514-v1:0":
+      "us.anthropic.claude-sonnet-5-5",
+    "jp.anthropic.claude-opus-5": "jp.anthropic.claude-opus-5-5",
+  },
+  // pi 1.7.0 replaces Qwen 4 previews with GA on each SAME plan.
+  // pi 1.6.0 dropped the Team plan's `deepseek-v4-flash` for its dated
+  // `deepseek-v4-flash-0731` row: the same window, output cap and levels on the
+  // same plan. `deepseek-v3.2` gets no row: its successors are a newer family.
+  "qwen-token-plan": {
+    "deepseek-v4-flash": "deepseek-v4-flash-0731",
+    "qwen4-max-preview": "qwen4-max",
+  },
+  "qwen-token-plan-cn": {
+    "deepseek-v4-flash": "deepseek-v4-flash-0731",
+    "qwen4-max-preview": "qwen4-max",
+  },
+  // Individual has no Team-only DeepSeek rename.
+  "qwen-token-plan-individual": { "qwen4-max-preview": "qwen4-max" },
+  "qwen-token-plan-individual-cn": { "qwen4-max-preview": "qwen4-max" },
+  // pi 1.7.0 dropped these Workers rows. Flash 4.1 is cheaper than Flash 4;
+  // GLM 5.3 keeps 5.2's price. The AI Gateway spells the same rows with its
+  // workers-ai/ prefix, which must stay on that gateway's transport.
+  "cloudflare-workers-ai": {
+    "@cf/deepseek-ai/deepseek-v4-flash-0731":
+      "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    "@cf/zai-org/glm-5.2": "@cf/zai-org/glm-5.3",
+  },
+  "cloudflare-ai-gateway": {
+    "workers-ai/@cf/deepseek-ai/deepseek-v4-flash-0731":
+      "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    "workers-ai/@cf/zai-org/glm-5.2": "workers-ai/@cf/zai-org/glm-5.3",
+  },
   // `mimo-v2.5-free` is `mimo-v2.6-flash-free` in pi 0.87.1: the same free
   // tier (zero cost, text+image, 200k window), so the map holds the tier.
   // pi 1.4.0 dropped `claude-sonnet-4`; Sonnet 4.6 costs the same per token.
