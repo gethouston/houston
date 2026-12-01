@@ -131,11 +131,6 @@ export const MODEL_ALIASES: Partial<
   nvidia: {
     "openai/gpt-oss-20b": "minimaxai/minimax-m3.1-flash",
   },
-  // pi 1.6.0 dropped the Team plan's `deepseek-v4-flash` for its dated
-  // `deepseek-v4-flash-0731` row: the same window, output cap and levels on the
-  // same plan. `deepseek-v3.2` gets no row: its successors are a newer family.
-  "qwen-token-plan": { "deepseek-v4-flash": "deepseek-v4-flash-0731" },
-  "qwen-token-plan-cn": { "deepseek-v4-flash": "deepseek-v4-flash-0731" },
   // pi 1.6.1 dropped a dated Large 4 snapshot and the undated Medium 3.5 id;
   // each successor is the same model at the same price. Nemo and Pixtral 12B
   // land on Ministral 8B: the same price, and it takes images like Pixtral.
