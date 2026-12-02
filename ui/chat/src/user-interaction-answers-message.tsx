@@ -18,6 +18,7 @@ interface UserInteractionAnswersMessageProps {
 export function UserInteractionAnswersMessage({
   payload,
 }: UserInteractionAnswersMessageProps) {
+  if (payload.lines.length === 0) return null;
   return (
     <div className="flex max-w-md flex-col items-end">
       <div className="inline-block max-w-full divide-y divide-line/50 rounded-2xl bg-chip px-4 py-1 text-left">

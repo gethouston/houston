@@ -1,9 +1,14 @@
-import type {
-  InteractionAnswerLine,
-  InteractionAnswersPayload,
-} from "@houston-ai/chat";
-import { isAutoContinueMessage } from "./auto-continue-message.ts";
-import { composeInteractionReply } from "./interaction-reply.ts";
+import { isAutoContinue as isAutoContinueMessage } from "@houston/protocol/auto-continue";
+import { skippedQuestionNames } from "./interaction-question-skips";
+import { composeInteractionReply } from "./interaction-reply";
+
+interface InteractionAnswerLine {
+  question?: string;
+  answer: string;
+}
+interface InteractionAnswersPayload {
+  lines: InteractionAnswerLine[];
+}
 
 const MARKER_PREFIX = "<!--houston:interaction-answers ";
 const MARKER_SUFFIX = "-->";
@@ -12,11 +17,8 @@ const MARKER_SUFFIX = "-->";
  * The interaction reply, wrapped so the transcript can render the answers as a
  * structured Q&A card instead of an undifferentiated text bubble.
  *
- * Takes the SAME inputs as {@link composeInteractionReply} and delegates to it
- * for the flat body the model reads — behavior for the agent is unchanged. On
- * top it carries the SAME information in a structured `InteractionAnswersPayload`
- * (decoded + rendered by `@houston-ai/chat`) behind an HTML-comment marker,
- * exactly like the Skill marker.
+ * Delegates the model-facing body to {@link composeInteractionReply} and carries
+ * the same answers and outcomes in a structured receipt behind the marker.
  *
  * A hidden auto-continue sequence (connect-only / signin-only, no questions)
  * never renders a user bubble, so there is nothing to structure-render: the
@@ -33,6 +35,9 @@ export function encodeInteractionAnswersMessage(
     question: a.question,
     answer: a.answer,
   }));
+  const skipped = skippedQuestionNames(args);
+  if (skipped.length > 0)
+    lines.push({ answer: args.skippedQuestionsLine(skipped) });
   if (args.signedIn) lines.push({ answer: args.signedInLine });
   if (args.signinSkipped) lines.push({ answer: args.skippedSigninLine });
   if (args.signinDeclineText != null)

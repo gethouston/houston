@@ -175,7 +175,6 @@ export function buildProvider(
     name: override?.name ?? piProvider.name,
     subtitle: override?.subtitle ?? "",
     installUrl: override?.installUrl ?? "",
-    cost: override?.cost ?? "",
     models,
     hiddenModels,
     defaultModel: defaultModelFor(finalId, models),

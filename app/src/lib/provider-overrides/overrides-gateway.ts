@@ -8,8 +8,6 @@ export const GATEWAY_OVERRIDES: Record<string, ProviderOverride> = {
   opencode: {
     name: "OpenCode Zen",
     subtitle: "Curated frontier models",
-    description: "Curated frontier coding models, one key.",
-    cost: "Pay as you go",
     installUrl: "https://opencode.ai/auth",
     apiKeyUrl: "https://opencode.ai/auth",
     models: {
@@ -38,8 +36,6 @@ export const GATEWAY_OVERRIDES: Record<string, ProviderOverride> = {
   "opencode-go": {
     name: "OpenCode Go",
     subtitle: "Open coding models",
-    description: "Open coding models on a flat monthly plan.",
-    cost: "$10 / month",
     billing: "subscription",
     installUrl: "https://opencode.ai/auth",
     apiKeyUrl: "https://opencode.ai/auth",
@@ -64,8 +60,6 @@ export const GATEWAY_OVERRIDES: Record<string, ProviderOverride> = {
   openrouter: {
     name: "OpenRouter",
     subtitle: "Any model, one key",
-    description: "Any model from one key.",
-    cost: "Free models, then pay as you go",
     installUrl: "https://openrouter.ai",
     apiKeyUrl: "https://openrouter.ai/settings/keys",
     models: {

@@ -20,6 +20,7 @@ import {
   encodeAutoContinue,
   isAutoContinue,
 } from "@houston/protocol/auto-continue";
+import { isEmptyInteractionAnswersMessage } from "@houston/wire-types/interaction-answers";
 
 /** Wrap agent-bound text so the transcript can recognize and hide it. */
 export function encodeAutoContinueMessage(text: string): string {
@@ -32,13 +33,17 @@ export function isAutoContinueMessage(content: string): boolean {
 }
 
 /**
- * Drop auto-continue user messages from a feed before it is rendered. Only
+ * Drop auto-continue messages and historical empty receipts before rendering. Only
  * `user_message` turns qualify — an assistant/tool item is never an
  * auto-continue, even if its content somehow started with the marker.
  */
 export function filterAutoContinueFeedItems(items: FeedItem[]): FeedItem[] {
   return items.filter(
     (item) =>
-      !(item.feed_type === "user_message" && isAutoContinueMessage(item.data)),
+      !(
+        item.feed_type === "user_message" &&
+        (isAutoContinueMessage(item.data) ||
+          isEmptyInteractionAnswersMessage(item.data))
+      ),
   );
 }

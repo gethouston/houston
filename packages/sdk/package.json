@@ -158,6 +158,14 @@
     "./compute-quiet": {
       "types": "./src/modules/compute-quiet.ts",
       "import": "./src/modules/compute-quiet.ts"
+    },
+    "./turns/interaction-answers": {
+      "types": "./src/modules/turns/interaction-answers-marker.ts",
+      "import": "./src/modules/turns/interaction-answers-marker.ts"
+    },
+    "./turns/interaction-reply": {
+      "types": "./src/modules/turns/interaction-reply.ts",
+      "import": "./src/modules/turns/interaction-reply.ts"
     }
   },
   "files": [

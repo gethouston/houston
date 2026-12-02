@@ -107,6 +107,8 @@ describe("providerBrandKey", () => {
 
   it("draws a real models.dev mark for every covered provider id", () => {
     for (const id of [
+      "baseten",
+      "radius",
       "anthropic",
       "cohere",
       "meta",
@@ -194,10 +196,10 @@ describe("monogramText", () => {
 // keys the registry binds. (Registry lives in the .tsx; this asserts the count
 // the map file publishes so a stray key addition is caught here too.)
 describe("BRAND_KEYS", () => {
-  it("has the expected 30 real brand marks", () => {
+  it("has the expected 32 real brand marks", () => {
     // 27 straight from models.dev's per-provider endpoint, plus meta (its
     // `llama` art), qwen (its `alibaba` art), and cohere.
-    strictEqual(BRAND_KEYS.size, 30);
+    strictEqual(BRAND_KEYS.size, 32);
   });
 
   it("covers the providers sourced from models.dev", () => {

@@ -1370,9 +1370,14 @@ test("skips a question from the footer's unified Skip", async ({
   // The decline lives in the footer now, not as a pill inside the input.
   await page.getByRole("button", { name: /Skip/ }).click();
 
+  // The skip is sent as a user reply naming the skipped question, so the
+  // agent doesn't ask it again; the question text lives on only in that reply.
   await expect(
-    page.getByText("Anything special I should know about the trip?"),
-  ).toHaveCount(0);
+    page
+      .locator(".is-user")
+      .filter({ hasText: "I skipped these without answering" }),
+  ).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
   await expect(page.getByPlaceholder(FOLLOW_UP_PLACEHOLDER)).toBeVisible({
     timeout: 15_000,
   });

@@ -79,7 +79,6 @@ const OPENCODE_ACCOUNT: ProviderInfo = {
   name: "OpenCode",
   subtitle: "Zen models or the Go subscription, one key",
   installUrl: "https://opencode.ai/auth",
-  cost: "Pay as you go, or $10 / month with Go",
   auth: "apiKey",
   apiKeyUrl: "https://opencode.ai/auth",
   gatewayIds: ["opencode", "opencode-go"],

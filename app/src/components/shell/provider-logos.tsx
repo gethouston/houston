@@ -17,6 +17,7 @@ import {
   monogramText,
   providerBrandKey,
 } from "./provider-logo-map.ts";
+import { BasetenLogo, RadiusLogo } from "./provider-marks-catalog.tsx";
 import {
   MistralLogo,
   MoonshotLogo,
@@ -53,6 +54,8 @@ import {
 
 /** The one place a `BrandKey` binds to its mark. Exhaustive by construction. */
 const BRAND_LOGOS: Record<BrandKey, (props?: LogoProps) => ReactElement> = {
+  baseten: BasetenLogo,
+  radius: RadiusLogo,
   anthropic: AnthropicLogo,
   cohere: CohereLogo,
   meta: MetaLogo,

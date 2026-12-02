@@ -11,51 +11,29 @@
  */
 
 import type { ChatProcessSegment } from "./chat-process-groups";
+import type {
+  ChatActionBrand,
+  ChatProcessLabels,
+} from "./chat-process-labels.ts";
+import {
+  countTrailingRepeats,
+  integrationActionOf,
+  repeatedLabel,
+} from "./chat-process-tools";
 import type { CommandActivity } from "./command-activity.ts";
 import { commandActivityOf } from "./command-activity.ts";
 import type { ToolEntry } from "./feed-to-messages";
-import { getToolActionLabel, toolShortName } from "./tool-labels.ts";
+import { getToolActionLabel } from "./tool-labels.ts";
 
-/**
- * A resolved integration action for the header's branded row: the app's display
- * NAME, its LOGO (when the catalog carried one), and the humanized action in
- * present tense ("Sending email"). Resolved by the app — `ui/chat` stays
- * Composio-unaware — and rendered as the logo (in the helmet's icon slot)
- * followed by `{name} · {actionLabel}`. A missing `logoUrl` falls back to the
- * Houston helmet, never a broken image.
- */
-export interface ChatActionBrand {
-  name: string;
-  logoUrl?: string;
-  /** A glyph standing in for a brand logo when the integration has none:
-   *  `"tool"` renders a wrench (custom API/MCP integrations, HOU-1049).
-   *  Takes precedence over `logoUrl`; absent → logo, else the helmet. */
-  icon?: "tool";
-  actionLabel: string;
-  /** The past-tense counterpart of `actionLabel` ("Sent email"), for surfaces
-   *  that report a COMPLETED action — the turn-end "Updates made" rows
-   *  (PRODUCT-1196). Optional and additive; absent falls back to
-   *  `actionLabel`. */
-  doneLabel?: string;
-}
+export {
+  countTrailingRepeats,
+  integrationActionOf,
+} from "./chat-process-tools";
 
-export interface ChatProcessLabels {
-  /**
-   * Shimmer label while the mission runs but hasn't reached its first tool yet
-   * (the opening planning / reasoning). e.g. "Thinking..."
-   */
-  active?: string;
-  /** Settled label once the mission ends and the log collapses. e.g. "Mission log". */
-  complete?: string;
-  /**
-   * Resolves a Composio action slug (e.g. `GMAIL_SEND_EMAIL`) to the app's
-   * presentational brand for the branded header row. App-supplied (the catalog
-   * lives app-side); returns `undefined` when the current tool isn't a
-   * resolvable integration action, and the header falls back to the plain tool
-   * verb. Read-only — no connect side effects.
-   */
-  resolveActionBrand?: (action: string) => ChatActionBrand | undefined;
-}
+export type {
+  ChatActionBrand,
+  ChatProcessLabels,
+} from "./chat-process-labels.ts";
 
 const DEFAULTS = {
   active: "Thinking...",
@@ -92,21 +70,6 @@ export function getCurrentActionToolName(
 }
 
 /**
- * The Composio action slug of an `integration_execute` tool call, or undefined
- * for any other tool. The action lives in `input.action` (the entry may arrive
- * MCP-prefixed — `toolShortName` strips that). Tolerates a malformed input
- * (null, non-object, missing / non-string / empty `action`) by returning
- * undefined, so a half-streamed call never drives a branded row.
- */
-export function integrationActionOf(tool: ToolEntry): string | undefined {
-  if (toolShortName(tool.name) !== "integration_execute") return undefined;
-  const input = tool.input;
-  if (!input || typeof input !== "object") return undefined;
-  const action = (input as { action?: unknown }).action;
-  return typeof action === "string" && action.length > 0 ? action : undefined;
-}
-
-/**
  * The single status line's text. While active it names the current tool in
  * present tense ("Reading file"); before the first tool runs it reads the
  * active "Thinking..." label; once settled it reads the complete label. It
@@ -122,12 +85,17 @@ export function buildProcessHeaderLabel(opts: {
   if (!isActive) return labels?.complete ?? DEFAULTS.complete;
   const name = getCurrentActionToolName(segments);
   if (!name) return labels?.active ?? DEFAULTS.active;
-  return getToolActionLabel(name, false, toolLabels);
+  return getToolActionLabel(
+    name,
+    false,
+    toolLabels ?? labels?.toolLabels,
+    labels?.defaultActive,
+  );
 }
 
 /**
  * Header text for a classified command activity, mirroring the branded row's
- * `{name} · {action}` shape (HOU-1048). English-only like the tool verbs.
+ * `{name} · {action}` shape, used when no localized label was supplied.
  */
 export function activityLabel(activity: CommandActivity): string {
   if (activity.kind === "python") return "Python · Running code";
@@ -137,59 +105,15 @@ export function activityLabel(activity: CommandActivity): string {
 }
 
 /**
- * Identity used to fold consecutive identical steps into one "xN" header row
- * (PRODUCT-1226): two tools are "the same activity" when they would render the
- * same header line — the same integration action, the same classified command
- * activity, or the same tool verb. Coarser than input equality on purpose:
- * creating 27 different Linear issues is one repeated activity.
- */
-function toolRepeatKey(tool: ToolEntry): string {
-  const action = integrationActionOf(tool);
-  if (action) return `integration:${action}`;
-  const activity = commandActivityOf(tool);
-  if (activity) {
-    return activity.kind === "web" ? `web:${activity.host ?? ""}` : "python";
-  }
-  return `tool:${toolShortName(tool.name).toLowerCase()}`;
-}
-
-/**
- * How many trailing consecutive tools (across segment boundaries) share the
- * current tool's activity identity. 0 when no tool has run; a different
- * activity in between resets the run — the counter narrates "the SAME step,
- * again", never a total.
- */
-export function countTrailingRepeats(segments: ChatProcessSegment[]): number {
-  const tools = segments.flatMap((segment) => segment.tools);
-  if (tools.length === 0) return 0;
-  const key = toolRepeatKey(tools[tools.length - 1]);
-  let count = 0;
-  for (let i = tools.length - 1; i >= 0; i--) {
-    if (toolRepeatKey(tools[i]) !== key) break;
-    count++;
-  }
-  return count;
-}
-
-/** The " x3" suffix for a repeated activity; empty until the second repeat. */
-function repeatSuffix(count: number): string {
-  return count > 1 ? ` x${count}` : "";
-}
-
-/**
  * The header content and its left-icon intent, picked purely so the component
  * only reads the `kind`:
- * - `brand` — the current tool is a resolvable `integration_execute`: the app
- *   logo replaces the helmet + `{name} · {actionLabel}`, plus " x{count}" when
- *   the same action just ran `count` ≥ 2 times in a row (PRODUCT-1226).
- * - `activity` — a `bash`/`run_code` call classified as web or Python
- *   (HOU-1048): globe / Python glyph + "Browsing the web · {host}" /
- *   "Python · Running code". `label` already carries the repeat suffix.
- * - `tool` — any other running tool: `toolName` lets the component reuse the
- *   mission-log per-tool icon (helmet when the name isn't mapped) + the verb,
- *   with the repeat suffix baked into `label`.
- * - `text` — helmet + label: the active "Thinking..." gap and the settled
- *   "Mission log".
+ * - `brand`: a resolvable `integration_execute`. The app logo replaces the
+ *   helmet beside `{name} · {actionLabel}`, with a repeat count (PRODUCT-1226).
+ * - `activity`: a `bash`/`run_code` call classified as web or Python (HOU-1048).
+ *   The globe / Python glyph accompanies a label that includes repeats.
+ * - `tool`: any other running tool. `toolName` selects its mission-log icon
+ *   (helmet when unmapped); `label` includes repeats.
+ * - `text`: helmet plus the opening "Thinking..." or settled "Mission log".
  */
 export type ProcessHeader =
   | { kind: "brand"; brand: ChatActionBrand; count: number }
@@ -199,11 +123,10 @@ export type ProcessHeader =
 
 /**
  * PRODUCT-1226: while the turn is active and ANY tool has run, the header
- * always names that latest task (sticky across the reasoning gaps, HOU-448) —
- * the playful astronaut phrases never play here. They belong to the standalone
- * connecting indicator alone, which is suppressed the whole time an active log
- * trails (HOU-471), so the user watching a working agent always sees the task,
- * not a joke.
+ * always names that latest task (sticky across reasoning gaps, HOU-448).
+ * Astronaut phrases belong to the standalone connecting indicator alone,
+ * suppressed while an active log trails (HOU-471). A working agent's header
+ * always names its task, never a joke.
  */
 export function buildProcessHeader(opts: {
   isActive: boolean;
@@ -228,12 +151,16 @@ export function buildProcessHeader(opts: {
         return {
           kind: "activity",
           activity,
-          label: activityLabel(activity) + repeatSuffix(count),
+          label: repeatedLabel(
+            labels?.activityLabel?.(activity) ?? activityLabel(activity),
+            count,
+            labels,
+          ),
         };
       }
       return {
         kind: "tool",
-        label: buildProcessHeaderLabel(opts) + repeatSuffix(count),
+        label: repeatedLabel(buildProcessHeaderLabel(opts), count, labels),
         toolName: tool.name,
       };
     }

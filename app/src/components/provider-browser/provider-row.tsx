@@ -73,7 +73,7 @@ export function ProviderRow({
               <span className="font-medium text-ink">
                 {t("card.models", { count: modelCount })}
               </span>
-              {" · "}
+              {description && " · "}
             </>
           )}
           {description}

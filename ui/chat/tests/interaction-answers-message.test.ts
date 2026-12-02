@@ -93,10 +93,10 @@ describe("decodeInteractionAnswersMessage", () => {
     );
   });
 
-  it("returns null when lines is an empty array", () => {
-    assert.equal(
+  it("recognizes a skipped receipt with no lines", () => {
+    assert.deepEqual(
       decodeInteractionAnswersMessage(marker(JSON.stringify({ lines: [] }))),
-      null,
+      { lines: [] },
     );
   });
 });

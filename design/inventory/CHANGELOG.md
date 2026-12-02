@@ -3,6 +3,19 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
+## v159 - 2026-12-02
+
+Partial question skips name each unanswered question without granting permission.
+Historical empty receipts are hidden before rows and sender runs are built and
+never enter the conversation map. Registered product tools have localized active
+and completed labels; processing and unknown-tool defaults use process fields.
+
+## v158 - 2026-12-02
+
+Tool activity labels, completed verbs, browser activity and repeat counts use the
+app locale. Unknown tools show a generic localized step label. Question skips
+send a readable receipt through the SDK; historical empty receipts render nothing.
+
 ## v157 - 2026-11-22
 
 The system message has a files-not-saved state: after a reply, a centered note

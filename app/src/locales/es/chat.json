@@ -128,7 +128,8 @@
     "notNow": "Ahora no",
     "collapse": "Contraer interacción",
     "expand": "Expandir interacción",
-    "esc": "Esc"
+    "esc": "Esc",
+    "skippedQuestionsLine": "Omití estas preguntas sin responder: {{questions}}. No vuelvas a preguntarlas y considera que no autoricé nada de lo que pedían permiso para hacer."
   },
   "planReady": {
     "title": "Plan listo",
@@ -330,7 +331,176 @@
   },
   "process": {
     "active": "Pensando...",
-    "complete": "Registro de tarea"
+    "complete": "Registro de tarea",
+    "tools": {
+      "browser": {
+        "active": "Navegando por la web",
+        "done": "Navegación web completada"
+      },
+      "read": {
+        "active": "Leyendo archivo",
+        "done": "Archivo leído"
+      },
+      "write": {
+        "active": "Escribiendo archivo",
+        "done": "Archivo escrito"
+      },
+      "edit": {
+        "active": "Editando archivo",
+        "done": "Archivo editado"
+      },
+      "bash": {
+        "active": "Ejecutando comando",
+        "done": "Comando ejecutado"
+      },
+      "glob": {
+        "active": "Buscando archivos",
+        "done": "Archivos buscados"
+      },
+      "grep": {
+        "active": "Buscando en el código",
+        "done": "Búsqueda en el código completada"
+      },
+      "websearch": {
+        "active": "Buscando en la web",
+        "done": "Búsqueda web completada"
+      },
+      "webfetch": {
+        "active": "Abriendo página",
+        "done": "Página abierta"
+      },
+      "toolsearch": {
+        "active": "Buscando herramientas",
+        "done": "Herramientas encontradas"
+      },
+      "agent": {
+        "active": "Delegando tarea",
+        "done": "Tarea delegada"
+      },
+      "find": {
+        "active": "Buscando archivos",
+        "done": "Archivos buscados"
+      },
+      "ls": {
+        "active": "Listando archivos",
+        "done": "Archivos listados"
+      },
+      "integration_execute": {
+        "active": "Usando una app",
+        "done": "App utilizada"
+      },
+      "integration_search": {
+        "active": "Buscando en tus apps",
+        "done": "Búsqueda en tus apps completada"
+      },
+      "ask_user": {
+        "active": "Consultándote",
+        "done": "Consulta completada"
+      },
+      "request_connection": {
+        "active": "Solicitando conectar una app",
+        "done": "Conexión solicitada"
+      },
+      "request_credential": {
+        "active": "Solicitando acceso",
+        "done": "Acceso solicitado"
+      },
+      "suggest_reusable": {
+        "active": "Ofreciendo guardar esto",
+        "done": "Guardado ofrecido"
+      },
+      "suggest_actions": {
+        "active": "Sugiriendo próximos pasos",
+        "done": "Próximos pasos sugeridos"
+      },
+      "save_routine": {
+        "active": "Guardando una rutina",
+        "done": "Rutina guardada"
+      },
+      "run_code": {
+        "active": "Ejecutando código",
+        "done": "Código ejecutado"
+      },
+      "custom_integration_detect": {
+        "active": "Revisando una app personalizada",
+        "done": "App personalizada revisada"
+      },
+      "custom_integration_add": {
+        "active": "Agregando una app personalizada",
+        "done": "App personalizada agregada"
+      },
+      "plan_ready": {
+        "active": "Compartiendo el plan",
+        "done": "Plan compartido"
+      },
+      "start_mission": {
+        "active": "Iniciando una misión",
+        "done": "Misión iniciada"
+      },
+      "list_missions": {
+        "active": "Consultando el tablero",
+        "done": "Tablero consultado"
+      },
+      "read_mission": {
+        "active": "Revisando una misión",
+        "done": "Misión revisada"
+      },
+      "update_mission_status": {
+        "active": "Actualizando el tablero",
+        "done": "Tablero actualizado"
+      },
+      "custom_integration_remove": {
+        "active": "Quitando una app personalizada",
+        "done": "App personalizada quitada"
+      },
+      "houston_call": {
+        "active": "Actualizando Houston",
+        "done": "Houston actualizado"
+      },
+      "houston_capabilities": {
+        "active": "Consultando acciones disponibles",
+        "done": "Acciones disponibles consultadas"
+      },
+      "houston_describe": {
+        "active": "Consultando detalles de una acción",
+        "done": "Detalles de la acción consultados"
+      },
+      "houston_recall": {
+        "active": "Recuperando contexto",
+        "done": "Contexto recuperado"
+      },
+      "houston_fallback": {
+        "active": "Buscando otra opción",
+        "done": "Otra opción encontrada"
+      },
+      "request_hands_on": {
+        "active": "Pidiéndote que completes un paso",
+        "done": "Paso solicitado"
+      },
+      "request_provider_connection": {
+        "active": "Pidiendo conectar un proveedor de IA",
+        "done": "Conexión con un proveedor de IA solicitada"
+      },
+      "list_agents": {
+        "active": "Consultando tu equipo",
+        "done": "Equipo consultado"
+      },
+      "read_agent": {
+        "active": "Revisando un empleado",
+        "done": "Empleado revisado"
+      },
+      "save_learning": {
+        "active": "Guardando lo aprendido",
+        "done": "Aprendizaje guardado"
+      }
+    },
+    "repeated_one": "{{label}}",
+    "repeated_other": "{{label}} x{{count}}",
+    "browsing": "Navegando por la web",
+    "python": "Python · Ejecutando código",
+    "processing": "Procesando...",
+    "defaultActive": "Trabajando",
+    "defaultDone": "Paso completado"
   },
   "summary": {
     "updatesMade": "Actualizaciones hechas",

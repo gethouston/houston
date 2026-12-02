@@ -128,7 +128,8 @@
     "notNow": "Not now",
     "collapse": "Collapse interaction",
     "expand": "Expand interaction",
-    "esc": "Esc"
+    "esc": "Esc",
+    "skippedQuestionsLine": "I skipped these without answering: {{questions}}. Don't ask them again, and treat anything they asked permission for as not approved."
   },
   "planReady": {
     "title": "Plan ready",
@@ -330,7 +331,176 @@
   },
   "process": {
     "active": "Thinking...",
-    "complete": "Task log"
+    "complete": "Task log",
+    "tools": {
+      "browser": {
+        "active": "Browsing the web",
+        "done": "Browsed the web"
+      },
+      "read": {
+        "active": "Reading file",
+        "done": "Read file"
+      },
+      "write": {
+        "active": "Writing file",
+        "done": "Wrote file"
+      },
+      "edit": {
+        "active": "Editing file",
+        "done": "Edited file"
+      },
+      "bash": {
+        "active": "Running command",
+        "done": "Ran command"
+      },
+      "glob": {
+        "active": "Searching files",
+        "done": "Searched files"
+      },
+      "grep": {
+        "active": "Searching code",
+        "done": "Searched code"
+      },
+      "websearch": {
+        "active": "Searching the web",
+        "done": "Searched the web"
+      },
+      "webfetch": {
+        "active": "Fetching page",
+        "done": "Fetched page"
+      },
+      "toolsearch": {
+        "active": "Looking up tools",
+        "done": "Looked up tools"
+      },
+      "agent": {
+        "active": "Delegating task",
+        "done": "Delegated task"
+      },
+      "find": {
+        "active": "Searching files",
+        "done": "Searched files"
+      },
+      "ls": {
+        "active": "Listing files",
+        "done": "Listed files"
+      },
+      "integration_execute": {
+        "active": "Using an app",
+        "done": "Used an app"
+      },
+      "integration_search": {
+        "active": "Looking through your apps",
+        "done": "Looked through your apps"
+      },
+      "ask_user": {
+        "active": "Checking with you",
+        "done": "Checked with you"
+      },
+      "request_connection": {
+        "active": "Asking to connect an app",
+        "done": "Asked to connect an app"
+      },
+      "request_credential": {
+        "active": "Asking for access",
+        "done": "Asked for access"
+      },
+      "suggest_reusable": {
+        "active": "Offering to save this",
+        "done": "Offered to save this"
+      },
+      "suggest_actions": {
+        "active": "Suggesting next steps",
+        "done": "Suggested next steps"
+      },
+      "save_routine": {
+        "active": "Saving a routine",
+        "done": "Saved a routine"
+      },
+      "run_code": {
+        "active": "Running code",
+        "done": "Ran code"
+      },
+      "custom_integration_detect": {
+        "active": "Inspecting a custom app",
+        "done": "Inspected a custom app"
+      },
+      "custom_integration_add": {
+        "active": "Adding a custom app",
+        "done": "Added a custom app"
+      },
+      "plan_ready": {
+        "active": "Sharing the plan",
+        "done": "Shared the plan"
+      },
+      "start_mission": {
+        "active": "Starting a mission",
+        "done": "Started a mission"
+      },
+      "list_missions": {
+        "active": "Checking the board",
+        "done": "Checked the board"
+      },
+      "read_mission": {
+        "active": "Reviewing a mission",
+        "done": "Reviewed a mission"
+      },
+      "update_mission_status": {
+        "active": "Updating the board",
+        "done": "Updated the board"
+      },
+      "custom_integration_remove": {
+        "active": "Removing a custom app",
+        "done": "Removed a custom app"
+      },
+      "houston_call": {
+        "active": "Updating Houston",
+        "done": "Updated Houston"
+      },
+      "houston_capabilities": {
+        "active": "Checking available actions",
+        "done": "Checked available actions"
+      },
+      "houston_describe": {
+        "active": "Checking action details",
+        "done": "Checked action details"
+      },
+      "houston_recall": {
+        "active": "Recalling context",
+        "done": "Recalled context"
+      },
+      "houston_fallback": {
+        "active": "Finding another way",
+        "done": "Found another way"
+      },
+      "request_hands_on": {
+        "active": "Asking you to finish a step",
+        "done": "Asked you to finish a step"
+      },
+      "request_provider_connection": {
+        "active": "Asking to connect an AI provider",
+        "done": "Asked to connect an AI provider"
+      },
+      "list_agents": {
+        "active": "Checking your team",
+        "done": "Checked your team"
+      },
+      "read_agent": {
+        "active": "Reviewing an employee",
+        "done": "Reviewed an employee"
+      },
+      "save_learning": {
+        "active": "Saving what was learned",
+        "done": "Saved what was learned"
+      }
+    },
+    "repeated_one": "{{label}}",
+    "repeated_other": "{{label}} x{{count}}",
+    "browsing": "Browsing the web",
+    "python": "Python · Running code",
+    "processing": "Processing...",
+    "defaultActive": "Working",
+    "defaultDone": "Step completed"
   },
   "summary": {
     "updatesMade": "Updates made",

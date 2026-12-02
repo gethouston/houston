@@ -13,7 +13,7 @@
 
 surface: web
 enforced: true
-inventoryVersion: 157
+inventoryVersion: 159
 
 components:
   manager-avatar:
@@ -158,9 +158,8 @@ components:
     ref: "@houston-ai/chat ChatParentMissionLink; parent resolved in app/src/lib/child-missions.ts"
 
   interaction-answers-message:
-    status: partial
-    ref: "@houston-ai/chat interaction-answers-message (decode) + UserInteractionAnswersMessage; encode in app/"
-    notes: Decode + render are shared; the marker encoder lives in app/ (lib/interaction-answers-marker.ts, over lib/interaction-reply.ts), mirroring skill-invocation-message.
+    status: implemented
+    ref: "@houston-ai/chat interaction-answers-message (decode) + UserInteractionAnswersMessage; encode in @houston/sdk turns/interaction-answers"
 
   deliverable-card:
     status: implemented

@@ -602,3 +602,23 @@ describe("historyToFeed", () => {
     }
   });
 });
+
+it("hides old empty receipts before replaying sender metadata", () => {
+  const empty = '<!--houston:interaction-answers {"lines":[]}-->';
+  const feed = historyToFeed([
+    {
+      role: "user",
+      content: empty,
+      ts: 1,
+      author: { userId: "user_a", name: "Member" },
+    },
+    { role: "user", content: "Real question", ts: 2 },
+    { role: "assistant", content: "Reply", ts: 3 },
+  ]);
+  expect(
+    feed
+      .filter((frame) => frame.feed_type === "user_message")
+      .map((frame) => frame.data),
+  ).toEqual(["Real question"]);
+  expect(feed.some((frame) => frame.feed_type === "assistant_text")).toBe(true);
+});

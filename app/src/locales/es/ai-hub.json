@@ -134,6 +134,15 @@
     },
     "xiaomi": {
       "description": "Modelos MiMo de Xiaomi: rápidos, económicos y hechos para el trabajo con empleados de IA."
+    },
+    "baseten": {
+      "description": "Modelos abiertos alojados en Baseten."
+    },
+    "meta": {
+      "description": "Modelos de Meta."
+    },
+    "radius": {
+      "description": "Varios modelos con una cuenta de Radius."
     }
   },
   "toast": {},
@@ -158,5 +167,46 @@
     "reconnect": "Inicia sesión de nuevo para ver el uso de esta cuenta.",
     "error": "No pudimos cargar el uso. Intenta de nuevo en un momento.",
     "staleReading": "No pudimos actualizar el uso. Mostramos la lectura de {{when}}."
+  },
+  "providerRows": {
+    "openai": "Tu suscripción de ChatGPT",
+    "anthropic": "Tu suscripción de Claude",
+    "github-copilot": "Tu suscripción de GitHub Copilot",
+    "opencode": "Pago por uso",
+    "opencode-go": "10 USD al mes",
+    "openrouter": "Modelos gratis, luego pago por uso",
+    "deepseek": "Pago por uso en tu cuenta de DeepSeek",
+    "google": "Nivel gratuito en tu cuenta de Google",
+    "amazon-bedrock": "Pago por uso en tu cuenta de AWS",
+    "minimax": "Tu suscripción a M Plan con la clave API del plan o pago por uso",
+    "groq": "Nivel gratuito, luego pago por uso",
+    "cerebras": "Nivel gratuito, luego pago por uso",
+    "huggingface": "Créditos mensuales gratis, luego pago por uso",
+    "mistral": "Nivel gratuito, luego pago por uso",
+    "xai": "Pago por uso en tu cuenta de xAI",
+    "zai": "Pago por uso en tu cuenta de Z.ai",
+    "nvidia": "Créditos gratis, luego pago por uso",
+    "qwen": "Cuota gratis, luego pago por uso",
+    "qwen-token-plan": "Requiere un plan de tokens de equipo comprado",
+    "qwen-token-plan-individual": "Requiere un plan de tokens personal comprado",
+    "google-vertex": "Pago por uso en tu cuenta de Google Cloud",
+    "fireworks": "Pago por uso",
+    "together": "Pago por uso",
+    "moonshotai": "Pago por uso",
+    "zai-coding-cn": "Tu plan de GLM Coding",
+    "azure-openai-responses": "Pago por uso en tu cuenta de Azure",
+    "vercel-ai-gateway": "Pago por uso en tu cuenta de Vercel",
+    "xiaomi": "Pago por uso",
+    "openai-compatible": "Modelos locales con Ollama, LM Studio o vLLM.",
+    "zai-coding": "Suscripción de programación GLM de Z.ai.",
+    "baseten": "Modelos abiertos alojados en Baseten.",
+    "meta": "Modelos de Meta.",
+    "radius": "Varios modelos con una cuenta de Radius.",
+    "deepseek-cn": "Modelos de DeepSeek mediante la API de China.",
+    "minimax-cn": "Modelos de MiniMax mediante la API de China.",
+    "moonshotai-cn": "Modelos Kimi mediante la API de Moonshot AI en China.",
+    "typesafe": "Modelos mediante TypeSafe.",
+    "qwen-token-plan-cn": "Requiere un plan de tokens de equipo comprado",
+    "qwen-token-plan-individual-cn": "Requiere un plan de tokens personal comprado"
   }
 }

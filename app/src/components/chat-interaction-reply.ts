@@ -2,8 +2,8 @@ import type {
   ChatInteractionAnswer,
   ChatInteractionStep,
 } from "@houston-ai/chat";
+import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import type { useTranslation } from "react-i18next";
-import { encodeInteractionAnswersMessage } from "../lib/interaction-answers-marker.ts";
 import {
   type ConnectOutcome,
   type CredentialOutcome,
@@ -106,6 +106,7 @@ export function interactionReplyMessage(args: {
     outcomes.credentialModes.get(name) === "oauth";
   return encodeInteractionAnswersMessage({
     answers,
+    questionSteps: steps.filter((step) => step.kind === "question"),
     connectedNames,
     skippedConnectNames,
     credentialedNames,
@@ -152,6 +153,10 @@ export function interactionReplyMessage(args: {
       t("chat:interaction.handsOnSkippedLine", { screen }),
     handsOnRedirectLine: (screen, text) =>
       t("chat:interaction.handsOnRedirectLine", { screen, text }),
+    skippedQuestionsLine: (questions) =>
+      t("chat:interaction.skippedQuestionsLine", {
+        questions: questions.join("; "),
+      }),
     signedInLine: t("chat:interaction.signedInLine"),
     skippedSigninLine: t("chat:interaction.skippedSigninLine"),
     signinRedirectLine: (text) =>

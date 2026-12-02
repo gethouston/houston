@@ -8,16 +8,14 @@
  */
 
 import { Button } from "@houston-ai/core";
+import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import type { ProviderConnections } from "../../hooks/use-provider-connections";
 import type { HubCatalog } from "../../lib/ai-hub/catalog-types";
-import {
-  providerCostLine,
-  providerDescription,
-} from "../../lib/provider-overrides";
 import type { ProviderInfo } from "../../lib/providers";
 import { groupByAuthType, providerModels } from "./provider-grouping";
 import { ProviderRow } from "./provider-row";
+import { providerRowDescription } from "./provider-row-copy";
 
 /**
  * Build the `(provider) => <ProviderRow>` closure both the curated Sections and
@@ -30,7 +28,9 @@ import { ProviderRow } from "./provider-row";
 export function makeProviderRow({
   connections,
   catalog,
+  t,
 }: {
+  t: TFunction<"aiHub">;
   connections: ProviderConnections;
   catalog: HubCatalog | undefined;
 }): (provider: ProviderInfo) => ReactNode {
@@ -39,9 +39,7 @@ export function makeProviderRow({
       key={provider.id}
       provider={provider}
       modelCount={catalog ? providerModels(catalog, provider).length : 0}
-      description={
-        providerCostLine(provider.id) ?? providerDescription(provider.id)
-      }
+      description={providerRowDescription(t, provider.id)}
       connection={connections.connectionState(provider)}
       connecting={connections.busy[provider.id] === "connecting"}
       signingOut={connections.busy[provider.id] === "signingOut"}
@@ -86,7 +84,7 @@ export function Section({
   return (
     <section className="flex flex-col gap-2">
       <SectionHeader label={label} count={count} />
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{children}</div>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">{children}</div>
     </section>
   );
 }
@@ -155,7 +153,7 @@ export function ProviderEmpty({
  */
 export function ProviderBrowserSkeleton({ count }: { count: number }) {
   return (
-    <div aria-hidden="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div aria-hidden="true" className="grid grid-cols-1 gap-2 md:grid-cols-2">
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}

@@ -9,6 +9,7 @@
 import type { ReactNode } from "react";
 import { Shimmer } from "./ai-elements/shimmer";
 import { ToolBlock } from "./ai-elements/tool-block";
+import type { ChatProcessLabels } from "./chat-process-labels";
 import type { ToolEntry } from "./feed-to-messages";
 
 export type { ToolBlockProps } from "./ai-elements/tool-block";
@@ -26,6 +27,7 @@ export interface ToolsAndCardsProps {
   isStreaming: boolean;
   /** Custom tool name → human label mappings */
   toolLabels?: Record<string, string>;
+  processLabels?: ChatProcessLabels;
   /**
    * Predicate to identify "special" tools that should be rendered via
    * renderToolResult instead of the default ToolBlock.
@@ -43,6 +45,7 @@ export function ToolsAndCards({
   tools,
   isStreaming,
   toolLabels,
+  processLabels,
   isSpecialTool,
   renderToolResult,
 }: ToolsAndCardsProps) {
@@ -83,12 +86,15 @@ export function ToolsAndCards({
             tool={tool}
             isActive={isActive}
             toolLabels={toolLabels}
+            processLabels={processLabels}
           />
         );
       })}
       {allDone && (
         <div className="text-sm text-ink-muted">
-          <Shimmer duration={1.5}>Processing...</Shimmer>
+          <Shimmer duration={1.5}>
+            {processLabels?.processing ?? "Processing..."}
+          </Shimmer>
         </div>
       )}
     </div>
@@ -103,6 +109,7 @@ export interface ToolActivityProps {
   tools: ToolEntry[];
   isStreaming: boolean;
   toolLabels?: Record<string, string>;
+  processLabels?: ChatProcessLabels;
 }
 
 /** @deprecated Use ToolsAndCards with ToolBlock instead. */
@@ -110,12 +117,14 @@ export function ToolActivity({
   tools,
   isStreaming,
   toolLabels,
+  processLabels,
 }: ToolActivityProps) {
   return (
     <ToolsAndCards
       tools={tools}
       isStreaming={isStreaming}
       toolLabels={toolLabels}
+      processLabels={processLabels}
     />
   );
 }

@@ -43,6 +43,10 @@
     "./conversation-refusal": {
       "types": "./src/conversation-refusal.ts",
       "import": "./src/conversation-refusal.ts"
+    },
+    "./interaction-answers": {
+      "types": "./src/interaction-answers.ts",
+      "import": "./src/interaction-answers.ts"
     }
   },
   "files": [

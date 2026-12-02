@@ -1,11 +1,8 @@
 import { Badge, CatalogRow, Skeleton, StatusDot } from "@houston-ai/core";
 import { useTranslation } from "react-i18next";
 import type { ProviderConnectionState } from "../../lib/provider-connection";
-import {
-  providerCostLine,
-  providerDescription,
-} from "../../lib/provider-overrides";
 import { BrandMark } from "../provider-browser/brand-mark";
+import { providerRowDescription } from "../provider-browser/provider-row-copy";
 import { ProviderUsageMeters } from "./provider-usage-meters";
 import {
   type AccountUsage,
@@ -58,8 +55,7 @@ export function ConnectedProviderRow({
   onOpen: () => void;
 }) {
   const { t } = useTranslation("aiHub");
-  const description =
-    providerCostLine(provider.id) ?? providerDescription(provider.id);
+  const description = providerRowDescription(t, provider.id);
   const checking = connectionState === "checking";
   const slot = usageSlot(connectionState, usageFetchState, row);
   return (

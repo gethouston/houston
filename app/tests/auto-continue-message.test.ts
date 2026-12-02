@@ -75,3 +75,21 @@ describe("filterAutoContinueFeedItems", () => {
     strictEqual(filterAutoContinueFeedItems(items).length, 2);
   });
 });
+
+it("filters empty receipts at feed level while retaining actual receipts and malformed text", () => {
+  const empty = '<!--houston:interaction-answers {"lines":[]}-->';
+  const receipt =
+    '<!--houston:interaction-answers {"lines":[{"answer":"Skipped without approval"}]}-->';
+  const malformed = '<!--houston:interaction-answers {"lines":[{}]}-->';
+  const items: FeedItem[] = [
+    {
+      feed_type: "user_message",
+      data: empty,
+      author: { userId: "user_a", name: "Member" },
+    },
+    { feed_type: "user_message", data: receipt },
+    { feed_type: "user_message", data: malformed },
+    { feed_type: "assistant_text", data: empty },
+  ];
+  deepStrictEqual(filterAutoContinueFeedItems(items), items.slice(1));
+});

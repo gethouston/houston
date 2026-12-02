@@ -13,6 +13,7 @@ export interface ChatActionBrandLineProps {
    *  ≥ 2 appends " x{count}" so 27 issue-creations don't read as one stuck
    *  step; absent or 1 shows nothing. */
   count?: number;
+  repeatLabel?: (label: string, count: number) => string;
 }
 
 /**
@@ -32,10 +33,12 @@ export function ChatActionBrandLine({
   brand,
   active,
   count,
+  repeatLabel,
 }: ChatActionBrandLineProps) {
   const [failed, setFailed] = useState(false);
   const repeat = count && count > 1 ? ` x${count}` : "";
-  const text = `${brand.name} · ${brand.actionLabel}${repeat}`;
+  const label = `${brand.name} · ${brand.actionLabel}`;
+  const text = repeatLabel?.(label, count ?? 1) ?? `${label}${repeat}`;
   const showLogo = brand.logoUrl && !failed;
   return (
     <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-xs">
