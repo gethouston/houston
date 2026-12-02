@@ -66,6 +66,7 @@ export const AGENT_PROBES: string[] = [
   "POST /agents/:agentId/files/rename",
   "POST /agents/:agentId/files/folder",
   "POST /agents/:agentId/attachments",
+  "POST /agents/:agentId/uploads",
   "GET /agents/:agentId/portable/preview",
   "POST /agents/:agentId/portable/export",
   "POST /agents/:agentId/migration/export",
@@ -106,5 +107,4 @@ export const AGENT_PROBES: string[] = [
   "POST /agents/:agentId/conversations/:conversationId/messages",
   "GET /agents/:agentId/conversations/:conversationId/browser/live",
   "POST /agents/:agentId/conversations/:conversationId/browser/input",
-  "POST /agents/:agentId/generate-agent",
 ];

@@ -1,9 +1,10 @@
+import type { MissionGuidance } from "@houston/host/src/houston-prompt-missions";
 import { CustomIntegrationError } from "@houston/host/src/integrations/custom/types";
 import { IntegrationUpstreamError } from "@houston/host/src/integrations/types";
+import type { LiveTurnPin } from "@houston/host/src/routes/live-turn-pin";
 import type { TurnLimits } from "@houston/protocol";
 import type { WireFrame } from "@houston/runtime-client";
 import type { ObjectStore } from "@houston/runtime-client/object-sync";
-import type { TurnCodeVm } from "../code-vm/turn-code-vm";
 import type { SandboxFetch } from "../session/tools/sandbox-fetch";
 import type { TurnCoordinatorSession } from "./turn-coordinator";
 import { turnCustomContexts } from "./turn-custom-contexts";
@@ -13,8 +14,8 @@ import {
 } from "./turn-custom-definitions-doc";
 import { TurnDocConflictError } from "./turn-doc-cas";
 import type { TurnFilesystem } from "./turn-filesystem";
+import type { TurnMissionsSession } from "./turn-missions";
 import { makeTurnCodeRoute, TURN_CODE_RUN_PATH } from "./turn-sandbox-code";
-import { makeTurnVmCodeRoute } from "./turn-sandbox-code-vm";
 import { makeTurnCustomRoutes } from "./turn-sandbox-custom";
 import {
   makeTurnIntegrationRoutes,
@@ -35,13 +36,16 @@ export interface TurnSandboxDeps {
   actingAs?: { userId: string; name?: string };
   /** The acting person's plan limits (TurnRequest.limits). */
   limits?: TurnLimits;
+  /** IANA zone in which the deployment fires routines. */
+  timezone?: string;
+  authoringPin?: LiveTurnPin;
   orgSlug: string;
   agentSlug: string;
+  customOAuthCallbackUrl?: string;
   fetchImpl?: typeof fetch;
-  /** Present in `vm` mode: this turn's own code micro-VM, closed on dispose. */
-  codeVm?: TurnCodeVm;
   /** Present on Houston's own turn: its operation and mission routes. */
   coordinator?: TurnCoordinatorSession;
+  missions?: TurnMissionsSession;
 }
 
 /** Mutation-derived views published after the turn's object sync lands. */
@@ -79,12 +83,11 @@ export function makeTurnSandboxFetch(deps: TurnSandboxDeps): {
   call: SandboxFetch;
   dispose: () => Promise<void>;
   views: () => TurnSandboxViews;
-  /** Start the turn's code VM booting; a no-op outside `vm` mode. */
-  warmCode: () => void;
   /** A frame as the user is shown it (Houston's approval cards). */
   present: (frame: WireFrame) => WireFrame;
   /** Why the person's message may not start this turn, or null. */
   admission: () => Promise<string | null>;
+  missionGuidance?: Promise<MissionGuidance>;
 } {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const views: TurnSandboxViews = {};
@@ -92,15 +95,10 @@ export function makeTurnSandboxFetch(deps: TurnSandboxDeps): {
   const { get: getCustom, reset: resetCustom } = custom;
   const integrations = makeTurnIntegrationRoutes(deps, fetchImpl, getCustom);
   // Scope-gated at BUILD time: without `code-run` the path is simply not a
-  // route this turn has, so it 404s like any other unknown one. The grant
-  // decides WHETHER the turn runs code; the worker's mode decides WHERE.
-  const canRunCode = deps.grant.scopes.includes("code-run");
-  const codeVm = canRunCode ? deps.codeVm : undefined;
-  const codeRun = !canRunCode
-    ? null
-    : codeVm
-      ? makeTurnVmCodeRoute(codeVm)
-      : makeTurnCodeRoute(deps, fetchImpl);
+  // route this turn has, so it 404s like any other unknown one.
+  const codeRun = deps.grant.scopes.includes("code-run")
+    ? makeTurnCodeRoute(deps, fetchImpl)
+    : null;
   const customRoute = makeTurnCustomRoutes(
     deps,
     getCustom,
@@ -116,7 +114,8 @@ export function makeTurnSandboxFetch(deps: TurnSandboxDeps): {
 
   const call: SandboxFetch = async (path, init) => {
     // Houston's own routes first: its mission reads are GETs.
-    const coordinated = deps.coordinator?.route(path, init);
+    const coordinated =
+      deps.coordinator?.route(path, init) ?? deps.missions?.route(path, init);
     if (coordinated) return coordinated;
     if ((init?.method ?? "GET") !== "POST")
       return json(405, { error: "method not allowed" });
@@ -167,23 +166,19 @@ export function makeTurnSandboxFetch(deps: TurnSandboxDeps): {
     }
   };
   const dispose = async () => {
-    // The VM goes first and regardless: it holds this tenant's processes.
     try {
-      await deps.codeVm?.close();
+      await resetCustom();
     } finally {
-      try {
-        await resetCustom();
-      } finally {
-        await deps.coordinator?.dispose();
-      }
+      await deps.coordinator?.dispose();
+      await deps.missions?.dispose();
     }
   };
   return {
     call,
     dispose,
     views: () => ({ ...views }),
-    warmCode: () => codeVm?.warm(),
     present: (frame) => deps.coordinator?.present(frame) ?? frame,
     admission: async () => (await deps.coordinator?.admission()) ?? null,
+    ...(deps.missions ? { missionGuidance: deps.missions.guidance } : {}),
   };
 }

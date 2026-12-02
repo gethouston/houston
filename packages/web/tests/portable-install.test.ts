@@ -1,7 +1,7 @@
+import { agentColorId } from "@houston-ai/core";
 import { packAgent } from "@houston/domain";
 import { HoustonClient } from "@houston/engine-adapter/client";
 import { previewUpload } from "@houston/engine-adapter/portable";
-import { agentColorId } from "@houston-ai/core";
 import { afterEach, expect, test, vi } from "vitest";
 
 /**
@@ -86,7 +86,12 @@ test("install creates the agent with the package as its seed payload", async () 
   const { packageId } = previewUpload(archive());
   const calls = stubFetch(
     new Response(
-      JSON.stringify({ id: "abcd1234abcd1234", name: "Sales", createdAt: 0 }),
+      JSON.stringify({
+        id: "abcd1234abcd1234",
+        workspaceId: "Houston",
+        name: "Sales",
+        createdAt: 0,
+      }),
       { status: 201, headers: { "Content-Type": "application/json" } },
     ),
   );

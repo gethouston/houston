@@ -55,6 +55,9 @@ export async function listRoutines(
  *   binding. Exactly one of the two. `schedule` is a cron expression, or
  *   `@every <N>m` / `@every <N>h` for every N minutes or hours when N does not
  *   divide 60 (or 24) evenly (`@every 16m`; never mixed units like `1h30m`).
+ *   Without an explicit model, Anthropic uses claude-sonnet-5-5 and
+ *   openai-codex uses gpt-6.1-terra, with an effort that model serves.
+ *   Other providers inherit the agent's model. An explicit model wins.
  * @assistant group:routines
  * @assistant confirm: money. A routine keeps firing on its own schedule once it exists, spending model budget on every run until someone stops it.
  * @assistant unschematized: a trigger binding carries the outside app's own event config, whose shape belongs to that app.
@@ -86,6 +89,10 @@ export async function createRoutine(
  *   (`auto_paused`); fix what `auto_paused.reason` names first, or the next
  *   runs fail the same way. When `auto_paused.cause` is `no_model`, the
  *   routine has no model: set its `provider` and `model` to a connected one.
+ *   When `auto_paused.cause` is `provider_error`, its runs kept failing
+ *   with the same error the engine does not recognize: read the latest run's
+ *   summary (listRoutineRuns) and fix what it says before resuming; the
+ *   model may be fine.
  *   A routine with `snoozed` is enabled but held until `snoozed.until`
  *   because its account's plan usage limit is reached; it resumes by itself
  *   then, and setting another `model` (or `provider`) lets it run sooner.

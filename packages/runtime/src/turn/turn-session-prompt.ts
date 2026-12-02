@@ -1,4 +1,5 @@
 import type { WireFrame } from "@houston/runtime-client";
+import { runWithProviderResponseCapture } from "../ai/provider-response";
 import {
   type newUsedTokenCapture,
   runWithUsedTokenCapture,
@@ -50,7 +51,9 @@ export async function promptTurnSession(input: {
     input.interaction,
     turn.timings,
     emit,
-    stall.admit,
+    (wire) =>
+      !(wire.type === "provider_error" && turn.stopReason?.()) &&
+      stall.admit(wire),
   );
   const modelCalls = collectModelCalls(session, input.backendId);
   frames.modelCalls = modelCalls;
@@ -63,13 +66,14 @@ export async function promptTurnSession(input: {
     stall.arm();
     await runWithInteractionCapture(input.interaction, () =>
       runWithUsedTokenCapture(input.usedTokens, () =>
-        session.prompt(input.prompt),
+        runWithProviderResponseCapture(() => session.prompt(input.prompt)),
       ),
     ).catch((error: unknown) => {
       // A prompt that throws after the watchdog cut it is that abort's
       // echo: the turn settles on the stall card below instead.
       if (!stall.stalled()) throw error;
     });
+    frames.stopReason = turn.stopReason?.();
     stall.disarm();
     // Inside the try so the call report still collects the pass's request.
     await recoverFollowUpActions({
@@ -79,6 +83,8 @@ export async function promptTurnSession(input: {
       turnId: turn.turnId,
       planMode: turn.mode === "plan" || turn.liveMode?.current === "plan",
       assistantText: frames.assistantText,
+      userText: turn.text,
+      nextStepSuggestions: turn.nextStepSuggestions,
       failed:
         Boolean(frames.providerError) ||
         stall.stalled() ||

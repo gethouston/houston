@@ -32,7 +32,8 @@ export type RoutineAccountFailureCode =
 export type RoutineRunFailureCode =
   | RoutineAccountFailureCode
   | "no_model"
-  | "usage_limit";
+  | "usage_limit"
+  | "provider_error";
 
 export type RoutineRunFailure =
   | {
@@ -49,7 +50,8 @@ export type RoutineRunFailure =
       model: string | null;
       /** ISO 8601 instant the provider said the limit resets; null = unknown. */
       resets_at: string | null;
-    };
+    }
+  | { code: "provider_error"; provider: string };
 
 /**
  * An engine-written hold on a routine's fires that expires by the clock (see
@@ -79,11 +81,15 @@ export interface RoutineSnooze {
  * fire before its deadline; running it again is the remedy.
  * `creator_no_access`: the person the routine runs as can no longer use the
  * agent; any save of the routine (pausing and resuming it included) makes
- * the saver its creator.
+ * the saver its creator. `agent_data_needs_repair`: the agent's saved data
+ * holds two copies of the agent, which only support can repair; until then
+ * every scheduled fire and trigger batch fails the same way (a Run now runs
+ * on the agent's own engine instead).
  */
 export type RoutineDeliveryFailureCode =
   | "pool_delivery_expired"
-  | "creator_no_access";
+  | "creator_no_access"
+  | "agent_data_needs_repair";
 
 export interface RoutineDeliveryFailure {
   code: RoutineDeliveryFailureCode;
@@ -107,7 +113,7 @@ export interface RoutineAutoPause {
    * do not know and the gateway serves this file to every client version; a
    * client that knows `cause` reads it first (PRODUCT-1982).
    */
-  cause?: "no_model";
+  cause?: "no_model" | "provider_error";
   /** How many runs in a row failed that way. */
   failures: number;
   /** ISO time the engine paused the routine. */

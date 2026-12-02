@@ -16,9 +16,9 @@ export interface ChatInteractionOption {
   kind?: "choice" | "approval";
   id: string;
   label: string;
-  /** TOLERATED on the wire but NOT rendered: the card shows label + Recommended
-   *  chip only. Kept optional so existing steps carrying it still parse; the
-   *  ask_user tool no longer asks the model to produce it. */
+  /** An optional one-line explanation, shown as a small muted line under the
+   *  label (always visible, so it works on touch). Only when present: a row
+   *  without it keeps the single-line layout. */
   description?: string;
   /** Marks this as the suggested default (at most one per question), shown as a
    *  soft "Recommended" chip beside the label. Optional and additive. */
@@ -60,7 +60,20 @@ export type ChatInteractionStep =
       brand?: ChatInteractionBrand;
     }
   | { kind: "signin"; id: string; reason?: string }
-  | { kind: "connect"; id: string; toolkit: string; reason?: string }
+  | {
+      kind: "connect";
+      id: string;
+      toolkit: string;
+      reason?: string;
+      /** The app IS connected but its login stopped working (an action was
+       *  refused as expired, revoked or missing a permission): the card asks
+       *  to reconnect and never counts the existing connection as done. */
+      reconnect?: boolean;
+      /** With `reconnect`: ISO time the app refused the login. Only a
+       *  connection created after it counts as the reconnect, wherever the
+       *  user made it (this card or the Integrations page). */
+      refusedAt?: string;
+    }
   // HOU-550: enter a custom integration's API key in a secure field (the secret
   // never lands in the transcript). `toolkit` is the custom integration's slug.
   | { kind: "credential"; id: string; toolkit: string; reason?: string }

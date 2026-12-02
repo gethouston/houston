@@ -34,9 +34,8 @@ before(async () => {
       pt: { routines: pt },
     },
   });
-  const { RoutineRunsHistory } = await import(
-    "../src/components/agent/routine-runs-dialog.tsx"
-  );
+  const { RoutineRunsHistory } =
+    await import("../src/components/agent/routine-runs-dialog.tsx");
   render = async (runs, language) => {
     await i18next.changeLanguage(language);
     return renderToStaticMarkup(
@@ -75,6 +74,22 @@ describe("routine history failure copy", () => {
       const html = await render([refused], language);
       ok(
         html.includes(resources[language].details.failure.creatorNoAccess),
+        html,
+      );
+      equal(html.includes("cloud's English summary"), false);
+    });
+  }
+
+  for (const language of ["en", "es", "pt"] as const) {
+    it(`renders authored data-repair copy in ${language}`, async () => {
+      const blocked: RoutineRun = {
+        ...failed,
+        summary: "cloud's English summary",
+        delivery_failure: { code: "agent_data_needs_repair" },
+      };
+      const html = await render([blocked], language);
+      ok(
+        html.includes(resources[language].details.failure.agentDataNeedsRepair),
         html,
       );
       equal(html.includes("cloud's English summary"), false);

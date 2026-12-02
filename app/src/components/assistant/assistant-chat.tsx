@@ -2,7 +2,6 @@ import { AIBoard } from "@houston-ai/board";
 import type { FeedItem } from "@houston-ai/chat";
 import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useOpenAgentHref } from "../../hooks/use-open-agent-file";
 import { useOpenConversationFeed } from "../../hooks/use-open-conversation-feed";
 import { useStartedMissionSummary } from "../../hooks/use-started-mission-summary";
 import { useVisualViewportInset } from "../../hooks/use-visual-viewport-inset";
@@ -52,10 +51,9 @@ export function AssistantChat({ handle }: { handle: AssistantHandle }) {
   const agent = useMemo(() => assistantAgent(handle, t("title")), [handle, t]);
   const path = agent.folderPath;
 
-  const openHref = useOpenAgentHref(path);
   const queuedLabels = useQueuedMessageLabels();
   const { labels, cardLabels, composerLabels } = useBoardLabels("assistant");
-  const { drafts, onDraftChange } = useBoardDrafts();
+  const { draftStore } = useBoardDrafts();
   const addToast = useUIStore((s) => s.addToast);
 
   const panel = useAgentChatPanel({
@@ -65,14 +63,15 @@ export function AssistantChat({ handle }: { handle: AssistantHandle }) {
     onSelectSession: noop,
   });
   const renderStartedMissions = useStartedMissionSummary();
+  const panelRenderTurnSummary = panel.renderTurnSummary;
   const renderTurnSummary = useCallback(
     (summary: Parameters<NonNullable<typeof panel.renderTurnSummary>>[0]) => (
       <>
-        {panel.renderTurnSummary?.(summary)}
+        {panelRenderTurnSummary?.(summary)}
         {renderStartedMissions(summary)}
       </>
     ),
-    [panel.renderTurnSummary, renderStartedMissions],
+    [panelRenderTurnSummary, renderStartedMissions],
   );
   const attachmentValidation = useAttachmentRejectionDialog({
     modelAcceptsImages: modelAcceptsImages(
@@ -147,9 +146,8 @@ export function AssistantChat({ handle }: { handle: AssistantHandle }) {
         onLoadOlderMessages={onLoadOlderMessages}
         hasOlderMessages={hasOlderMessages}
         onStopSession={send.stopSession}
-        drafts={drafts}
-        onDraftChange={onDraftChange}
-        onOpenLink={openHref}
+        draftStore={draftStore}
+        onOpenLink={panel.openHref}
         onNotice={(message) => addToast({ title: message })}
         labels={labels}
         composerAsksOpeningWhenEmpty

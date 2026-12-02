@@ -1,5 +1,6 @@
 export * from "./auto-continue";
 export * from "./claude-oauth";
+export * from "./compaction-summary";
 export * from "./conversation";
 export * from "./conversation-import";
 export * from "./core";
@@ -46,5 +47,7 @@ export * from "./reply-complete";
 export * from "./routine-fire";
 export * from "./routine-refusal";
 export * from "./scratch";
+export * from "./turn-error";
 export * from "./turn-limits";
+export * from "./turn-unsaved-files";
 export * from "./wire";

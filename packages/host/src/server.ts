@@ -32,7 +32,7 @@ function applyCors(deps: ControlPlaneDeps, res: ServerResponse): void {
   // allow it even though the host ignores it.
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Authorization, Content-Type, X-Houston-App-Version",
+    "Authorization, Content-Type, X-Houston-App-Version, Content-Range, X-GUploader-No-308",
   );
   res.setHeader(
     "Access-Control-Allow-Methods",
@@ -44,7 +44,10 @@ function applyCors(deps: ControlPlaneDeps, res: ServerResponse): void {
   // again in N seconds" hint this host attaches to its 503s (channel/
   // probe-wake.ts, local/host.ts's drain). The client captures it as
   // `HoustonEngineError.retryAfterMs` and schedules its retry on it.
-  res.setHeader("Access-Control-Expose-Headers", "Retry-After");
+  res.setHeader(
+    "Access-Control-Expose-Headers",
+    "Retry-After, X-Houston-Page-Count, Range, X-HTTP-Status-Code-Override",
+  );
 }
 
 /** Resolve the caller to a verified user id, or null if unauthenticated. */

@@ -1,7 +1,7 @@
 import type { AIBoardProps, MessageMention } from "@houston-ai/board";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useOpenAgentHref } from "../../hooks/use-open-agent-file";
+import { useMessageTime } from "../../hooks/use-message-time";
 import { isAgentPathWarming } from "../../lib/agent-warming-guard";
 import { childMissionsOf, parentMissionOf } from "../../lib/child-missions";
 import { modelAcceptsImages } from "../../lib/providers";
@@ -33,10 +33,9 @@ export function useBoardChatWiring(source: BoardSource) {
   const { t } = useTranslation(["dashboard", "board"]);
   const addToast = useUIStore((s) => s.addToast);
   const queuedLabels = useQueuedMessageLabels();
+  const formatTime = useMessageTime();
   const { labels, cardLabels, composerLabels } = useBoardLabels();
-  const { drafts, onDraftChange, newConversationKey } = useBoardDrafts(
-    source.draftScope,
-  );
+  const { draftStore, newConversationKey } = useBoardDrafts(source.draftScope);
 
   // The panel's own task line, composed here rather than left to `ui/`'s
   // i18n-agnostic English fallback (`panelTaskLabel`).
@@ -82,7 +81,7 @@ export function useBoardChatWiring(source: BoardSource) {
     onOpenChildMission: source.setSelectedId,
   });
   const overrides = useComposerSendOverrides(panel);
-  const prewarm = useComposerPrewarm(onDraftChange, {
+  const prewarm = useComposerPrewarm(draftStore, {
     agentPath: source.activeAgent?.folderPath,
     newConversationKey,
     provider: overrides.providerOverride,
@@ -99,6 +98,9 @@ export function useBoardChatWiring(source: BoardSource) {
 
   // The first message of a NEW conversation stamps its row with the pin it
   // ran on, so it waits for the settled pin like a follow-up (PRODUCT-1771).
+  const panelResolveSendPin = panel.resolveSendPin;
+  const sourceCreateConversation = source.createConversation;
+  const prewarmClaimNewConversationId = prewarm.claimNewConversationId;
   const handleCreateConversation = useCallback(
     async (text: string, files: File[], mentions?: MessageMention[]) => {
       // Same exemption as the follow-up queue: a warming pod parks the send.
@@ -106,30 +108,28 @@ export function useBoardChatWiring(source: BoardSource) {
       const pinned =
         agentPath && isAgentPathWarming(agentPath)
           ? overrides
-          : settleOnPin(overrides, await panel.resolveSendPin());
-      return source.createConversation({
+          : settleOnPin(overrides, await panelResolveSendPin());
+      return sourceCreateConversation({
         text,
         files,
         ...pinned,
         mentions,
-        conversationId: prewarm.claimNewConversationId(),
+        conversationId: prewarmClaimNewConversationId(),
       });
     },
     [
-      source.createConversation,
+      sourceCreateConversation,
       source.activeAgent?.folderPath,
       overrides,
-      panel.resolveSendPin,
-      prewarm.claimNewConversationId,
+      panelResolveSendPin,
+      prewarmClaimNewConversationId,
     ],
   );
   const handleNotice = useCallback(
     (message: string) => addToast({ title: message }),
     [addToast],
   );
-  const handleOpenLink = useOpenAgentHref(
-    source.activeAgent?.folderPath ?? null,
-  );
+  const handleOpenLink = panel.openHref;
 
   const attachmentValidation = useAttachmentRejectionDialog({
     modelAcceptsImages: modelAcceptsImages(
@@ -151,11 +151,11 @@ export function useBoardChatWiring(source: BoardSource) {
     onLoadOlderMessages: source.onLoadOlderMessages,
     hasOlderMessages: source.hasOlderMessages,
     onStopSession: source.stopSession,
-    drafts,
-    onDraftChange: prewarm.onDraftChange,
+    draftStore: prewarm.draftStore,
     onNotice: handleNotice,
     labels,
     composerLabels,
+    formatTime,
     currentUserId: panel.currentUserId,
     authorLabels: panel.authorLabels,
     showSenders: panel.showSenders,

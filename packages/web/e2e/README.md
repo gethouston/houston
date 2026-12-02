@@ -44,6 +44,8 @@ e2e/
   support/          # every helper, alphabetically:
     activate-pending-connection.ts # finish a fake-host OAuth hand-off once the
                     # connection it opened is pending
+    card-time.ts    # board cards seeded at each time-label bucket's widest
+                    # label, and the fit + layout-shift measures of their time
     composer.ts     # the chat composer's placeholder copy, which the specs
                     # locate a composer by
     copy-agent.ts   # the copy-an-agent door on both breakpoints, plus the
@@ -276,9 +278,8 @@ compile inside its 10s assertion budget — that cold start used to time out the
 first test, which then passed on retry: a "flaky" green that silently hid a real
 failure. In `bundle` mode the same boots take seconds and double as a smoke that
 both bundles serve a working app. `test:e2e` also runs with
-`--fail-on-flaky-tests`, so a test that only passes on retry fails the run
-(non-zero exit) instead of going green. Locally `retries: 0`, so a failure is
-just a failure and the flag is a no-op.
+`retries: 0` everywhere, CI included, so a failure is just a failure, and
+`--fail-on-flaky-tests` keeps it that way if a retry is ever added back.
 
 **Two vite servers, two dep-optimizer caches (`dev` mode).** The run boots TWO
 vite servers from this same package — the identity-off shell (`:1430`) and the
@@ -296,7 +297,9 @@ so each server gets its own optimizer output — no shared state, no race.
 1. `import { test, expect } from "./support/fixtures"` (gives you a seeded page).
 2. `await page.goto("/")` — the app boots straight to the shell, onto the FIRST
    team's Tasks board (there is no global board; the Agents home is where boot
-   waits when no team has resolved), one agent selected.
+   waits when no team has resolved), one agent selected. Wait for the first
+   thing you expect there with `{ timeout: BOOT_TIMEOUT }` (`e2e/config.ts`):
+   a dev-server boot on a slow CI runner outlasts the 10s default.
 3. Prefer role/label/text selectors; the app forces `en`, so English copy is
    stable. Reach for an existing stable anchor (e.g. `data-tour-target`) over a
    brittle one before adding a new `data-testid`.
@@ -335,11 +338,12 @@ and the gutter background on `<html>` (`visual/support.ts` `pinTheme`) — NOT t
 web entry reads that preference only after it mounts (`loadThemePreference` in
 `app-tree.tsx`), which would race the screenshot; the attribute is deterministic.
 
-The visual scripts cap parallelism at `--workers=2`: full-page screenshots are
-CPU-heavy, and at higher worker counts the pinned CI container starves renders
-past the expect budget (a first-paint anchor missed its 10s window at 4
-workers). Two workers keep the 8-shot suite fast without contention; the
-determinism rules below outrank raw speed here.
+The visual scripts cap parallelism at `--workers=3`, the functional shards'
+count: full-page screenshots are CPU-heavy, and against the dev server the
+pinned CI container starved renders past the expect budget at 4 workers (a
+first-paint anchor missed its 10s window). CI serves the visual suite the
+prebuilt bundle, which leaves the cores to the browsers. The determinism rules
+below outrank raw speed here.
 
 **Determinism rules** (a flaky baseline is worse than none — skip a screen you
 can't make deterministic rather than commit one):
@@ -384,7 +388,7 @@ place leaves the darwin checkout with linux binaries.
 rsync -a --exclude node_modules --exclude .git --exclude dist --exclude target \
   ./ ../linux-visual/
 docker run --rm -v "$PWD/../linux-visual":/w -w /w/packages/web \
-  mcr.microsoft.com/playwright:v1.61.1-noble \
+  mcr.microsoft.com/playwright:v1.64.0-noble \
   bash -c "corepack enable && pnpm install --frozen-lockfile && \
     pnpm exec playwright test --project=visual --update-snapshots=all --workers=1"
 # then copy the regenerated *-linux.png back into e2e/visual/__screenshots__/

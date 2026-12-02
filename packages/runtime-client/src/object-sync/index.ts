@@ -5,8 +5,10 @@ export type { HttpObjectStoreOptions } from "./http-store";
 export { HttpObjectStore } from "./http-store";
 export type {
   HydrateListedObject,
+  HydrateListing,
   HydrateManifest,
   HydrateOptions,
+  HydrateStartupLoad,
   LocalWriteLock,
   StartedHydration,
   SyncBackOptions,
@@ -22,8 +24,11 @@ export {
   startHydrate,
   syncBack,
 } from "./hydrate";
+export { landedHash } from "./hydrate-attrs";
 export { landStream } from "./land-file";
+export { linkHash } from "./object-attrs";
 export type {
+  DirListing,
   ManifestObjectStore,
   ObjectMetadata,
 } from "./object-manifest";
@@ -80,6 +85,8 @@ export {
 export { trustedBase, withMergeBase } from "./sync-back-merge-base";
 export type { ConflictBackoff } from "./sync-back-merge-retry";
 export { jitteredConflictBackoff } from "./sync-back-merge-retry";
+export type { CopiedUpload, UploadStore } from "./upload-store";
+export { isUploadStore, UploadCopyExistsError } from "./upload-store";
 export type {
   LeaseHolderState,
   WriteLeaseProbeOptions,

@@ -1,6 +1,6 @@
-import type { Activity, Routine } from "@houston/engine-adapter";
 import type { KanbanItem } from "@houston-ai/board";
 import type { RoutineRun } from "@houston-ai/routines";
+import type { Activity, Routine } from "@houston/engine-adapter";
 
 /**
  * Routines section selection state: which item, if any, owns the main-content
@@ -161,7 +161,10 @@ export function setupChatItem(
     title: activity.title,
     description: "",
     status: activity.status,
-    updatedAt: activity.updated_at ?? new Date().toISOString(),
+    lastMessageAt:
+      activity.last_message_at ??
+      activity.updated_at ??
+      new Date().toISOString(),
     group,
     metadata: sessionKey ? { sessionKey } : {},
   };

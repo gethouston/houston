@@ -34,7 +34,8 @@ export interface OperationPolicy {
   readonly rawResponse: boolean | null;
 }
 
-// biome-ignore format: one operation per line - the policy diff IS the review.
+// prettier-ignore
+// One operation per line keeps the policy changes reviewable.
 export const OPERATION_POLICY_FLOOR: Readonly<Record<string, OperationPolicy>> = {
   "browser.input": { group: "chat", confirm: false, hidden: true, route: "POST /agents/{agentId}/conversations/{conversationId}/browser/input", rawResponse: true },
   "browser.watch": { group: "chat", confirm: false, hidden: true, route: "GET /agents/{agentId}/conversations/{conversationId}/browser/live", rawResponse: true },
@@ -50,8 +51,10 @@ export const OPERATION_POLICY_FLOOR: Readonly<Record<string, OperationPolicy>> =
   "integrations.setSession": { group: "integrations", confirm: false, hidden: true, route: "PUT /v1/integrations/session", rawResponse: true },
   "integrations.writes.disconnect": { group: "integrations", confirm: false, hidden: true, route: null, rawResponse: null },
   "missions.search": { group: "missions", confirm: false, hidden: false, route: null, rawResponse: null },
+  "preferences.getNextStepSuggestions": { group: "settings", confirm: false, hidden: false, route: "GET /v1/preferences/next_step_suggestions", rawResponse: true },
   "preferences.seedTimezone": { group: "settings", confirm: false, hidden: true, route: null, rawResponse: null },
   "preferences.setLocale": { group: "settings", confirm: false, hidden: false, route: "PATCH /v1/workspaces/{workspaceId}", rawResponse: true },
+  "preferences.setNextStepSuggestions": { group: "settings", confirm: false, hidden: false, route: "PUT /v1/preferences/next_step_suggestions", rawResponse: true },
   "providers.cancelLogin": { group: "providers", confirm: false, hidden: true, route: "POST /agents/{agentId}/auth/{provider}/login/cancel", rawResponse: true },
   "providers.completeLogin": { group: "providers", confirm: false, hidden: true, route: "POST /agents/{agentId}/auth/{provider}/login/complete", rawResponse: true },
   "providers.login": { group: "providers", confirm: false, hidden: true, route: null, rawResponse: null },
@@ -73,6 +76,7 @@ export const OPERATION_POLICY_FLOOR: Readonly<Record<string, OperationPolicy>> =
   addAgentCustomIntegration: { group: "integrations", confirm: true, hidden: false, route: "POST /agents/{agentSlugOrId}/integrations/custom/definitions", rawResponse: true },
   addCustomIntegration: { group: "integrations", confirm: true, hidden: false, route: "POST /v1/integrations/custom/definitions", rawResponse: true },
   addOrgMember: { group: "org", confirm: true, hidden: false, route: "POST /v1/org/members", rawResponse: true },
+  quoteSeat: { group: "org", confirm: false, hidden: false, route: "POST /v1/org/members/quote", rawResponse: true },
   agentCustomIntegrations: { group: "integrations", confirm: false, hidden: false, route: "GET /agents/{agentSlugOrId}/integrations/custom/definitions", rawResponse: true },
   agentCustomIntegrationTools: { group: "integrations", confirm: false, hidden: false, route: "GET /agents/{agentSlugOrId}/integrations/custom/definitions/{slug}/tools", rawResponse: true },
   agentTriggerStatus: { group: "routines", confirm: false, hidden: false, route: "GET /v1/agents/{agentSlugOrId}/trigger-status", rawResponse: true },
@@ -121,7 +125,6 @@ export const OPERATION_POLICY_FLOOR: Readonly<Record<string, OperationPolicy>> =
   downloadProjectFile: { group: "files", confirm: false, hidden: true, route: "GET /agents/{agentPath}/files/download", rawResponse: true },
   forgetCredential: { group: "providers", confirm: true, hidden: false, route: "POST /agents/{agentId}/credential/forget", rawResponse: false },
   forgetSetupCredential: { group: "providers", confirm: false, hidden: true, route: "POST /setup-runtime/credential/forget", rawResponse: false },
-  generateAgentInstructions: { group: "agents", confirm: false, hidden: true, route: null, rawResponse: null },
   getAgentDelegation: { group: "agents", confirm: false, hidden: false, route: "GET /v1/agents/{agentId}/delegation", rawResponse: true },
   getAgentModelChoice: { group: "agents", confirm: false, hidden: false, route: "GET /v1/agents/{agentSlugOrId}/model-choice", rawResponse: true },
   getAgentSettings: { group: "teams", confirm: false, hidden: false, route: "GET /v1/agents/{agentSlugOrId}/settings", rawResponse: true },
@@ -174,6 +177,7 @@ export const OPERATION_POLICY_FLOOR: Readonly<Record<string, OperationPolicy>> =
   mintRoutineWebhookKey: { group: "routines", confirm: true, hidden: true, route: "POST /v1/agents/{agentId}/routines/{routineId}/webhook-key", rawResponse: true },
   moveAgent: { group: "spaces", confirm: true, hidden: false, route: "POST /v1/agents/{agentSlugOrId}/move", rawResponse: true },
   moveProjectFile: { group: "files", confirm: false, hidden: false, route: "POST /agents/{agentPath}/files/move", rawResponse: false },
+  openUpload: { group: "files", confirm: false, hidden: true, route: "POST /agents/{agentId}/uploads", rawResponse: true },
   orgAudit: { group: "org", confirm: false, hidden: false, route: "GET /v1/org/audit", rawResponse: true },
   orgUsage: { group: "org", confirm: false, hidden: false, route: "GET /v1/org/usage", rawResponse: true },
   postLinkedInImage: { group: "org", confirm: false, hidden: true, route: "POST /v1/linkedin/posts", rawResponse: true },
@@ -212,6 +216,7 @@ export const OPERATION_POLICY_FLOOR: Readonly<Record<string, OperationPolicy>> =
   setContext: { group: "settings", confirm: true, hidden: false, route: "PUT /v1/{kind}-context", rawResponse: false },
   setCustomEndpoint: { group: "providers", confirm: false, hidden: true, route: "POST /agents/{agentId}/provider/openai-compatible", rawResponse: false },
   setHeartbeat: { group: "settings", confirm: false, hidden: false, route: "PUT /v1/heartbeat", rawResponse: true },
+  setMissionMode: { group: "missions", confirm: false, hidden: false, route: "PATCH /agents/{agentId}/activities/{id}", rawResponse: true },
   setMyProfile: { group: "settings", confirm: false, hidden: false, route: "PUT /v1/me/profile", rawResponse: true },
   setOrgMemberRole: { group: "org", confirm: true, hidden: false, route: "PATCH /v1/org/members/{userId}", rawResponse: false },
   setPreference: { group: "settings", confirm: false, hidden: true, route: "PUT /v1/preferences/{key}", rawResponse: false },

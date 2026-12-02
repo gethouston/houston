@@ -10,6 +10,7 @@ import {
   PREFERENCE_ONLY_IF_ABSENT_FIELD,
   type Workspace as WireWorkspace,
 } from "@houston/protocol";
+import { TurnTimezoneSchema } from "@houston/wire-types";
 import type { Workspace } from "../domain/types";
 import { type AccountDeps, ownedWorkspace } from "./account-access";
 import { json, readJson } from "./http";
@@ -106,19 +107,34 @@ defineRoute({
       body.value === null || body.value === undefined
         ? null
         : String(body.value);
+    if (
+      key === "timezone" &&
+      value !== null &&
+      !TurnTimezoneSchema.safeParse(body.value).success
+    )
+      return json(res, 400, {
+        error: "invalid timezone: expected an IANA name",
+      });
     // Create-only (`onlyIfAbsent`, @houston/protocol preference-create): the
     // flag holds whatever the value, null included, and the check and the
     // write share the preferences doc lock (createPreference).
+    const changed = () =>
+      deps.events?.emit(userId, {
+        type: "PreferencesChanged",
+        workspaceId: ws.id,
+      });
     if (body[PREFERENCE_ONLY_IF_ABSENT_FIELD] === true) {
       const out = await createPreference(vfs, ws.id, key, value);
-      return out.created
-        ? json(res, 200, { value: out.value })
-        : json(res, PREFERENCE_EXISTS_STATUS, {
-            code: PREFERENCE_EXISTS_CODE,
-            value: out.value,
-          });
+      if (!out.created)
+        return json(res, PREFERENCE_EXISTS_STATUS, {
+          code: PREFERENCE_EXISTS_CODE,
+          value: out.value,
+        });
+      changed();
+      return json(res, 200, { value: out.value });
     }
     await setPreference(vfs, ws.id, key, value);
+    changed();
     json(res, 200, { value });
   },
 });

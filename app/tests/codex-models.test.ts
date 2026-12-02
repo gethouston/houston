@@ -31,6 +31,7 @@ const codex = (await import(
     .href
 )) as {
   CODEX_DEFAULT_MODEL: string;
+  CODEX_PICKER_HIDDEN_MODEL_IDS: readonly string[];
   codexOfferedModelIds(catalogIds: readonly string[]): string[];
 };
 
@@ -53,11 +54,14 @@ const served = codex
  */
 const REFUSED = ["gpt-5.3-codex-spark"];
 
+const HIDDEN_SERVED = codex.CODEX_PICKER_HIDDEN_MODEL_IDS;
+
 describe("Codex model curation matches what the subscription serves", () => {
-  it("offers exactly the served ids, no more and no fewer", () => {
+  it("offers exactly the served ids minus the deliberately hidden ones", () => {
+    for (const id of HIDDEN_SERVED) ok(served.includes(id), id);
     deepStrictEqual(
       [...VISIBLE_MODELS.openai].sort(),
-      served,
+      served.filter((id) => !HIDDEN_SERVED.includes(id)),
       "VISIBLE_MODELS.openai has drifted from codexOfferedModelIds(pi's openai-codex catalog): re-curate it (and check codex-offered.ts is still accurate).",
     );
   });
@@ -88,12 +92,13 @@ describe("the Codex default is the runtime's default", () => {
 });
 
 describe("Azure OpenAI keeps the rows Codex refuses", () => {
-  it("still offers gpt-5.3-codex-spark, gpt-5.4 and gpt-5.4-mini", () => {
+  it("still offers gpt-5.4 and gpt-5.4-mini", () => {
     // The refusals are a property of the CHATGPT SUBSCRIPTION, not of the
     // models: an Azure request hits the user's own resource and runs whatever
     // they deployed there. Pinned so the Codex curation is never mirrored onto
-    // Azure by a future sweep.
-    for (const modelId of [...REFUSED, "gpt-5.4", "gpt-5.4-mini"])
+    // Azure by a future sweep. pi 1.6.1 dropped gpt-5.3-codex-spark from its
+    // Azure catalog, so Azure can no longer offer it.
+    for (const modelId of ["gpt-5.4", "gpt-5.4-mini"])
       ok(VISIBLE_MODELS["azure-openai-responses"].has(modelId));
   });
 });

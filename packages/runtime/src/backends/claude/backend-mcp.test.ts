@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import { houstonSystemPrompt } from "@houston/host/src/houston-prompt";
 import { expect, test, vi } from "vitest";
 import type { ToolSelection } from "../../session/tool-selection";
 import { httpSandboxFetch } from "../../session/tools/sandbox-fetch";
@@ -51,6 +52,9 @@ async function runTurn(
     call: ReturnType<typeof httpSandboxFetch>;
   },
   mode?: "execute" | "plan" | "auto",
+  nextStepSuggestions?: boolean,
+  timezone?: string,
+  role?: "coordinator" | null,
 ): Promise<Options> {
   h.capturedOptions = undefined;
   h.capturedMcp = undefined;
@@ -60,18 +64,45 @@ async function runTurn(
     layout: serverClaudeLayout(join(root, "data")),
     readToken: () => undefined,
     toolSelection,
-    systemPrompt: "system",
+    systemPrompt: houstonSystemPrompt(),
     integrations,
+    role,
   });
   const session = await backend.createSession({
     conversationId: "c1",
     model,
+    nextStepSuggestions,
+    timezone,
     ...(mode ? { mode } : {}),
   });
   await session.prompt("hi");
   const options = h.capturedOptions;
   if (!options) throw new Error("query was not called");
   return options;
+}
+
+for (const enabled of [undefined, true, false]) {
+  test(`Claude's assembled prompt and tools follow nextStepSuggestions=${enabled}`, async () => {
+    const options = await runTurn(undefined, undefined, enabled);
+    expect(typeof options.systemPrompt).toBe("string");
+    if (typeof options.systemPrompt !== "string")
+      throw new Error("expected a full system prompt");
+    if (enabled !== false) {
+      expect(options.systemPrompt).toContain(houstonSystemPrompt());
+    } else {
+      expect(options.systemPrompt).toContain(
+        "   - Do not offer follow-up buttons, and never mention, explain, or apologize for their absence.",
+      );
+      expect(options.systemPrompt).not.toContain("suggest_actions");
+      expect(options.systemPrompt).not.toContain("<next_step_suggestions>");
+    }
+    expect(
+      options.allowedTools?.includes("mcp__houston__suggest_actions"),
+    ).toBe(enabled !== false);
+    expect(
+      h.capturedMcp?.tools.some((tool) => tool.name === "suggest_actions"),
+    ).toBe(enabled !== false);
+  });
 }
 
 test("backend options carry the houston MCP server and its allowlist", async () => {
@@ -184,4 +215,32 @@ test("auto mode builds the MCP with integrations ON and ask_user OFF", async () 
   );
   // Built-ins keep the full execute policy — auto acts with everything else.
   expect(options.tools).toEqual(["Read", "Edit", "Write", "Glob", "Grep"]);
+});
+
+test("Claude routine guidance includes the turn zone and omits an unknown zone", async () => {
+  const withZone = await runTurn(
+    undefined,
+    undefined,
+    undefined,
+    "America/Bogota",
+  );
+  expect(withZone.systemPrompt).toContain(
+    "Routines run in America/Bogota. Write the cron in that local time and never add a time zone to it.",
+  );
+  const withoutZone = await runTurn();
+  expect(withoutZone.systemPrompt).not.toContain("Routines run in");
+});
+
+test("Claude tells the coordinator to use each employee's listed zone", async () => {
+  const options = await runTurn(
+    undefined,
+    undefined,
+    undefined,
+    "America/Bogota",
+    "coordinator",
+  );
+  expect(options.systemPrompt).toContain(
+    "Each AI employee's routines run in its own time zone, shown on the employee",
+  );
+  expect(options.systemPrompt).not.toContain("Routines run in America/Bogota");
 });

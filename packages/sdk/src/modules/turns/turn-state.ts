@@ -22,6 +22,7 @@ import {
 
 /** One streamed turn's accumulation + settle state (owned by TurnSink). */
 export interface TurnState extends TurnReplyState {
+  filesNotSavedShown?: true;
   agentPath: string;
   sessionKey: string;
   /** Where every FeedItem / SessionStatus for this turn is emitted. */
@@ -134,10 +135,12 @@ export function emitStatus(
   status: SessionStatusValue,
   error?: string,
   errorClass?: TurnErrorClass,
+  stopReason?: "turn_time_limit" | "turn_time_limit_unsaved",
 ): void {
   s.output.sessionStatus(s.agentPath, s.sessionKey, status, error, {
     origin: s.origin,
     ...(errorClass ? { errorClass } : {}),
+    ...(stopReason ? { stopReason } : {}),
   });
 }
 
@@ -149,6 +152,9 @@ export function emitStatus(
 const NOTICE_CLASS: Record<EngineNoticeKind, TurnErrorClass | null> = {
   engine_restart: "engine_restart",
   engine_resumed: null,
+  sandbox_lost: "sandbox_lost",
+  turn_time_limit: null,
+  turn_time_limit_unsaved: null,
   send_busy: "send_busy",
   compute_busy: "compute_busy",
   // The H-003 setup notices and the lost-after-202 bound class as themselves
@@ -156,6 +162,7 @@ const NOTICE_CLASS: Record<EngineNoticeKind, TurnErrorClass | null> = {
   agent_too_large: "agent_too_large",
   agent_setup_failed: "agent_setup_failed",
   turn_unconfirmed: "turn_unconfirmed",
+  files_not_saved: null,
 };
 
 /**

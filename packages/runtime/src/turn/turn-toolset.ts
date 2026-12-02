@@ -1,4 +1,5 @@
 import type { PiBackendDeps } from "../backends/pi/backend";
+import { withNextStepSuggestionTools } from "../session/next-step-suggestions";
 import {
   buildToolSelection,
   type CodeExecutionMode,
@@ -22,6 +23,10 @@ import {
   turnAssistantOptions,
 } from "./turn-coordinator-tools";
 import { turnHandoffBudget, turnTokenExpiry } from "./turn-deadline";
+import {
+  buildTurnMissionTools,
+  turnHasMissionFamily,
+} from "./turn-mission-tools";
 import type { TurnSessionRequest } from "./turn-session";
 
 function capabilities(turn: TurnSessionRequest) {
@@ -68,7 +73,7 @@ export function buildTurnToolSelection(
     providerConnections: enabled.providerConnections,
     saveRoutine: enabled.agentWrites,
     saveLearning: enabled.agentWrites,
-    missions: coordinator,
+    missions: coordinator || turnHasMissionFamily(turn),
     assistant: coordinator,
     personalAssistant: turn.role === "coordinator",
   });
@@ -124,15 +129,19 @@ export function buildTurnCommonTools(
   dataDir: string,
   loadArchive?: ArchiveLoader,
 ): PiBackendDeps["customTools"] {
-  return [
-    makeAskUserTool(),
-    makePlanReadyTool(),
-    makeSuggestReusableTool(),
-    makeSuggestActionsTool(),
-    ...(codeSandbox ? [codeSandbox] : []),
-    ...buildTurnHostTools(turn),
-    ...buildTurnCoordinatorTools(turn, dataDir, loadArchive),
-  ];
+  return withNextStepSuggestionTools(
+    [
+      makeAskUserTool(),
+      makePlanReadyTool(),
+      makeSuggestReusableTool(),
+      makeSuggestActionsTool(),
+      ...(codeSandbox ? [codeSandbox] : []),
+      ...buildTurnHostTools(turn),
+      ...buildTurnMissionTools(turn),
+      ...buildTurnCoordinatorTools(turn, dataDir, loadArchive),
+    ],
+    turn.nextStepSuggestions,
+  );
 }
 
 /**

@@ -1,6 +1,6 @@
+import routineRunsSchema from "@houston-ai/agent-schemas/routine_runs.schema.json";
 import type { RoutineRun } from "@houston/protocol";
 import type { RoutineRun as WireRoutineRun } from "@houston/wire-types";
-import routineRunsSchema from "@houston-ai/agent-schemas/routine_runs.schema.json";
 import Ajv from "ajv";
 import { expect, test } from "vitest";
 
@@ -30,6 +30,14 @@ test("the schema accepts a fire refused for its creator's access", () => {
     delivery_failure: { code: "creator_no_access" as const },
   } satisfies RoutineRun & WireRoutineRun;
   expect(validate([refused]), JSON.stringify(validate.errors)).toBe(true);
+});
+
+test("the schema accepts a fire refused until the agent's data is repaired", () => {
+  const blocked = {
+    ...legacy,
+    delivery_failure: { code: "agent_data_needs_repair" as const },
+  } satisfies RoutineRun & WireRoutineRun;
+  expect(validate([blocked]), JSON.stringify(validate.errors)).toBe(true);
 });
 
 test("the schema accepts existing account failures and resumed runs", () => {

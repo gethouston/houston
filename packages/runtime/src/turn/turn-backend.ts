@@ -10,7 +10,6 @@ import type { BridgedPiTool } from "../backends/claude/custom-tools";
 import type { ClaudeLayout } from "../backends/claude/paths";
 import { readAnthropicToken } from "../backends/claude/read-token";
 import { withServedPlan } from "../backends/claude/served-plan";
-import { createSessionsStore } from "../backends/claude/sessions-store";
 import { createPiBackend, type PiBackendDeps } from "../backends/pi/backend";
 import type { HarnessBackend } from "../backends/types";
 import type { ToolSelection } from "../session/tool-selection";
@@ -19,7 +18,7 @@ import type { WorkspaceGuardOptions } from "../session/tools/fs-guard";
 import { makeScrubbedBashTool } from "../session/tools/scrubbed-bash";
 import { turnAuthStore } from "./turn-auth-store";
 import { turnCompactions } from "./turn-compactions";
-import { awaitDeferredFiles, gateTurnTools } from "./turn-deferred-files";
+import { deferredToolGate, gateTurnTools } from "./turn-deferred-files";
 import { POOLED_TURN_TRANSPORT } from "./turn-pi-transport";
 import type { TurnDirectories, TurnSessionRequest } from "./turn-session";
 import { turnSharedSkillsDir } from "./turn-shared-skills";
@@ -89,7 +88,7 @@ export function createTurnBackend(
   provider: string,
   deps: TurnBackendDeps,
 ): HarnessBackend {
-  const { workspaceDir, dataDir, turnRoot, workspaceReady, loadArchive } =
+  const { workspaceDir, dataDir, turnRoot, deferredGate, loadArchive } =
     deps.directories;
   const commonTools = [
     ...buildTurnCommonTools(deps.turn, deps.codeSandbox, dataDir, loadArchive),
@@ -115,8 +114,8 @@ export function createTurnBackend(
       role: deps.turn.role ?? null,
       layout: turnClaudeLayout(turnRoot, dataDir, deps.turn.conversationId),
       compactions: turnCompactions(dataDir),
-      ...(workspaceReady
-        ? { beforeTool: () => awaitDeferredFiles(workspaceReady) }
+      ...(deferredGate
+        ? { beforeTool: deferredToolGate(deferredGate, workspaceDir) }
         : {}),
       // SAFETY: these are the same pi ToolDefinition objects the MCP bridge
       // accepts; only their heterogeneous schema generics need widening.
@@ -178,24 +177,8 @@ export function createTurnBackend(
           ? [makeScrubbedBashTool(workspaceDir)]
           : []),
       ],
-      workspaceReady,
+      deferredGate,
+      workspaceDir,
     ),
   });
-}
-
-/** Resolve native Claude continuity, relocating a foreign cwd slug if needed. */
-export function resolveTurnClaudeResume(
-  directories: TurnDirectories,
-  conversationId: string,
-): string | undefined {
-  const layout = turnClaudeLayout(
-    directories.turnRoot,
-    directories.dataDir,
-    conversationId,
-  );
-  return createSessionsStore({
-    configDir: layout.configDir,
-    sessionsFile: layout.sessionsFile,
-    cwd: directories.workspaceDir,
-  }).resolveResume(conversationId);
 }

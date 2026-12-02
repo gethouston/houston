@@ -1,6 +1,6 @@
 import type { WireFrame } from "@houston/runtime-client";
 import { noteReplyPhase } from "./reply-phase";
-import { finishSetupError } from "./turn-notices";
+import { finishSetupError, timeLimitNotice } from "./turn-notices";
 import {
   finishErr,
   finishOk,
@@ -8,6 +8,7 @@ import {
   settleProviderErrorCard,
   type TurnState,
 } from "./turn-settle";
+import { pushFilesNotSaved } from "./turn-unsaved-notice";
 
 /**
  * Fold ONE of our turn's wire frames into the turn state + feed — content
@@ -92,10 +93,14 @@ export function applyTurnFrame(
       settleProviderErrorCard(s, ev.data);
       stop();
       break;
-    case "error":
-      if (!finishSetupError(s, ev.data)) finishErr(s, ev.data.message);
+    case "error": {
+      const notice = timeLimitNotice(ev.data.code);
+      if (notice) finishOk(s, notice);
+      else if (!finishSetupError(s, ev.data)) finishErr(s, ev.data.message);
+      pushFilesNotSaved(s, ev.data);
       stop();
       break;
+    }
     case "done":
       // A clean terminal frame carries whatever the turn ended on: a blocking
       // ask_user / request_connection / plan_ready, or a pure suggest_actions /
@@ -104,6 +109,7 @@ export function applyTurnFrame(
       // always settles `needs_you` (the engine never writes `done`).
       if (ev.pendingInteraction) s.pendingInteraction = ev.pendingInteraction;
       finishOk(s);
+      pushFilesNotSaved(s, ev.data);
       stop();
       break;
     case "reply_complete":

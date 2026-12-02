@@ -1,7 +1,7 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
-import { loadHubCatalog } from "../src/lib/ai-hub/catalog.ts";
 import type { CatalogModel } from "../src/lib/ai-hub/catalog-types.ts";
+import { loadHubCatalog } from "../src/lib/ai-hub/catalog.ts";
 import { filterModels, searchModels } from "../src/lib/ai-hub/search.ts";
 import { SAMPLE_CATALOG } from "./fixtures/sample-catalog.ts";
 
@@ -120,7 +120,7 @@ describe("pricing and subscription flags come from pi", () => {
       for (const offer of model.offers)
         if (offer.providerId === "anthropic") ids.add(offer.modelId);
     deepStrictEqual([...ids].sort(), [
-      "claude-fable-5-1",
+      "claude-fable-5-2",
       "claude-haiku-5-5",
       "claude-opus-5-5",
       "claude-sonnet-5-5",
@@ -166,9 +166,9 @@ describe("capabilities map through the pi → hub pipeline", () => {
   });
 
   it("leaves a non-vision model without the image modality", () => {
-    const spark = all.byKey.get("gpt 5.6 luna");
-    ok(spark, "expected 'gpt 5.6 luna'");
-    ok(!spark?.inputModalities.includes("image"));
+    const terra = all.byKey.get("gpt 6.1 terra");
+    ok(terra, "expected 'gpt 6.1 terra'");
+    ok(!terra?.inputModalities.includes("image"));
   });
 });
 

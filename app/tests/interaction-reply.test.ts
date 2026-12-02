@@ -1,8 +1,8 @@
 import { deepStrictEqual, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
+import type { ChatInteractionAnswer } from "@houston-ai/chat";
 import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import { composeInteractionReply } from "@houston/sdk/turns/interaction-reply";
-import type { ChatInteractionAnswer } from "@houston-ai/chat";
 // Imported from source (not the barrel) so node's --experimental-strip-types
 // runner needn't resolve the package's extensionless .tsx re-exports.
 import { decodeInteractionAnswersMessage } from "../../ui/chat/src/interaction-answers-message.ts";

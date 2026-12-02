@@ -1,4 +1,9 @@
 {
+  "time": {
+    "now": "Now",
+    "yesterday": "Yesterday",
+    "lastMessage": "Last message: {{time}}"
+  },
   "cardActions": {
     "approve": "Move to done",
     "approveTooltip": "Move to done",
@@ -6,7 +11,8 @@
     "renameTooltip": "Change title",
     "deleteTooltip": "Delete",
     "select": "Select task",
-    "closePanel": "Close panel"
+    "closePanel": "Close panel",
+    "moreActions": "More actions"
   },
   "deleteCard": {
     "titleWithName": "Delete \"{{name}}\"?",
@@ -17,6 +23,7 @@
     "agentStarted": "Started by AI Employee",
     "startedByAgent": "Started by {{name}}",
     "houstonStarted": "Started by Houston",
+    "apiStarted": "Started through the API",
     "setup": "Set up"
   },
   "panel": {
@@ -120,6 +127,16 @@
       "title": "Connect your AI first",
       "body": "Your AI Employee needs an AI like Claude or ChatGPT to work. Connect one, then start the first day.",
       "action": "Connect AI"
+    },
+    "providerUnavailable": {
+      "title": "Your AI isn't answering right now",
+      "body": "We couldn't reach your AI to start the first day. Wait a minute, then start it again."
+    },
+    "accountBlocked": {
+      "title": "Your {{provider}} account is blocked",
+      "body": "Your AI Employee can't start the first day on {{provider}}. Fix it at {{provider}} or connect another AI, then start the first day again.",
+      "titleAny": "Your AI account is blocked",
+      "bodyAny": "Your AI Employee can't start the first day on this AI. Fix it with your AI provider or connect another AI, then start the first day again."
     },
     "bannerNeedsAiTitle": "Connect an AI to get your team started",
     "reconnect": {

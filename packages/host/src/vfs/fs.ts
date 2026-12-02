@@ -1,8 +1,8 @@
 import type { Stats } from "node:fs";
 import {
+  copyFile,
   lstat,
   mkdir,
-  readFile,
   rename,
   rm,
   stat,
@@ -10,6 +10,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { isVanished, statsUnder } from "./fs-listing";
+import { readBytes } from "./fs-read";
 import { probeKeyCase, scratchPath } from "./fs-scratch";
 import { writable } from "./fs-writable";
 import {
@@ -76,13 +77,8 @@ export class FsVfs implements Vfs {
     return buf ? decodeText(buf) : null;
   }
 
-  async readBytes(key: string): Promise<Buffer | null> {
-    try {
-      return await readFile(this.pathFor(key));
-    } catch (err) {
-      if ((err as { code?: string }).code === "ENOENT") return null;
-      throw err;
-    }
+  readBytes(key: string, maxBytes?: number): Promise<Buffer | null> {
+    return readBytes(this.pathFor(key), maxBytes);
   }
 
   async writeText(key: string, content: string): Promise<void> {
@@ -101,6 +97,17 @@ export class FsVfs implements Vfs {
       // ATOMIC_TMP_SUFFIX so a concurrent walk knows to skip it.
       const tmp = scratchPath(path);
       await writeFile(tmp, content);
+      await rename(tmp, path);
+    });
+  }
+
+  /** Same atomic publish as `writeBytes`, copied file to file: a 100 MB upload never sits in memory. */
+  writeFileFrom(key: string, sourcePath: string): Promise<void> {
+    const path = this.pathFor(key);
+    return writable(key, async () => {
+      await mkdir(dirname(path), { recursive: true });
+      const tmp = scratchPath(path);
+      await copyFile(sourcePath, tmp);
       await rename(tmp, path);
     });
   }

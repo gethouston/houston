@@ -59,7 +59,7 @@ test("api-key providers are registered as api-key providers", () => {
  * a curated entry — additively, and without changing the curated providers. groq
  * is an uncurated, api-key (non-OAuth) pi provider used as the representative.
  */
-test("an uncurated pi provider (groq) is accepted, api-key, and defaults to its first pi model", () => {
+test("an uncurated pi provider (groq) is accepted, api-key, and defaults to its domain pick", () => {
   // Not hand-curated in PROVIDERS...
   expect(PROVIDERS.map((p) => p.id)).not.toContain("groq");
   // ...but pi knows it, so the runtime accepts it (isProvider widen).
@@ -67,15 +67,20 @@ test("an uncurated pi provider (groq) is accepted, api-key, and defaults to its 
   // pi lists it as an api-key (non-OAuth) provider, so a pasted key is accepted
   // (login.ts's setApiKey gate) rather than routed to an OAuth flow.
   expect(providerAuthMethod("groq")).toBe("apiKey");
-  // No configured default → the first model pi lists for groq (never throws).
-  expect(providerDefaultModel("groq")).toBe("llama-3.1-8b-instant");
+  // Not curated, but the domain names its default (never throws).
+  expect(providerDefaultModel("groq")).toBe("openai/gpt-oss-20b");
   // And that model actually resolves through the turn path (safeGetModel).
   const m = safeGetModel("groq", providerDefaultModel("groq"), false) as {
     provider?: string;
     id?: string;
   };
   expect(m.provider).toBe("groq");
-  expect(m.id).toBe("llama-3.1-8b-instant");
+  expect(m.id).toBe("openai/gpt-oss-20b");
+});
+
+test("an uncurated pi provider with no domain default starts on its first pi model", () => {
+  expect(DEFAULT_MODEL.cerebras).toBeUndefined();
+  expect(providerDefaultModel("cerebras")).toBe("gpt-oss-120b");
 });
 
 test("an OAuth pi provider stays OAuth, and a non-pi id is rejected", () => {
@@ -90,12 +95,12 @@ test("an OAuth pi provider stays OAuth, and a non-pi id is rejected", () => {
 
 test("providerDefaultModel returns each provider's catalog default", () => {
   expect(providerDefaultModel("opencode")).toBe("claude-sonnet-4-6");
-  expect(providerDefaultModel("opencode-go")).toBe("glm-5.2");
+  expect(providerDefaultModel("opencode-go")).toBe("glm-5.3");
   expect(providerDefaultModel("deepseek")).toBe("deepseek-flash");
   expect(providerDefaultModel("amazon-bedrock")).toBe(
     "global.anthropic.claude-sonnet-4-6",
   );
-  expect(providerDefaultModel("minimax")).toBe("MiniMax-M3[1m]");
+  expect(providerDefaultModel("minimax")).toBe("MiniMax-M3.1-Flash");
 });
 
 test("a provider with no catalog default resolves to NO model, never Codex's", () => {
@@ -127,9 +132,9 @@ test("uncurated providers with a hand-picked default skip pi's dead first row (P
   expect(m.provider).toBe("moonshotai");
   expect(m.id).toBe("kimi-k3");
   // NVIDIA (HOU-890) rides the same table — the turn path used to ignore it
-  // and default to the per-account-gated first row. gpt-oss-20b since pi
-  // 0.84.4 retired the llama-3.x rows and 0.85.0 retired gpt-oss-120b.
-  expect(providerDefaultModel("nvidia")).toBe("openai/gpt-oss-20b");
+  // and default to the per-account-gated first row. MiniMax M3.1 Flash since
+  // pi 1.6.0 retired gpt-oss-20b, the last gpt-oss row.
+  expect(providerDefaultModel("nvidia")).toBe("minimaxai/minimax-m3.1-flash");
 });
 
 test("MiniMax uses pi-ai's global minimax provider and model catalog", () => {
@@ -146,23 +151,37 @@ test("MiniMax uses pi-ai's global minimax provider and model catalog", () => {
   ).toBe("MiniMax-M3");
 });
 
-test("MiniMax token-plan model MiniMax-M3[1m] resolves on the minimax provider", () => {
-  // The token/coding-plan SKU is hand-built (not in pi's catalog): it must resolve
-  // to a real model on the minimax provider (same endpoint/auth), verbatim id, for
-  // both a saved pick and a hard pin — never fall back to the pay-as-you-go SKU or
-  // throw "not available" (HOU-1160).
+test("MiniMax runs only ids its API serves; a stored MiniMax-M3[1m] retargets to the default", () => {
+  // `[1m]` is a Claude Code client suffix, never a wire id: sent verbatim,
+  // MiniMax answers `unknown model 'MiniMax-M3[1m]' (2013)` for every key. The
+  // default must be pi's own row and the one model both key kinds run.
+  expect(providerDefaultModel("minimax")).toBe("MiniMax-M3.1-Flash");
   for (const pinned of [false, true]) {
     const m = safeGetModel("minimax", "MiniMax-M3[1m]", pinned) as {
       id?: string;
       provider?: string;
       baseUrl?: string;
     };
-    expect(m.id).toBe("MiniMax-M3[1m]");
+    expect(m.id).toBe("MiniMax-M3.1-Flash");
     expect(m.provider).toBe("minimax");
     expect(m.baseUrl).toBe("https://api.minimax.io/anthropic");
   }
-  // It is also offered in the picker id list (so it survives the saved-id gate).
-  expect(safeModelIds("minimax")).toContain("MiniMax-M3[1m]");
+  expect(safeModelIds("minimax")).not.toContain("MiniMax-M3[1m]");
+});
+
+test("a pinned or saved MiniMax-M2.7 runs on M3.1 Flash", () => {
+  // MiniMax retired the M2.7 line (pay-as-you-go ends 2026-11-18; plan keys
+  // already run M3.1 Flash), but pi still lists both rows.
+  for (const retired of ["MiniMax-M2.7", "MiniMax-M2.7-highspeed"]) {
+    for (const pinned of [false, true]) {
+      const m = safeGetModel("minimax", retired, pinned) as { id?: string };
+      expect(m.id).toBe("MiniMax-M3.1-Flash");
+    }
+    expect(safeModelIds("minimax")).not.toContain(retired);
+  }
+  expect(safeModelIds("minimax")).toEqual(
+    expect.arrayContaining(["MiniMax-M3.1-Flash", "MiniMax-M3"]),
+  );
 });
 
 test("safeGetModel keeps a valid saved id but falls back on a stale one", () => {

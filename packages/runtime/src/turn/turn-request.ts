@@ -1,10 +1,34 @@
 import type { WireFrame } from "@houston/runtime-client";
 import { claudePlanBinding } from "../auth/claude-plan";
 import { turnTokenExpiry } from "./turn-deadline";
+import type { makeTurnSandboxFetch } from "./turn-sandbox";
 import type { TurnSessionRequest } from "./turn-session";
 import type { TurnSessionStartupTask } from "./turn-session-startup";
-import type { TurnOutcome, TurnSandboxHandle } from "./turn-session-types";
+import type { TurnOutcome } from "./turn-session-types";
 import type { TurnRequest } from "./types";
+
+/**
+ * A dispatched pin outranks the credential so a mismatched credential fails
+ * on the provider the user chose. Legacy dispatches have no provider pin and
+ * run on the credential's provider.
+ */
+export function turnProvider(
+  turn: Pick<TurnRequest, "provider" | "credential">,
+): string {
+  return turn.provider || turn.credential?.provider || "";
+}
+
+export function turnSessionSandbox(
+  sandbox: ReturnType<typeof makeTurnSandboxFetch> | null | undefined,
+): TurnSessionRequest["sandbox"] {
+  if (!sandbox) return undefined;
+  return {
+    call: sandbox.call,
+    ...(sandbox.missionGuidance
+      ? { missionGuidance: sandbox.missionGuidance }
+      : {}),
+  };
+}
 
 /** Project the accepted envelope onto the provider-agnostic turn session. */
 export function turnSessionRequest(
@@ -12,7 +36,7 @@ export function turnSessionRequest(
   turnId: string,
   emit: (frame: WireFrame) => void,
   signal: AbortSignal,
-  sandbox?: TurnSandboxHandle,
+  sandbox?: TurnSessionRequest["sandbox"],
   timings?: Record<string, number>,
   startup?: TurnSessionStartupTask,
 ): TurnSessionRequest {
@@ -20,23 +44,21 @@ export function turnSessionRequest(
   return {
     conversationId: turn.conversationId,
     text: turn.text,
-    // The turn's PIN outranks the attached credential: a dispatcher that
-    // serves a different provider's credential must fail as the PINNED
-    // provider's auth error, never silently run (and bill) the turn on a
-    // provider the user did not pick. Legacy dispatches carry
-    // no pin, so the credential's provider stays the selection there.
-    provider: turn.provider || turn.credential?.provider || "",
+    provider: turnProvider(turn),
     emit,
     signal,
     nonce: turn.nonce,
     pin: { model: turn.model, effort: turn.effort },
     mode: turn.mode,
+    nextStepSuggestions: turn.nextStepSuggestions,
+    timezone: turn.timezone,
     liveMode: turn.liveMode,
     turnId,
     displayText: turn.displayText,
     mentions: turn.mentions,
     ...(turn.missionTitle ? { missionTitle: turn.missionTitle } : {}),
     ...(turn.routine ? { routineFire: true } : {}),
+    ...(turn.claim ? { claimed: true } : {}),
     author: turn.actingAs,
     ...(claudePlan ? { claudePlan } : {}),
     tokenExpiresAt: turnTokenExpiry(turn.hostToken, Date.now()),

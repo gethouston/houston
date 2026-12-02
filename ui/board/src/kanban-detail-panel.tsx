@@ -3,7 +3,14 @@ import { Loader2, XIcon } from "lucide-react";
 import { forwardRef } from "react";
 import { KanbanPeople } from "./kanban-people";
 import { hasPeopleBeyond } from "./kanban-people-logic";
+import { formatMessageTime, type MessageTimeFormatter } from "./message-time";
 import type { KanbanPerson } from "./types";
+
+const DEFAULT_RUNNING_STATUSES = ["running"];
+
+const DEFAULT_FORMAT_TIME: MessageTimeFormatter = (iso, dateStyle) =>
+  formatMessageTime(iso, undefined, undefined, undefined, dateStyle);
+const DEFAULT_LAST_MESSAGE_LABEL = (time: string) => `Last message: ${time}`;
 
 const STATUS_LABEL: Record<string, string> = {
   running: "Running",
@@ -17,6 +24,9 @@ const STATUS_LABEL: Record<string, string> = {
 
 export interface KanbanDetailPanelProps {
   title: string;
+  lastMessageAt?: string;
+  formatTime?: MessageTimeFormatter;
+  lastMessageLabel?: (time: string) => string;
   subtitle?: string;
   status?: string;
   /** Omit to render a panel with no close button (a non-dismissable companion panel). */
@@ -55,6 +65,9 @@ export const KanbanDetailPanel = forwardRef<
 >(function KanbanDetailPanel(
   {
     title,
+    lastMessageAt,
+    formatTime = DEFAULT_FORMAT_TIME,
+    lastMessageLabel = DEFAULT_LAST_MESSAGE_LABEL,
     subtitle,
     status,
     onClose,
@@ -70,7 +83,7 @@ export const KanbanDetailPanel = forwardRef<
     peopleLabel = "People",
     peopleExpandLabel,
     closeLabel = "Close panel",
-    runningStatuses = ["running"],
+    runningStatuses = DEFAULT_RUNNING_STATUSES,
     statusLabels,
   },
   ref,
@@ -127,6 +140,13 @@ export const KanbanDetailPanel = forwardRef<
                       </span>
                     </>
                   )}
+                </p>
+              )}
+              {lastMessageAt && (
+                <p className="text-xs text-ink-muted">
+                  <time dateTime={lastMessageAt} data-relative-time>
+                    {lastMessageLabel(formatTime(lastMessageAt, "medium").full)}
+                  </time>
                 </p>
               )}
             </div>

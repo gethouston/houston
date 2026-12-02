@@ -15,7 +15,9 @@ import type { WorkspaceCredential } from "../ports";
  * `invalid_refresh_token` is OpenAI's answer to a dead refresh token since
  * 2026-10 (401, "Could not validate your refresh token. Please try signing in
  * again."), which read as transient kept the dead row and 502'd every serve
- * forever (H-005). A code lands here on evidence from the wire, never on a
+ * forever (H-005); `refresh_token_expired` is OpenAI's 401 once a ChatGPT
+ * login reaches its lifetime ("Your session has expired. Please log in
+ * again.", HOU-240). A code lands here on evidence from the wire, never on a
  * guess: the serve route DELETES on it.
  *
  * RFC 6749's `invalid_client` is deliberately ABSENT: it condemns the client
@@ -28,6 +30,7 @@ const TERMINAL_ERROR_CODES = [
   "invalid_grant",
   "refresh_token_invalidated",
   "invalid_refresh_token",
+  "refresh_token_expired",
 ] as const;
 
 /** The only codes that may sign a user out. */
@@ -151,7 +154,7 @@ export async function exchangeRefreshToken(
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     const message = `OAuth refresh failed (${res.status}) for ${cred.provider}: ${body.slice(0, 200)}`;
-    const code = oauthErrorCode(body);
+    const code = oauthErrorCode(body)?.toLowerCase() ?? null;
     // A 5xx/429 gets no retry either: the endpoint may have consumed the grant
     // before failing, and a second POST would spend a token we no longer hold.
     if (

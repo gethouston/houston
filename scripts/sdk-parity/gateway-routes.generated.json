@@ -507,6 +507,14 @@
     "classification": "sdk"
   },
   {
+    "pattern": "/v1/integrations/composio/actions/{slug}",
+    "methods": [
+      "GET"
+    ],
+    "classification": "internal-sandbox",
+    "reason": "the file leg of an integration execute: the engine host (a cloud pod or the desktop sidecar) calls it through RemoteIntegrationProvider while it stages a workspace file for an action; no client and no SDK method issues it"
+  },
+  {
     "pattern": "/v1/integrations/composio/connections",
     "methods": [
       "GET"
@@ -656,6 +664,14 @@
     ],
     "classification": "infra",
     "reason": "the internal operator dashboard's server pulls it with the shared GW_METRICS_TOKEN bearer; no Houston principal is behind the call and the app never reads it"
+  },
+  {
+    "pattern": "/v1/metrics/tokens",
+    "methods": [
+      "GET"
+    ],
+    "classification": "infra",
+    "reason": "the internal Product dashboard's server pulls it with the shared GW_PEOPLE_TOKEN bearer on behalf of a staff viewer; no Houston principal is behind the call and the app never reads it"
   },
   {
     "pattern": "/v1/observability/e2b/sandboxes",
@@ -866,6 +882,13 @@
     "classification": "sdk"
   },
   {
+    "pattern": "/agents/{slug}/uploads",
+    "methods": [
+      "POST"
+    ],
+    "classification": "sdk"
+  },
+  {
     "pattern": "/feedback",
     "methods": [
       "POST"
@@ -988,6 +1011,14 @@
       "POST"
     ],
     "classification": "sdk"
+  },
+  {
+    "pattern": "/v1/agents/{slug}/missions/{id}/messages",
+    "methods": [
+      "POST"
+    ],
+    "classification": "infra",
+    "reason": "Public API mission follow-up for external callers; the app continues conversations through the agent chat SDK."
   },
   {
     "pattern": "/v1/agents/{slug}/move",
@@ -1228,6 +1259,14 @@
     "classification": "sdk"
   },
   {
+    "pattern": "/v1/integrations/composio/files/upload-request",
+    "methods": [
+      "POST"
+    ],
+    "classification": "internal-sandbox",
+    "reason": "the file leg of an integration execute: the engine host (a cloud pod or the desktop sidecar) calls it through RemoteIntegrationProvider while it stages a workspace file for an action; no client and no SDK method issues it"
+  },
+  {
     "pattern": "/v1/integrations/composio/search",
     "methods": [
       "POST"
@@ -1369,6 +1408,13 @@
     "classification": "sdk"
   },
   {
+    "pattern": "/v1/org/members/quote",
+    "methods": [
+      "POST"
+    ],
+    "classification": "sdk"
+  },
+  {
     "pattern": "/v1/pod/local-model-bridges/{orgHash}/{agentHash}/{sessionId}/v1/chat/completions",
     "methods": [
       "POST"
@@ -1450,5 +1496,14 @@
       "PUT"
     ],
     "classification": "sdk"
+  },
+  {
+    "pattern": "/v1/upload-sink/{org}/{agent}/{uploadId}",
+    "methods": [
+      "PUT",
+      "OPTIONS"
+    ],
+    "classification": "infra",
+    "reason": "a signed storage sink the SDK reaches only through the uploadUrl returned by session opening; no separate SDK method addresses this route"
   }
 ]

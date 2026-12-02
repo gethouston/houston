@@ -52,6 +52,7 @@ export {
   useDeleteInvite,
   useOrg,
   useRemoveMember,
+  useSeatQuote,
   useSetMemberRole,
 } from "./use-org";
 export { useOrgAudit } from "./use-org-audit";
@@ -71,8 +72,4 @@ export {
   useSettledConversations,
 } from "./use-settled-conversations";
 export { useSkillDetail, useSkills } from "./use-skills";
-export {
-  useAgentMoveStatus,
-  useMoveAgent,
-  useOrgs,
-} from "./use-spaces";
+export { useAgentMoveStatus, useMoveAgent, useOrgs } from "./use-spaces";

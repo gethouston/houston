@@ -13,7 +13,7 @@
 
 surface: web
 enforced: true
-inventoryVersion: 143
+inventoryVersion: 158
 
 components:
   manager-avatar:
@@ -79,7 +79,7 @@ components:
 
   system-message:
     status: implemented
-    ref: "@houston-ai/chat chat-system-message"
+    ref: "@houston-ai/chat chat-system-message + app/src/components/chat-notice-copy.ts (localized reply-time-limit note)"
 
   skill-invocation-message:
     status: partial
@@ -338,6 +338,9 @@ components:
   academy-path:
     status: implemented
     ref: "app/src/components/academy/ (academy-path.tsx, academy-chapter-section.tsx, academy-path-node.tsx over the pure academy-path-state.ts), lessons in academy/lessons/registry.ts"
+  next-step-suggestions-settings:
+    status: implemented
+    ref: app/src/components/settings/sections/next-step-suggestions.tsx
   messaging-channels-settings:
     status: implemented
     ref: "app/src/components/settings/sections/channels.tsx (one frame channel-provider-panel.tsx with channel-account-list.tsx, the Slack and WhatsApp flows in channels-slack-card.tsx and channels-whatsapp-card.tsx, the code in channels-whatsapp-link.tsx, the watch in use-watched-channels.ts over @houston/sdk/channels/watch)"
@@ -351,7 +354,11 @@ components:
     notes: The plan dialogs render in app and are not extracted as reusable ui components.
   org-billing-tab:
     status: partial
-    ref: "app/src/components/organization/billing-tab.tsx (billing-plan-card.tsx, billing-plan-action.tsx, billing-usage-card.tsx over billing-tab-model.ts), checkout via hooks/queries/use-org-checkout.ts over SDK BillingCheckoutTracker"
+    ref: "app/src/components/organization/billing-tab.tsx (billing-plan-card.tsx, billing-plan-action.tsx, billing-seat-usage.tsx, billing-usage-card.tsx over billing-tab-model.ts), checkout via hooks/queries/use-org-checkout.ts over SDK BillingCheckoutTracker"
+    notes: Renders in app and is not extracted as a reusable ui component.
+  org-seat-charge:
+    status: partial
+    ref: "app/src/components/organization/people-add-row.tsx (people-seat-note.tsx, people-add-done.tsx, seat-charge-dialog.tsx with seat-charge-refusal.tsx, flow in use-seat-add.ts over the pure people-seat-flow.ts) and people-remove-confirm.tsx, over SDK quoteSeat, addOrgMember and seat-view"
     notes: Renders in app and is not extracted as a reusable ui component.
 
   org-plan-upgrade-row:
@@ -378,3 +385,9 @@ components:
     status: partial
     ref: "app/src/components/shell/org-locked-card.tsx via plan-composer-state.tsx; write gating through hooks/use-org-write-lock.ts and shell/org-locked-fieldset.tsx; moving out through agent-settings/agent-settings-org-move.tsx over SDK canMoveAgentsOut and moveOutDestinations"
     notes: Renders in app and is not extracted as a reusable ui component.
+  file-preview-panel:
+    status: implemented
+    ref: "app/src/components/file-preview/ (panel, header, slot, pdf body) over ui/pdf (@houston-ai/pdf) pages, rail and comment editor"
+  file-comment:
+    status: implemented
+    ref: "ui/chat citation-chips.tsx and user-citation-message.tsx, ui/pdf page-marks.tsx; state in packages/sdk/src/modules/citations"

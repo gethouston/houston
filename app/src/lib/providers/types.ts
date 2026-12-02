@@ -6,13 +6,12 @@
  */
 
 /**
- * Reasoning-effort levels, ordered low→high. `xhigh` is the top tier: it is the
- * deepest reasoning any provider actually exposes (pi's ceiling, which the
- * Claude backend maps to the SDK's `max` effort). Houston used to carry a fifth
- * `max` tier above `xhigh`, but the two produced the byte-identical API request
- * on every provider — a label with no effect — so it was removed. The set a
- * given model accepts is model-specific (see `ModelOption.effortLevels`),
- * derived from pi's per-model thinking levels (`deriveEffortLevels`).
+ * Reasoning-effort levels, ordered low→high. `xhigh` is the top tier the picker
+ * offers, and the Claude backend sends it as the SDK's `xhigh` effort. The API's
+ * `max` is not offered; a stored `max` normalizes to `xhigh` (`normalizeEffort`).
+ * The set a given model accepts is model-specific (see
+ * `ModelOption.effortLevels`), derived from pi's per-model thinking levels
+ * (`deriveEffortLevels`).
  */
 export type EffortLevel = "low" | "medium" | "high" | "xhigh";
 
@@ -81,7 +80,14 @@ export interface ProviderInfo {
   subtitle: string;
   installUrl: string;
   cost: string;
+  /** What the picker offers. */
   models: readonly ModelOption[];
+  /**
+   * Rows curation hides from the picker that the provider still runs (the
+   * domain's `VALID_MODELS`), so an existing pin on one resolves through
+   * `getModel` instead of reverting to the default. Never listed in a picker.
+   */
+  hiddenModels?: readonly ModelOption[];
   defaultModel: string;
   /**
    * How the user connects this provider. Default (absent) is subscription OAuth
@@ -121,4 +127,6 @@ export interface ContextWindowConfig {
   default: number;
   /** Snap-up ceiling once observed usage proves a larger window. */
   max: number;
+  /** The model's input cap when it sits below the window (`modelInputLimit`). */
+  inputLimit?: number;
 }

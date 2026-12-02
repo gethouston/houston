@@ -14,7 +14,6 @@ A person's message can grant one `createAgent` call with the constrained name, c
 | `createAgent` | POST | confirmed: host approval required | visible | name: free text; color: enum; seed: free text |
 | `createMigratedAgent` | unroutable | unconfirmed: withheld from dispatch | it keeps a desktop agent's name even when that name is Houston, which the AI Manager may never give an employee; createAgent is the create to dispatch. | name: free text; color: enum; seed: free text |
 | `deleteAgent` | DELETE | confirmed: host approval required | visible | id: resolved:agents |
-| `generateAgentInstructions` | unroutable | unconfirmed: withheld from dispatch | a one-shot generation turn on a runtime, not an app operation; an assistant writes the instructions itself and saves them with writeAgentFile. | description: free text; opts: free text |
 | `getAgentDelegation` | GET | unconfirmed: read-only HTTP GET | visible | agentId: resolved:agents |
 | `getAgentModelChoice` | GET | unconfirmed: read-only HTTP GET | visible | agentSlugOrId: resolved:agents |
 | `installAgentFromGithub` | POST | confirmed: host approval required | visible | githubUrl: free text |
@@ -28,7 +27,7 @@ A person's message can grant one `createAgent` call with the constrained name, c
 | `createApiKey` | POST | confirmed: host approval required | returns a secret; the full key is revealed once and must not pass through a chat turn. | name: free text |
 | `listApiKeys` | GET | unconfirmed: read-only HTTP GET | a person's keys are theirs to look at, on the screen that lists them. | none |
 | `revokeApiKey` | DELETE | confirmed: host approval required | revoking a key is the person's own to do, on the screen that lists their keys. | id: open: API keys are secrets the directory never lists. |
-| `saveAttachments` | POST | unconfirmed: withheld from dispatch | the composer owns this; it frames the files a person dropped on a message, and writeAgentFile is how the assistant puts content into a workspace. | agentId: resolved:agents; scopeId: free text; files: free text |
+| `saveAttachments` | POST | unconfirmed: withheld from dispatch | the composer owns this; the SDK transfers the files a person dropped on a message, and writeAgentFile is how the assistant puts content into a workspace. | agentId: resolved:agents; scopeId: free text; files: free text; opts: free text |
 | `claimFreeSlot` | POST | confirmed: host approval required | visible | none |
 | `createCheckout` | POST | confirmed: host approval required | visible | interval: enum |
 | `createPlusCheckout` | POST | confirmed: host approval required | visible | none |
@@ -63,17 +62,18 @@ A person's message can grant one `createAgent` call with the constrained name, c
 | `createFolder` | POST | unconfirmed: Creates an empty folder without replacing existing content. | visible | agentPath: resolved:agents; folderName: free text |
 | `deleteFile` | DELETE | confirmed: host approval required | visible | agentPath: resolved:agents; relPath: open: Files are not directory entries, so read the path from listProjectFiles. |
 | `downloadProjectArchive` | unroutable | unconfirmed: withheld from dispatch | binary download; returns a zip Blob no chat turn can carry. | agentPath: resolved:agents; path: free text |
-| `downloadProjectFile` | GET | unconfirmed: read-only HTTP GET | binary download; returns a Blob no chat turn can carry. | agentPath: resolved:agents; relPath: open: Files are not directory entries, so read the path from listProjectFiles. |
+| `downloadProjectFile` | GET | unconfirmed: read-only HTTP GET | binary download; returns a Blob no chat turn can carry. | agentPath: resolved:agents; relPath: open: Files are not directory entries, so read the path from listProjectFiles.; preview: free text |
 | `listProjectFiles` | GET | unconfirmed: read-only HTTP GET | visible | agentPath: resolved:agents |
 | `migrationComplete` | POST | unconfirmed: withheld from dispatch | the migration wizard stamps and reads this marker itself; it is bookkeeping about a transfer, not an errand a chat turn can run. | agentId: resolved:agents; source: free text; counts: free text |
 | `migrationExport` | POST | unconfirmed: withheld from dispatch | answers with a zip as raw bytes, which no chat turn can carry; the copy and migration flows drive it themselves. | agentId: resolved:agents; paths: free text |
 | `migrationImport` | unroutable | unconfirmed: withheld from dispatch | takes a zip as raw bytes, which no chat turn can carry; the copy and migration flows drive it themselves. | agentId: resolved:agents; bytes: free text; opts: free text |
 | `migrationStatus` | GET | unconfirmed: read-only HTTP GET | the migration wizard stamps and reads this marker itself; it is bookkeeping about a transfer, not an errand a chat turn can run. | agentId: resolved:agents |
 | `moveProjectFile` | POST | unconfirmed: Moves a file inside the same workspace; nothing is overwritten and nothing leaves it. | visible | agentPath: resolved:agents; relPath: open: Files are not directory entries, so read the path from listProjectFiles.; toDir: open: Files are not directory entries, so read the path from listProjectFiles. |
+| `openUpload` | POST | unconfirmed: withheld from dispatch | device upload plumbing; the picker supplies the bytes. | agentId: resolved:agents; request: free text |
 | `readAgentFile` | GET | unconfirmed: read-only HTTP GET | visible | agentId: resolved:agents; relPath: open: An agent document is addressed by its known name, and nothing lists them. |
 | `readProjectFile` | GET | unconfirmed: read-only HTTP GET | visible | agentPath: resolved:agents; relPath: open: Files are not directory entries, so read the path from listProjectFiles. |
 | `renameFile` | POST | unconfirmed: Renames in place; the contents are untouched, a name already in use is refused rather than written over, and the name is changed back the same way. | visible | agentPath: resolved:agents; relPath: open: Files are not directory entries, so read the path from listProjectFiles.; newName: free text |
-| `uploadProjectFiles` | unroutable | unconfirmed: withheld from dispatch | the Files section owns the picker that reads files off the person's device; readProjectFile and writeAgentFile are the assistant's way in and out of a workspace. | agentPath: resolved:agents; files: free text; targetDir: free text |
+| `uploadProjectFiles` | unroutable | unconfirmed: withheld from dispatch | the Files section owns the picker that reads files off the person's device; readProjectFile and writeAgentFile are the assistant's way in and out of a workspace. | agentPath: resolved:agents; files: free text; targetDir: free text; opts: free text |
 | `writeAgentFile` | PUT | confirmed: host approval required | visible | agentId: resolved:agents; relPath: open: An agent document is addressed by its known name, and nothing lists them.; content: free text |
 | `addAgentCustomIntegration` | POST | confirmed: host approval required | visible | agentSlugOrId: resolved:agents; input: free text |
 | `addCustomIntegration` | POST | confirmed: host approval required | visible | input: free text |
@@ -108,8 +108,9 @@ A person's message can grant one `createAgent` call with the constrained name, c
 | `listActivities` | GET | unconfirmed: read-only HTTP GET | visible | agentId: resolved:agents |
 | `missions.search` | unroutable | unconfirmed: no callable route | visible | query: free text; agentId: resolved:agents |
 | `renameMission` | PATCH | unconfirmed: Retitles a card on the person's own board; what the mission did is untouched, and the title is changed back the same way. | visible | agentId: resolved:agents; id: resolved:activities; title: free text |
+| `setMissionMode` | PATCH | unconfirmed: Changes how the agent works in a chat the person owns; nothing already done changes, and the mode is switched back the same way. | visible | agentId: resolved:agents; id: resolved:activities; mode: enum |
 | `updateActivity` | PATCH | confirmed: host approval required | its updates parameter also carries the lineage the runtime owns - session keys, routine run ids, and the pending interaction that authors an approval card - so a dispatched edit could rewrite far more than the mission's own words; a status move belongs to the coordinator's update_mission_status tool. | agentId: resolved:agents; id: resolved:activities; updates: free text |
-| `addOrgMember` | POST | confirmed: host approval required | visible | email: free text; role: enum |
+| `addOrgMember` | POST | confirmed: host approval required | visible | email: free text; role: enum; prorationDate: free text; quotedAmountCents: free text |
 | `completeLinkedIn` | POST | unconfirmed: withheld from dispatch | redeems a one-time bearer ticket that only the browser returning from LinkedIn holds, and passing one through a chat turn is how it leaks. | ticket: free text |
 | `computeUsage` | GET | unconfirmed: read-only HTTP GET | visible | days: free text |
 | `connectLinkedIn` | POST | unconfirmed: withheld from dispatch | answers an authorization URL only the person's own browser may open, and whoever approves it in LinkedIn is whose account Houston would post as. | returnTo: free text |
@@ -123,6 +124,7 @@ A person's message can grant one `createAgent` call with the constrained name, c
 | `orgAudit` | GET | unconfirmed: read-only HTTP GET | visible | before: free text; limit: free text |
 | `orgUsage` | GET | unconfirmed: read-only HTTP GET | visible | days: free text |
 | `postLinkedInImage` | POST | unconfirmed: withheld from dispatch | the share dialog draws the picture on the person's device and the person must press Post on words they can see and edit; the assistant has no picture to send. | upload: free text |
+| `quoteSeat` | POST | unconfirmed: it only reads a price; nothing is charged and nobody is added. | visible | none |
 | `removeOrgMember` | DELETE | confirmed: host approval required | visible | userId: resolved:members |
 | `setOrgMemberRole` | PATCH | confirmed: host approval required | visible | userId: resolved:members; role: enum |
 | `captureCredential` | unroutable | unconfirmed: withheld from dispatch | credential plumbing; the device-code connect flow calls it as its own last step. | agentId: resolved:agents; provider: free text |
@@ -166,8 +168,10 @@ A person's message can grant one `createAgent` call with the constrained name, c
 | `getMyProfile` | GET | unconfirmed: read-only HTTP GET | visible | none |
 | `getPlan` | GET | unconfirmed: read-only HTTP GET | visible | none |
 | `getPreference` | GET | unconfirmed: read-only HTTP GET | UI plumbing; an untyped key/value store the app reads for its own device settings. | key: free text |
+| `preferences.getNextStepSuggestions` | GET | unconfirmed: read-only HTTP GET | visible | none |
 | `preferences.seedTimezone` | unroutable | unconfirmed: withheld from dispatch | UI plumbing; the app runs it on its own at sign-in with the zone of the screen the person is sitting at. | input: free text |
 | `preferences.setLocale` | PATCH | unconfirmed: Reversible display preference; the app's own language picker changes it with one click. | visible | workspaceId: resolved:workspaces; locale: free text |
+| `preferences.setNextStepSuggestions` | PUT | unconfirmed: Reversible personal preference. | visible | value: enum |
 | `putPushPresence` | PUT | unconfirmed: withheld from dispatch | presence must reflect the actual client window, not a chat action. | input: free text |
 | `registerDevice` | PUT | unconfirmed: withheld from dispatch | a native device's private FCM token and installation id are required. | deviceId: free text; input: free text |
 | `runHeartbeatNow` | POST | unconfirmed: withheld from dispatch | the briefing is a turn on the AI Manager itself, and it never starts while the manager is mid-turn, so a call from inside the manager's own turn is always refused (turn_running). | none |

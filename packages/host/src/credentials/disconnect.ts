@@ -13,7 +13,7 @@ import {
 
 /**
  * What the control plane does when the OAuth server rejects a refresh TOKEN
- * (invalid_grant / refresh_token_invalidated — see oauth-token-exchange.ts).
+ * (a `TerminalErrorCode` such as invalid_grant — see oauth-token-exchange.ts).
  * That verdict never heals on retry: the credential is dead until the user
  * reconnects, and leaving it in place loops the same rejection on every serve
  * while turns fail on an expired access token.

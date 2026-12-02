@@ -115,6 +115,8 @@ export interface AssistantHandle {
 export type CustomIntegrationScope = "host" | "agent";
 
 export interface Capabilities {
+  /** Office-to-PDF previews are configured. Absent means false. */
+  officePreview?: boolean;
   /** Gateway remote push routes and delivery are configured. */
   push?: boolean;
   localModelBridge?: { versions: number[] };
@@ -1179,24 +1181,6 @@ export interface SummarizeOptions {
   agentPath?: string;
   provider?: string;
   model?: string;
-}
-
-export interface SuggestedIntegration {
-  slug: string;
-  displayName: string;
-}
-
-export interface SuggestedRoutine {
-  name: string;
-  prompt: string;
-  schedule: string;
-}
-
-export interface GenerateInstructionsResult {
-  name: string;
-  instructions: string;
-  suggestedIntegrations: SuggestedIntegration[];
-  suggestedRoutine?: SuggestedRoutine | null;
 }
 
 // ---------- Attachments ----------

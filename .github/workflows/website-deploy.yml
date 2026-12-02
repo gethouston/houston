@@ -28,7 +28,9 @@ name: Website Deploy
 #
 # ── Required repo secrets ─────────────────────────────────────────────────────
 #   SUPABASE_ANON_KEY   - public (RLS-protected) Supabase anon key for the
-#                         /waitlist form. Still Supabase, intentionally unchanged.
+#                         download form's mirror, the /data-partners/refer
+#                         form (public.data_referrals) and the /data-partners
+#                         "Book a call" form (public.data_partner_calls).
 #   POSTHOG_KEY         - public PostHog ingest token (phc_...). base.njk omits
 #                         the whole analytics snippet when it is empty, so a
 #                         guard step fails the build loudly instead of shipping
@@ -37,11 +39,20 @@ name: Website Deploy
 #                         Cloudflare Pages, which held the key in its dashboard).
 # Optional (committed defaults exist):
 #   SUPABASE_URL, WAITLIST_SHEET_ENDPOINT, POSTHOG_HOST
-#   CERTS_EXPORT_TOKEN  - bearer token for the gateway's /v1/certs/export
-#                         endpoint, read at build time to generate the
-#                         certificate pages and images. Deliberately NOT
-#                         guarded: the data layer warns and yields an empty
-#                         certificate set, so the rest of the site still ships.
+#   DATA_REFERRALS_SHEET_ENDPOINT - the "Data Partnerships - Referrals" sheet
+#                         tab's Apps Script web app. No default: unset, the
+#                         referral form stores to Supabase only
+#                         (website/scripts/apps-script/data-partnerships-referrals.gs).
+#   DATA_PARTNER_CALLS_SHEET_ENDPOINT - the "Data Partnerships - Calls" tab's
+#                         Apps Script web app. No default: unset, the "Book a
+#                         call" form stores to Supabase only
+#                         (website/scripts/apps-script/data-partnerships-calls.gs).
+# Certificates (/certificates, /c/<CODE>) are OFF: CERTS_EXPORT_TOKEN is
+# deliberately not passed to the build, which then leaves the whole section
+# out. Rendering their ~930 images took ~27 min of every deploy whenever the
+# Actions cache that held them was evicted, which was most deploys. Turn them
+# back on by passing the token to "Build site" once the images live in
+# storage that is not the Actions cache.
 
 on:
   push:
@@ -56,6 +67,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The /data-partners/refer form stores into public.data_referrals and the
+  # /data-partners "Book a call" form into public.data_partner_calls, both with
+  # the anon key. If a table is missing (its migration not applied), every
+  # submission to its form on the live site fails, and nothing else would say
+  # so. A job of its own after the deploy, so the site still ships but the run
+  # goes red. Each probe selects the table's newest column, because a column
+  # the form sends but the table lacks fails every insert just the same. 401
+  # is the healthy answer: table and column exist and the public role may not
+  # read them. 404 (PGRST205) means the table is missing, 400 (42703) the
+  # column.
+  referral-table:
+    name: Form tables are reachable
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Ask Supabase for public.data_referrals and public.data_partner_calls
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          url="${SUPABASE_URL:-https://zfpnlvxazrataiannvtq.supabase.co}"
+          failed=0
+          # table, its newest column, the form it serves, the migration
+          # that adds that column (apply any earlier ones it needs first)
+          while read -r table column form migration; do
+            code="$(curl -s -o "/tmp/${table}.json" -w '%{http_code}' \
+              "${url}/rest/v1/${table}?select=id,${column}&limit=0" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")"
+            if [ "$code" != "401" ]; then
+              echo "::error::public.${table} (column ${column}) answered ${code}, so the ${form} form on /data-partners cannot store anything. Apply supabase/migrations/${migration} to houston-prod."
+              cat "/tmp/${table}.json"
+              failed=1
+            else
+              echo "public.${table} has ${column} (anon may insert, not read)."
+            fi
+          done <<'TABLES'
+          data_referrals referrer_phone referral 20261109000000_data_referrals_referrer_phone.sql
+          data_partner_calls page book-a-call 20261106000000_data_partner_calls.sql
+          TABLES
+          exit "$failed"
+
   deploy:
     name: Build & deploy to Firebase Hosting
     runs-on: ubuntu-latest
@@ -91,26 +146,6 @@ jobs:
             exit 1
           fi
 
-      # Certificate images are expensive: every issued certificate is two big
-      # satori + resvg canvases, and without this cache a fresh runner re-draws
-      # the whole cohort on every deploy (~20 min of the run). The digest
-      # manifest (website/.cache) decides staleness per attendee, but the skip
-      # also requires the previously rendered PNGs to exist in _site/c, so both
-      # are cached. The key is per-run so the post-job save always records the
-      # latest state; restore falls back to the most recent previous deploy.
-      # Correctness lives in the manifest digests (attendee data + renderer
-      # fingerprint), and render.mjs prunes images for certificates that are no
-      # longer issued, so a stale cache can never ship a wrong or revoked image.
-      - name: Restore certificate image cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            website/.cache
-            website/_site/c
-          key: cert-images-${{ github.run_id }}
-          restore-keys: |
-            cert-images-
-
       - name: Build site
         working-directory: website
         run: npx @11ty/eleventy
@@ -118,10 +153,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           WAITLIST_SHEET_ENDPOINT: ${{ secrets.WAITLIST_SHEET_ENDPOINT }}
+          DATA_REFERRALS_SHEET_ENDPOINT: ${{ secrets.DATA_REFERRALS_SHEET_ENDPOINT }}
+          DATA_PARTNER_CALLS_SHEET_ENDPOINT: ${{ secrets.DATA_PARTNER_CALLS_SHEET_ENDPOINT }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
-          CERTS_EXPORT_TOKEN: ${{ secrets.CERTS_EXPORT_TOKEN }}
-          CERTS_GATEWAY_URL: https://gateway.gethouston.ai
 
       - name: Auth to GCP
         uses: google-github-actions/auth@v3

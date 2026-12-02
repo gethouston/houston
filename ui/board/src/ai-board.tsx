@@ -1,5 +1,6 @@
 import type {
   ChatPanelProps,
+  ComposerDraftStore,
   ConversationMapActions,
   FeedItem,
   MessageMention,
@@ -25,14 +26,23 @@ import {
 } from "./board-labels";
 import type { BulkActionBarLabels, BulkMoveTarget } from "./bulk-action-bar";
 import { BulkActionBar } from "./bulk-action-bar";
+import { type ComposerSendRoutes, routeComposerSend } from "./composer-send";
 import { KanbanBoard } from "./kanban-board";
 import type { KanbanCardLabels } from "./kanban-card";
 import { showsCardAction } from "./kanban-card-actions";
 import { KanbanDetailPanel } from "./kanban-detail-panel";
 import { KanbanList } from "./kanban-list";
+import type { MessageTimeFormatter } from "./message-time";
 import { type ResolvedSelection, resolvePanelState } from "./panel-state";
 import { shouldDropComposerSend } from "./submit-gate";
 import type { BoardSearchSnippet, KanbanColumn, KanbanItem } from "./types";
+
+const DEFAULT_FEED_ITEMS = {};
+const DEFAULT_IS_LOADING = {};
+const DEFAULT_RUNNING_STATUSES = ["running"];
+const DEFAULT_APPROVE_STATUSES = ["needs_you"];
+const DEFAULT_ARCHIVE_STATUSES = ["done"];
+const DEFAULT_ERROR_STATUSES = ["error"];
 
 export interface NewPanelOptions {
   focusComposer?: boolean;
@@ -198,16 +208,9 @@ export interface AIBoardProps {
       }) => ReactNode);
   /** Enables submit even when the composer has no text or files. */
   canSendEmpty?: boolean;
-  /** Lets consumers handle a submit before the board creates/sends a normal chat message. */
-  onComposerSubmit?: (ctx: {
-    sessionKey: string | null;
-    text: string;
-    files: File[];
-    hasMessages: boolean;
-    /** Teammates the composer named (HOU-944); `[]` when there are none. An
-     *  interceptor that builds its own send must carry these through. */
-    mentions: MessageMention[];
-  }) => boolean | Promise<boolean>;
+  /** Lets consumers take over a submit, or rewrite its text, before the
+   *  board creates or sends a normal chat message (`ComposerSubmitOutcome`). */
+  onComposerSubmit?: ComposerSendRoutes["onComposerSubmit"];
   /** Called when the user renames a card. */
   onRename?: (item: KanbanItem, newTitle: string) => void;
   /** Render prop for extra action buttons on each card (e.g. "Run" button). */
@@ -252,15 +255,15 @@ export interface AIBoardProps {
   /** Drop the detail panel's header row (see KanbanDetailPanel.hideHeader). */
   hidePanelHeader?: boolean;
   /**
-   * Draft text keyed by session key. Used to persist composer text across
-   * navigation so users don't lose what they've typed. The key
-   * "new-conversation" is used for the new-mission panel.
+   * Composer text keyed by session key, so what the user typed survives
+   * navigation. The key "new-conversation" is the new-mission panel's. A
+   * store, not a map: only the composer subscribes, so a keystroke never
+   * re-renders the board or the message list.
    */
-  drafts?: Record<string, string>;
-  /** Called when the user types in the panel's chat input. */
-  onDraftChange?: (sessionKey: string, text: string) => void;
+  draftStore?: ComposerDraftStore;
   /** Translated label overrides for per-card copy (the card's action tooltips + delete confirm). */
   cardLabels?: KanbanCardLabels;
+  formatTime?: MessageTimeFormatter;
   /** Translated overrides for the copy the board renders itself (composer
    *  placeholders, the uncreated conversation's panel title). */
   labels?: AIBoardLabels;
@@ -368,14 +371,14 @@ export function AIBoard({
   onArchive,
   onCreateConversation,
   onSendMessage,
-  feedItems = {},
-  isLoading = {},
+  feedItems = DEFAULT_FEED_ITEMS,
+  isLoading = DEFAULT_IS_LOADING,
   emptyState,
   sessionKeyFor = defaultSessionKey,
-  runningStatuses = ["running"],
-  approveStatuses = ["needs_you"],
-  archiveStatuses = ["done"],
-  errorStatuses = ["error"],
+  runningStatuses = DEFAULT_RUNNING_STATUSES,
+  approveStatuses = DEFAULT_APPROVE_STATUSES,
+  archiveStatuses = DEFAULT_ARCHIVE_STATUSES,
+  errorStatuses = DEFAULT_ERROR_STATUSES,
   onLoadHistory,
   onHistoryLoaded,
   onNewPanelOpenerReady,
@@ -403,8 +406,7 @@ export function AIBoard({
   disableComposerAutoFocus,
   hidePanelClose,
   hidePanelHeader,
-  drafts,
-  onDraftChange,
+  draftStore,
   isSpecialTool,
   renderToolResult,
   processLabels,
@@ -435,6 +437,7 @@ export function AIBoard({
   canSendEmpty,
   onComposerSubmit,
   cardLabels,
+  formatTime,
   labels,
   composerAsksOpeningWhenEmpty,
   composerOverride,
@@ -523,10 +526,11 @@ export function AIBoard({
   );
 
   // Hydrate on mount if there's an initial controlled selection
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally mount-only — a second effect (below) handles subsequent selectedId changes; adding deps here would double-hydrate on every selection
+  /* oxlint-disable react-hooks/exhaustive-deps -- intentionally mount-only — a second effect (below) handles subsequent selectedId changes; adding deps here would double-hydrate on every selection */
   useEffect(() => {
     if (selectedId) hydrateSession(selectedId);
   }, []);
+  /* oxlint-enable react-hooks/exhaustive-deps */
 
   // When a selection appears (a card click, arrow-key navigation, a
   // notification jump, or the first send creating a conversation), hydrate
@@ -628,34 +632,25 @@ export function AIBoard({
       }
       sendInFlightRef.current = true;
       try {
-        const handled = await onComposerSubmit?.({
-          sessionKey: activeSessionKey,
-          text,
-          files,
-          hasMessages: activeFeed.length > 0,
-          mentions,
-        });
-        if (handled) {
-          onDraftChange?.(activeDraftKey, "");
-          return;
-        }
-        if (activeSessionKey && onSendMessage) {
-          // Keyed off `activeSessionKey` (derived from `selectedId`), not
-          // `selectedItem`: a send fired while the created activity is
-          // still absent from `items` must go to the existing session,
-          // never fall through and create a duplicate conversation.
-          await onSendMessage(activeSessionKey, text, files, mentions);
-          onDraftChange?.(activeDraftKey, "");
-        } else if (effectiveNewPanelOpen && onCreateConversation) {
-          const activityId = await onCreateConversation(text, files, mentions);
-          onDraftChange?.(activeDraftKey, "");
-          // Select the new activity so the feed renders. The freshly-created
-          // activity may take a while to appear in `items` (the parent
-          // invalidates the activity query asynchronously; against a warming
-          // engine the row only lands when it wakes) — the panel stays open
-          // regardless, keyed off this selection (see resolvePanelState).
-          setSelectedId(activityId);
-        }
+        const result = await routeComposerSend(
+          { onComposerSubmit, onSendMessage, onCreateConversation },
+          {
+            activeSessionKey,
+            canCreate: effectiveNewPanelOpen,
+            hasMessages: activeFeed.length > 0,
+            text,
+            files,
+            mentions,
+          },
+        );
+        if (result.kind === "dropped") return;
+        draftStore?.set(activeDraftKey, "");
+        // Select the new activity so the feed renders. The freshly-created
+        // activity may take a while to appear in `items` (the parent
+        // invalidates the activity query asynchronously; against a warming
+        // engine the row only lands when it wakes) — the panel stays open
+        // regardless, keyed off this selection (see resolvePanelState).
+        if (result.kind === "created") setSelectedId(result.activityId);
       } finally {
         sendInFlightRef.current = false;
       }
@@ -665,7 +660,7 @@ export function AIBoard({
       activeSessionKey,
       activeFeed.length,
       activeDraftKey,
-      onDraftChange,
+      draftStore,
       onSendMessage,
       effectiveNewPanelOpen,
       onCreateConversation,
@@ -763,12 +758,13 @@ export function AIBoard({
   // Ensure parent resets its "panel open" state when AIBoard unmounts
   // (e.g. tab switch). Without this, portal containers in the app layout
   // would remain visible but empty.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally empty deps — this cleanup must run only on unmount with the final onPanelOpenChange ref; re-registering on every render would cause spurious false notifications
+  /* oxlint-disable react-hooks/exhaustive-deps -- intentionally empty deps — this cleanup must run only on unmount with the final onPanelOpenChange ref; re-registering on every render would cause spurious false notifications */
   useEffect(() => {
     return () => {
       onPanelOpenChange?.(false);
     };
   }, []);
+  /* oxlint-enable react-hooks/exhaustive-deps */
 
   const closePanel = useCallback(() => {
     setNewPanelOpen(false);
@@ -796,6 +792,7 @@ export function AIBoard({
           emptyState={emptyState}
           avatar={cardAvatar}
           cardLabels={cardLabels}
+          formatTime={formatTime}
           searchSnippets={searchSnippets}
           align={listAlign}
         />
@@ -818,6 +815,7 @@ export function AIBoard({
           actions={actions}
           avatar={cardAvatar}
           cardLabels={cardLabels}
+          formatTime={formatTime}
           selectable={selectable}
           selectedIds={selectedIds}
           onToggleSelect={onToggleSelect}
@@ -843,6 +841,9 @@ export function AIBoard({
   const detailPanel = (
     <KanbanDetailPanel
       title={panelTitle}
+      lastMessageAt={panelItem?.lastMessageAt}
+      formatTime={formatTime}
+      lastMessageLabel={cardLabels?.lastMessage}
       hideHeader={hidePanelHeader}
       onClose={hidePanelClose ? undefined : closePanel}
       leading={panelLeading}
@@ -894,12 +895,7 @@ export function AIBoard({
           onLoadOlder={activeSessionKey ? onLoadOlderMessages : undefined}
           hasOlderMessages={hasOlderMessages}
           thinkingIndicator={thinkingIndicator}
-          value={drafts ? (drafts[activeDraftKey] ?? "") : undefined}
-          onValueChange={
-            onDraftChange
-              ? (text: string) => onDraftChange(activeDraftKey, text)
-              : undefined
-          }
+          draftStore={draftStore}
           composerFocusToken={
             composerFocusToken !== null ? composerFocusToken : undefined
           }

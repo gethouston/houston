@@ -5,10 +5,12 @@ import {
   missionConversationKey,
 } from "@houston/domain";
 import { appendLearningChecked } from "@houston/host/src/routes/learning-write";
+import type { LiveTurnPin } from "@houston/host/src/routes/live-turn-pin";
 import {
   DELEGATED_ROUTINE_REFUSAL,
   isRoutinePause,
 } from "@houston/host/src/routes/mission-delegation-refusals";
+import { routineAuthoringPin } from "@houston/host/src/routes/routine-creation-pin";
 import {
   createRoutineChecked,
   updateRoutineChecked,
@@ -28,6 +30,9 @@ export interface TurnWriteRoutesDeps {
   actingAs?: { userId: string; name?: string };
   /** The acting person's plan limits; a routine save is held to its floor. */
   limits?: TurnLimits;
+  /** IANA zone in which the deployment fires routines. */
+  timezone?: string;
+  authoringPin?: LiveTurnPin;
 }
 
 const json = (status: number, body: unknown): Response =>
@@ -56,13 +61,20 @@ async function saveRoutine(
   }
   const { id, ...fields } = body;
   const creating = typeof id !== "string" || id === "";
+  const authoringPin = creating
+    ? await routineAuthoringPin({
+        vfs: deps.filesystem.vfs,
+        root: deps.filesystem.workspaceRel,
+        fields,
+        turnPin: deps.authoringPin,
+      })
+    : undefined;
   const stableId = creating ? randomUUID() : id;
   const nowIso = new Date().toISOString();
   const minIntervalMinutes = deps.limits?.routineMinIntervalMinutes;
   const floor = minIntervalMinutes ? { minIntervalMinutes } : {};
-  // Turn requests do not carry the account timezone, and the agent-scoped
-  // store cannot read account preferences. Pooled cron validation therefore
-  // keeps the null-zone fallback until dispatch includes that context.
+  // The agent-scoped store cannot read workspace preferences. Dispatch's
+  // planner zone makes pooled validation agree with the routine's next fire.
   const result = await mutateTurnDocument({
     ...deps,
     relativePath: docKey(deps.filesystem.workspaceRel, "routines"),
@@ -76,9 +88,11 @@ async function saveRoutine(
             fields,
             {
               triggersEnabled: true,
+              timezone: deps.timezone,
               nowIso,
               id: stableId,
               createdBy: deps.actingAs?.userId,
+              authoringPin,
               ...floor,
             },
           )
@@ -90,6 +104,7 @@ async function saveRoutine(
             fields,
             {
               triggersEnabled: true,
+              timezone: deps.timezone,
               nowIso,
               actorSub: deps.actingAs?.userId,
               ...floor,

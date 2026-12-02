@@ -15,16 +15,27 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
       "gpt-6-luna": {
         description: "The default pick. The lightest GPT-6 on your allowance.",
       },
+      "gpt-6.1-terra": {
+        description:
+          "Newest balanced GPT-6. More depth than Luna, uses your allowance half as fast as Sol.",
+      },
       "gpt-6-sol": {
         description: "Mid GPT-6 tier. More depth than Luna for harder work.",
       },
       "gpt-6.1-sol": {
         description:
-          "Newest Sol. Same tier as GPT-6 Sol, handles longer conversations.",
+          "Previous Sol. Same tier as GPT-6 Sol, handles longer conversations.",
+      },
+      "gpt-6.2-sol": {
+        description:
+          "Newest Sol. Same allowance use and conversation length as GPT-6.1 Sol.",
       },
       "gpt-6-astra": {
+        description: "Previous Astra. Uses your allowance 5x faster than Sol.",
+      },
+      "gpt-6.2-astra": {
         description:
-          "Most capable GPT-6. Uses your allowance 5x faster than Sol.",
+          "Most capable GPT-6. Uses your allowance 4x faster than Sol.",
       },
       "gpt-5.6-sol": {
         description: "Previous frontier model. Strong for complex work.",
@@ -52,7 +63,7 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
       "claude-opus-5-5": {
         description: "Deeper reasoning for complex, long-running work.",
       },
-      "claude-fable-5-1": {
+      "claude-fable-5-2": {
         description:
           "Most capable. Uses up your Claude limits faster than Opus.",
       },
@@ -82,18 +93,27 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
       "claude-sonnet-5": {
         description: "Best balance of speed and quality. Needs Copilot Pro.",
       },
-      "claude-opus-4.8": {
+      "claude-opus-5.5": {
         description:
           "Anthropic's flagship. Most capable, slower. Needs Copilot Pro+.",
+      },
+      // GitHub retired Opus 4.8 on 2026-11-16 for all but annual individual
+      // plans; pi still lists it, so pins on it keep running there.
+      "claude-opus-4.8": {
+        description: "Previous Opus. Only on annual Copilot Pro+ plans.",
       },
       "claude-haiku-4.5": {
         description: "Anthropic's fastest, for quick tasks. Needs Copilot Pro.",
       },
-      "gpt-5.6-terra": {
+      "gpt-6.1-terra": {
         description: "OpenAI's balanced mid-tier model. Needs Copilot Pro.",
       },
       "gemini-3.8-flash": {
         description: "Google's fast model. Needs Copilot Pro.",
+      },
+      "gemini-4-neon": {
+        description:
+          "Google's balanced Gemini 4, strong for agents and coding. Needs Copilot Pro+.",
       },
     },
   },

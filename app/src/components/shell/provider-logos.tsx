@@ -17,6 +17,22 @@ import {
   monogramText,
   providerBrandKey,
 } from "./provider-logo-map.ts";
+import { BasetenLogo, RadiusLogo } from "./provider-marks-catalog.tsx";
+import {
+  MistralLogo,
+  MoonshotLogo,
+  NvidiaLogo,
+  OpenAILogo,
+  OpenCodeGoLogo,
+  OpenCodeLogo,
+  OpenRouterLogo,
+  QwenLogo,
+  TogetherLogo,
+  VercelLogo,
+  XaiLogo,
+  XiaomiLogo,
+  ZaiLogo,
+} from "./provider-marks-extra.tsx";
 import {
   AmazonBedrockLogo,
   AnthropicLogo,
@@ -35,22 +51,6 @@ import {
   MetaLogo,
   MiniMaxLogo,
 } from "./provider-marks.tsx";
-import { BasetenLogo, RadiusLogo } from "./provider-marks-catalog.tsx";
-import {
-  MistralLogo,
-  MoonshotLogo,
-  NvidiaLogo,
-  OpenAILogo,
-  OpenCodeGoLogo,
-  OpenCodeLogo,
-  OpenRouterLogo,
-  QwenLogo,
-  TogetherLogo,
-  VercelLogo,
-  XaiLogo,
-  XiaomiLogo,
-  ZaiLogo,
-} from "./provider-marks-extra.tsx";
 
 /** The one place a `BrandKey` binds to its mark. Exhaustive by construction. */
 const BRAND_LOGOS: Record<BrandKey, (props?: LogoProps) => ReactElement> = {

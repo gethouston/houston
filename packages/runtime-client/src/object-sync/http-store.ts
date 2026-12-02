@@ -1,12 +1,20 @@
 import { captureFencingToken } from "./fencing-token";
 import { downloadHttpBatch } from "./http-store-batch";
-import { objectStoreResponseError } from "./http-store-errors";
-import type { HttpObjectStoreOptions } from "./http-store-options";
-import { downloadHttpObject, readHttpManifest } from "./http-store-read";
+import { deleteHttpObject } from "./http-store-delete";
+import {
+  assertWriteAuthority,
+  type HttpObjectStoreOptions,
+} from "./http-store-options";
+import {
+  downloadHttpObject,
+  manifestUrl,
+  readHttpDirManifest,
+  readHttpManifest,
+} from "./http-store-read";
+import { HttpUploadStore } from "./http-store-uploads";
 import { uploadHttpObject } from "./http-store-write";
 import { storeWriteHeaders } from "./http-store-write-headers";
-import type { ObjectMetadata } from "./object-manifest";
-import { InvalidObjectPrefixError, isObjectPrefix } from "./object-prefix";
+import type { DirListing, ObjectMetadata } from "./object-manifest";
 import type {
   ObjectStore,
   ReadOptions,
@@ -15,49 +23,42 @@ import type {
   WriteResult,
 } from "./object-store";
 import { type FetchRetryOptions, fetchWithRetry } from "./retry";
+import type { UploadStore } from "./upload-store";
 
 export type { HttpObjectStoreOptions } from "./http-store-options";
 export { STREAM_UPLOAD_THRESHOLD_BYTES } from "./http-store-upload";
 
 export class HttpObjectStore implements ObjectStore {
+  private readonly opts: HttpObjectStoreOptions;
   private readonly baseUrl: string;
-  private readonly token: string;
-  private readonly agentSlug: string | undefined;
   private readonly fetchImpl: typeof fetch;
-  private readonly retryDelaysMs: number[] | undefined;
-  private readonly bootId: string | undefined;
-  private readonly fence: { token?: string } | undefined;
-  private readonly claim:
-    | { token: string; bootId: string; conversationId: string }
-    | undefined;
   /** Present only with `batchReads`: hydration batches iff the store has it. */
   readonly downloadMany?: ObjectStore["downloadMany"];
+  fileAttrs: boolean | undefined;
+
+  readonly copyUpload: UploadStore["copyUpload"];
+  readonly readUpload: UploadStore["readUpload"];
 
   constructor(opts: HttpObjectStoreOptions) {
+    this.opts = { ...opts };
     this.baseUrl = opts.baseUrl.replace(/\/+$/, "");
-    this.token = opts.token;
-    this.agentSlug = opts.agentSlug;
     this.fetchImpl = opts.fetchImpl ?? fetch;
-    this.retryDelaysMs = opts.retryDelaysMs;
-    this.bootId = opts.bootId;
-    this.fence = opts.fence;
-    this.claim = opts.claim;
     if (opts.batchReads) {
       const post = (init: RequestInit) =>
         this.fetch(`${this.baseUrl}/batch`, init);
       this.downloadMany = (entries, readOpts) =>
         downloadHttpBatch(post, this.authHeaders(), entries, readOpts);
     }
-    if (Boolean(this.bootId) !== Boolean(this.fence)) {
-      throw new Error(
-        "object store bootId and fence must be configured together",
-      );
-    }
-    if (this.claim && (this.bootId || this.fence)) {
-      throw new Error(
-        "object store claim authority cannot be combined with lease authority",
-      );
-    }
+    assertWriteAuthority(opts);
+    const uploads = new HttpUploadStore({
+      baseUrl: this.baseUrl,
+      request: this.fetch.bind(this),
+      authHeaders: () => this.authHeaders(),
+      writeHeaders: () => this.writeHeaders(),
+      capture: (res) => this.captureFence(res),
+    });
+    this.copyUpload = uploads.copyUpload.bind(uploads);
+    this.readUpload = uploads.readUpload.bind(uploads);
   }
 
   async list(prefix: string): Promise<string[]> {
@@ -65,16 +66,23 @@ export class HttpObjectStore implements ObjectStore {
   }
 
   async manifest(prefix = "", opts?: ReadOptions): Promise<ObjectMetadata[]> {
-    if (!isObjectPrefix(prefix)) throw new InvalidObjectPrefixError(prefix);
-    const query = prefix ? `?prefix=${encodeURIComponent(prefix)}` : "";
     return readHttpManifest(
-      (signal) =>
-        this.fetch(`${this.baseUrl}/manifest${query}`, {
-          headers: this.authHeaders(),
-          signal,
-        }),
+      this.manifestRequest(prefix, false),
       (response) => this.captureFence(response),
+      this.noteAttrs,
       prefix,
+      opts?.signal,
+    );
+  }
+
+  async manifestDir(
+    prefix = "",
+    opts?: ReadOptions,
+  ): Promise<DirListing | undefined> {
+    return readHttpDirManifest(
+      this.manifestRequest(prefix, true),
+      (response) => this.captureFence(response),
+      this.noteAttrs,
       opts?.signal,
     );
   }
@@ -110,41 +118,33 @@ export class HttpObjectStore implements ObjectStore {
     srcFile: string,
     key: string,
     opts?: WriteOptions,
-    // biome-ignore lint/suspicious/noConfusingVoidType: ObjectStore preserves void-returning adapters.
+    // ObjectStore preserves void-returning adapters.
   ): Promise<WriteResult | void> {
-    const url = this.objectUrl(key);
-    const headers = this.writeHeaders(opts);
-    // Fenced unconditional writes are idempotent and retry-safe: a superseded
-    // writer is rejected by its token. Generation-guarded writes cannot retry
-    // because a lost success is indistinguishable from a failed attempt.
-    const retryable = !this.guardedWrite(opts);
     return uploadHttpObject({
       fetchRequest: this.fetch.bind(this),
-      url,
+      url: this.objectUrl(key),
       srcFile,
       key,
-      headers,
-      retryable,
+      headers: this.writeHeaders(opts),
+      // Fenced unconditional writes are idempotent and retry-safe: a superseded
+      // writer is rejected by its token. Generation-guarded writes cannot retry
+      // because a lost success is indistinguishable from a failed attempt.
+      retryable: opts?.ifGenerationMatch === undefined,
       capture: (response) => this.captureFence(response),
+      discard: (gen) => this.delete(key, { ifGenerationMatch: gen }),
       ...(opts?.signal ? { signal: opts.signal } : {}),
     });
   }
 
   async delete(key: string, opts?: WriteOptions): Promise<void> {
-    // As with PUT, a generation-guarded DELETE may have committed despite a
-    // lost response.
-    const res = await this.fetch(
-      this.objectUrl(key),
-      {
-        method: "DELETE",
-        headers: this.writeHeaders(opts),
-      },
-      { retryable: !this.guardedWrite(opts) },
-    );
-    this.captureFence(res);
-    if (!res.ok && res.status !== 404) {
-      throw await objectStoreResponseError(res, "DELETE", key);
-    }
+    return deleteHttpObject({
+      fetchRequest: this.fetch.bind(this),
+      url: this.objectUrl(key),
+      headers: this.writeHeaders(opts),
+      key,
+      opts,
+      capture: (res) => this.captureFence(res),
+    });
   }
 
   /**
@@ -158,9 +158,15 @@ export class HttpObjectStore implements ObjectStore {
     extra?: Pick<FetchRetryOptions, "body" | "retryable">,
   ): Promise<Response> {
     return fetchWithRetry(this.fetchImpl, url, init, {
-      delaysMs: this.retryDelaysMs,
+      delaysMs: this.opts.retryDelaysMs,
       ...extra,
     });
+  }
+
+  private manifestRequest(prefix: string, oneLevel: boolean) {
+    const url = manifestUrl(this.baseUrl, prefix, oneLevel);
+    return (signal?: AbortSignal) =>
+      this.fetch(url, { headers: this.authHeaders(), signal });
   }
 
   private objectUrl(key: string): string {
@@ -169,29 +175,25 @@ export class HttpObjectStore implements ObjectStore {
   }
 
   private authHeaders(): Record<string, string> {
-    return this.agentSlug
-      ? {
-          Authorization: `Bearer ${this.token}`,
-          "X-Houston-Agent": this.agentSlug,
-        }
-      : { Authorization: `Bearer ${this.token}` };
+    const auth = { Authorization: `Bearer ${this.opts.token}` };
+    return this.opts.agentSlug
+      ? { ...auth, "X-Houston-Agent": this.opts.agentSlug }
+      : auth;
   }
 
   private writeHeaders(opts?: WriteOptions): Record<string, string> {
-    const { bootId, fence, claim } = this;
-    return storeWriteHeaders(this.authHeaders(), opts, {
-      bootId,
-      fence,
-      claim,
-    });
+    return storeWriteHeaders(this.authHeaders(), opts, this.opts);
   }
 
-  private guardedWrite(opts?: WriteOptions): boolean {
-    return opts?.ifGenerationMatch !== undefined;
-  }
+  private readonly noteAttrs = (fileAttrs: boolean) => {
+    this.fileAttrs = this.fileAttrs === true || fileAttrs;
+  };
 
   private captureFence(res: Response): void {
-    if (!res.ok || !this.fence) return;
-    captureFencingToken(this.fence, res.headers.get("X-Houston-Fencing-Token"));
+    if (!res.ok || !this.opts.fence) return;
+    captureFencingToken(
+      this.opts.fence,
+      res.headers.get("X-Houston-Fencing-Token"),
+    );
   }
 }

@@ -1,18 +1,18 @@
 /** Routine execution history with translated summaries for typed failures. */
 
 import {
-  formatLocalDateTime,
-  type RoutineReaderAccount,
-  type RoutineRun,
-  routineFailureCode,
-} from "@houston/sdk";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@houston-ai/core";
 import { RoutineRunList, type RunStatus } from "@houston-ai/routines";
+import {
+  formatLocalDateTime,
+  type RoutineReaderAccount,
+  type RoutineRun,
+  routineFailureCode,
+} from "@houston/sdk";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -98,6 +98,8 @@ export function RoutineRunsHistory({
         return t("details.failure.poolDeliveryExpired");
       case "creator_no_access":
         return t("details.failure.creatorNoAccess");
+      case "agent_data_needs_repair":
+        return t("details.failure.agentDataNeedsRepair");
       case "creator_not_connected":
         return t("details.failure.creatorNotConnected", { provider });
       case "team_not_connected":

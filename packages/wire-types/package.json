@@ -16,9 +16,33 @@
       "types": "./src/first-day-refusal.ts",
       "import": "./src/first-day-refusal.ts"
     },
+    "./integration-connect-refusal": {
+      "types": "./src/integration-connect-refusal.ts",
+      "import": "./src/integration-connect-refusal.ts"
+    },
+    "./provider-refusal": {
+      "types": "./src/provider-refusal.ts",
+      "import": "./src/provider-refusal.ts"
+    },
     "./routine-refusal": {
       "types": "./src/routine-refusal.ts",
       "import": "./src/routine-refusal.ts"
+    },
+    "./file-preview": {
+      "types": "./src/file-preview.ts",
+      "import": "./src/file-preview.ts"
+    },
+    "./citations": {
+      "types": "./src/citations.ts",
+      "import": "./src/citations.ts"
+    },
+    "./upload-session": {
+      "types": "./src/upload-session.ts",
+      "import": "./src/upload-session.ts"
+    },
+    "./conversation-refusal": {
+      "types": "./src/conversation-refusal.ts",
+      "import": "./src/conversation-refusal.ts"
     }
   },
   "files": [

@@ -10,6 +10,7 @@ import {
   settleWithoutReplay,
   signedOutResponse,
 } from "./bearer-recovery";
+import { withTextDecodedJson } from "./json-decode";
 import { transientRetryFetch } from "./transient-retry";
 
 /**
@@ -119,9 +120,12 @@ export function gatewayAuthFetch(
       const accountScoped =
         path.startsWith("/v1/me/plan") ||
         path.startsWith("/v1/me/plus/") ||
-        path.startsWith("/v1/me/billing-choice");
+        path.startsWith("/v1/me/billing-choice") ||
+        path === "/v1/preferences/last_workspace_id" ||
+        path === "/v1/preferences/next_step_suggestions";
       const org = accountScoped ? null : getOrg?.();
-      if (org) headers.set("x-houston-org", org);
+      if (accountScoped) headers.delete("x-houston-org");
+      else if (org) headers.set("x-houston-org", org);
       // Build identity: `<semver>+<channel>` on every gateway request, for
       // log/debug attribution (nothing server-side acts on it — the version
       // floor was retired, PRODUCT-1144). Read live off the desktop-installed
@@ -129,7 +133,7 @@ export function gatewayAuthFetch(
       // preflight-free; every receiving host ignores it.
       const appVersion = appVersionHeader();
       if (appVersion) headers.set("X-Houston-App-Version", appVersion);
-      return fetch(input, { ...init, headers });
+      return fetch(input, { ...init, headers }).then(withTextDecodedJson);
     };
     // A caller-supplied bearer source (the store seam's session token)
     // outranks the engine-global live token — same live-read discipline.

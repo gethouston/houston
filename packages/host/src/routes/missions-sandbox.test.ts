@@ -7,7 +7,10 @@ import type {
   TurnLimits,
   TurnMode,
 } from "@houston/protocol";
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+afterEach(() => vi.restoreAllMocks());
+
 import { ACTING_AS_HEADER } from "../auth/acting";
 import type { Agent, Workspace } from "../domain/types";
 import type { FireTurnOptions } from "../fire-turn-options";
@@ -21,6 +24,7 @@ import type {
 } from "../ports";
 import { MemoryWorkspaceStore } from "../store/memory";
 import { MemoryVfs } from "../vfs";
+import { handleActivitiesData } from "./agent-data-activities";
 import { CONVERSATION_ID_HEADER } from "./learnings-sandbox";
 import { liveTurns } from "./live-turn";
 import { missionFanout } from "./mission-fanout";
@@ -33,8 +37,8 @@ import { handleSandboxMissions } from "./missions-sandbox";
  *    a failed fire rolls the row back so no card sticks on Running.
  *  - Depth 1: an agent-started mission can't start missions of its own.
  *  - `status` moves only FINISHED missions, never the calling conversation's.
- *  - `settle` applies ONLY to agent-started missions still running — user
- *    missions keep the client-side settle path untouched.
+ *  - `settle` changes status only for agent-started missions still running;
+ *    every successful reply stamps its card, even after an observer's write.
  */
 
 const paths = new LocalPaths();
@@ -221,6 +225,9 @@ test("a bad sandbox token is rejected", async () => {
 });
 
 test("start creates an origin-stamped row and fires the child turn", async () => {
+  vi.spyOn(Date.prototype, "toISOString").mockReturnValue(
+    "2026-10-27T16:25:00.000Z",
+  );
   const r = await call(
     "POST",
     "/sandbox/missions/start",
@@ -234,6 +241,7 @@ test("start creates an origin-stamped row and fires the child turn", async () =>
   expect(r.status).toBe(201);
   const created = (await onDisk()).find((a) => a.id !== PARENT.id);
   expect(created?.title).toBe("Draft the invite");
+  expect(created?.last_message_at).toBe("2026-10-27T16:25:00.000Z");
   expect(created?.status).toBe("running");
   expect(created?.origin_session_key).toBe("conv-parent");
   expect(created?.description).toBe("Write the invite email.");
@@ -512,7 +520,10 @@ test("status moves a finished mission and refuses the rest", async () => {
   expect(missing.status).toBe(404);
 });
 
-test("settle applies only to agent-started missions still running", async () => {
+test("settle changes status only for agent-started missions still running", async () => {
+  vi.spyOn(Date.prototype, "toISOString").mockReturnValue(
+    "2026-10-27T16:25:00.000Z",
+  );
   await saveActivities(vfs, root, [
     PARENT,
     {
@@ -523,12 +534,16 @@ test("settle applies only to agent-started missions still running", async () => 
       origin_session_key: "conv-parent",
     },
   ]);
-  // A user mission (no origin marker) is never touched.
+  // A user mission gets a reply stamp without changing status.
   const user = await call("POST", "/sandbox/missions/settle", {
     conversation_id: "conv-parent",
     status: "needs_you",
   });
-  expect(user.body).toEqual({ ok: false });
+  expect(user.body).toEqual({ ok: true });
+  expect((await onDisk()).find((a) => a.id === "parent-1")).toHaveProperty(
+    "last_message_at",
+    "2026-10-27T16:25:00.000Z",
+  );
   expect((await onDisk()).find((a) => a.id === "parent-1")?.status).toBe(
     "running",
   );
@@ -544,6 +559,7 @@ test("settle applies only to agent-started missions still running", async () => 
   expect(child.body).toEqual({ ok: true });
   const settled = (await onDisk()).find((a) => a.id === "child-1");
   expect(settled?.status).toBe("needs_you");
+  expect(settled?.last_message_at).toBe("2026-10-27T16:25:00.000Z");
   expect(settled?.pending_interaction?.steps[0]?.id).toBe("q1");
 
   // A second settle (already off `running`) is a no-op.
@@ -556,6 +572,53 @@ test("settle applies only to agent-started missions still running", async () => 
     "needs_you",
   );
 });
+
+test.each(["needs_you", "error"])(
+  "settle moves a running API card to %s without a client",
+  async (status) => {
+    await saveActivities(vfs, root, [
+      PARENT,
+      {
+        id: "api-1",
+        title: "API task",
+        description: "",
+        status: "running",
+        started_by: "api",
+      },
+    ]);
+    const interaction = {
+      steps: [{ kind: "question", id: "q1", question: "Which tone?" }],
+    };
+    const result = await call("POST", "/sandbox/missions/settle", {
+      conversation_id: "activity-api-1",
+      status,
+      pending_interaction: interaction,
+    });
+    expect(result.status).toBe(200);
+    expect(result.body).toEqual({ ok: true });
+    expect((await onDisk()).find((a) => a.id === "api-1")).toMatchObject({
+      status,
+      started_by: "api",
+      pending_interaction: interaction,
+    });
+    expect((await onDisk()).find((a) => a.id === PARENT.id)).toEqual(PARENT);
+    expect(events).toEqual([{ type: "ActivityChanged", agentPath: agent.id }]);
+  },
+);
+
+test.each(["needs_you", "done", "archived", "error"])(
+  "settle preserves an API card already at %s",
+  async (status) => {
+    await saveActivities(vfs, root, [{ ...PARENT, started_by: "api", status }]);
+    const result = await call("POST", "/sandbox/missions/settle", {
+      conversation_id: "conv-parent",
+      status: "error",
+    });
+    expect(result.body).toEqual({ ok: false });
+    expect((await onDisk())[0]?.status).toBe(status);
+    expect(events).toEqual([]);
+  },
+);
 
 test("a non-matching path is not handled", async () => {
   const { res } = fakeRes();
@@ -761,6 +824,99 @@ function actingToken(sub: string, name: string): string {
   return `acting-v1.${payload}.sig`;
 }
 
+test.each([undefined, "conv-parent"])(
+  "a successful settle stamps after an observer's reply_complete write, origin %s",
+  async (origin) => {
+    const earlier = "2026-10-26T10:00:00.000Z";
+    const replyAt = "2026-10-27T16:25:00.000Z";
+    vi.spyOn(Date.prototype, "toISOString").mockReturnValue(replyAt);
+    await saveActivities(vfs, root, [
+      {
+        ...PARENT,
+        origin_session_key: origin,
+        last_message_at: earlier,
+      },
+    ]);
+    const { res, captured } = fakeRes();
+    await handleActivitiesData(
+      vfs,
+      root,
+      agent.id,
+      "PATCH",
+      PARENT.id,
+      fakeReq({ status: "needs_you", pending_interaction: null }, {}),
+      res,
+    );
+    expect(captured.status).toBe(200);
+    expect((await onDisk())[0]).toMatchObject({
+      status: "needs_you",
+      last_message_at: earlier,
+    });
+    events.length = 0;
+    const result = await call("POST", "/sandbox/missions/settle", {
+      conversation_id: "conv-parent",
+      status: "needs_you",
+      stopped: false,
+    });
+    expect(result.body).toEqual({ ok: true });
+    expect((await onDisk())[0]).toMatchObject({
+      status: "needs_you",
+      last_message_at: replyAt,
+    });
+    expect(events).toEqual([{ type: "ActivityChanged", agentPath: agent.id }]);
+  },
+);
+
+for (const origin of [undefined, "conv-parent"]) {
+  for (const cardStatus of [
+    "running",
+    "needs_you",
+    "done",
+    "archived",
+    "error",
+  ]) {
+    test.each([
+      { status: "needs_you", stopped: false },
+      { status: "needs_you", stopped: true },
+      { status: "error", stopped: false },
+    ])(
+      `settle preserves status guards and stamps only replies, origin ${origin}, card ${cardStatus}, report %j`,
+      async (outcome) => {
+        const earlier = "2026-10-26T10:00:00.000Z";
+        const replyAt = "2026-10-27T16:25:00.000Z";
+        vi.spyOn(Date.prototype, "toISOString").mockReturnValue(replyAt);
+        const interaction = {
+          steps: [{ kind: "question", id: "q1", question: "Which tone?" }],
+        } as const;
+        await saveActivities(vfs, root, [
+          {
+            ...PARENT,
+            status: cardStatus,
+            origin_session_key: origin,
+            last_message_at: earlier,
+            pending_interaction: { steps: [...interaction.steps] },
+          },
+        ]);
+        const result = await call("POST", "/sandbox/missions/settle", {
+          conversation_id: "conv-parent",
+          ...outcome,
+          pending_interaction: null,
+        });
+        const changesStatus = Boolean(origin) && cardStatus === "running";
+        const stamps = outcome.status === "needs_you" && !outcome.stopped;
+        expect(result.body).toEqual({ ok: changesStatus || stamps });
+        const [card] = await onDisk();
+        expect(card?.status).toBe(changesStatus ? outcome.status : cardStatus);
+        expect(card?.last_message_at).toBe(stamps ? replyAt : earlier);
+        expect(card?.pending_interaction).toEqual(
+          changesStatus ? undefined : interaction,
+        );
+        expect(events).toHaveLength(changesStatus || stamps ? 1 : 0);
+      },
+    );
+  }
+}
+
 test("plan mode refuses a start: the host reads its own record of the turn", async () => {
   const r = await call(
     "POST",
@@ -908,22 +1064,25 @@ test("the after-turn title lands only while the card shows its fallback", async 
 test.each([
   [true, { routineMinIntervalMinutes: 15 }],
   [false, undefined],
-])("the child turn runs under its parent's plan limits behind the gateway (fronted: %s)", async (fronted, expected) => {
-  const r = await call(
-    "POST",
-    "/sandbox/missions/start",
-    { title: "t", prompt: "p" },
-    {
-      conversationId: "conv-parent",
-      gatewayFronted: fronted,
-      actingAs: actingToken("alice-sub", "Alice"),
-      limits: { routineMinIntervalMinutes: 15 },
-    },
-  );
-  expect(r.status).toBe(201);
-  expect(fired).toHaveLength(1);
-  expect(fired[0]?.limits).toEqual(expected);
-});
+])(
+  "the child turn runs under its parent's plan limits behind the gateway (fronted: %s)",
+  async (fronted, expected) => {
+    const r = await call(
+      "POST",
+      "/sandbox/missions/start",
+      { title: "t", prompt: "p" },
+      {
+        conversationId: "conv-parent",
+        gatewayFronted: fronted,
+        actingAs: actingToken("alice-sub", "Alice"),
+        limits: { routineMinIntervalMinutes: 15 },
+      },
+    );
+    expect(r.status).toBe(201);
+    expect(fired).toHaveLength(1);
+    expect(fired[0]?.limits).toEqual(expected);
+  },
+);
 
 test("settle hands a well-formed model-call report to the sink, any mission", async () => {
   const reports: ModelCallReport[] = [];
@@ -1038,3 +1197,29 @@ test("settle answers while the push reporter is still pending", async () => {
   await callPromise;
   expect(answered).toBe(true);
 });
+
+for (const outcome of [
+  { status: "needs_you", stopped: true },
+  { status: "error" },
+]) {
+  test(`mission settle ${JSON.stringify(outcome)} preserves the existing message time`, async () => {
+    await saveActivities(vfs, root, [
+      {
+        ...PARENT,
+        id: "child-stop",
+        session_key: "conv-child-stop",
+        origin_session_key: "conv-parent",
+        last_message_at: "2026-10-26T10:00:00.000Z",
+      },
+    ]);
+    const result = await call("POST", "/sandbox/missions/settle", {
+      conversation_id: "conv-child-stop",
+      ...outcome,
+    });
+    expect(result.body).toEqual({ ok: true });
+    expect((await onDisk()).find((a) => a.id === "child-stop")).toMatchObject({
+      status: outcome.status,
+      last_message_at: "2026-10-26T10:00:00.000Z",
+    });
+  });
+}

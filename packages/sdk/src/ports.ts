@@ -11,6 +11,10 @@
  */
 
 import type { FanOutGate } from "./fan-out";
+import type {
+  WorkspacePreferenceReporter,
+  WorkspaceSelectionState,
+} from "./modules/preferences/workspace-selection-state";
 
 /**
  * A minimal string-keyed persistent store (e.g. `localStorage`, the desktop
@@ -93,10 +97,18 @@ export interface PageLifecycle {
  * `fetch` signature exactly so the runtime-client can be driven by it.
  */
 export interface SdkPorts {
+  /** Keep ordered workspace choices across same-user SDK rebuilds. */
+  workspaceSelection?: WorkspaceSelectionState;
+  /** Reports a recoverable preference failure without discarding account data. */
+  reportPreferenceError?: WorkspacePreferenceReporter;
   /** Current authenticated user; null disables account-specific device caches. */
   userId?: () => string | null;
   /** HTTP transport, shaped exactly like the global `fetch`. */
   fetch: typeof fetch;
+  /** Unauthenticated transport for upload sinks. Never decorate with auth or retries. */
+  rawFetch?: typeof fetch;
+  /** Uniform sample in [0, 1) for retry jitter; required with rawFetch for uploads. */
+  random?: () => number;
   /** Persistent key/value storage the SDK keeps its OWN state in (the session
    *  token). Namespaced by the host, so nothing here collides with the app's
    *  state, and a store that is unavailable may degrade to memory. */

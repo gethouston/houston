@@ -36,7 +36,7 @@
 #   a11y     roles / labels / focus expectations the surface must honor
 #   since    inventory version this component first appeared in
 
-version: 143
+version: 158
 
 components:
   - id: agent-delegation-settings
@@ -147,7 +147,9 @@ components:
       unless the user scrolled up. A feed held at its latest message stays
       pinned there when its own viewport resizes (a card appearing, growing or
       leaving in the composer slot, the composer growing a line, the phone
-      keyboard), and a feed the person scrolled up in stays where they put it.
+      keyboard). Viewport compensation happens before paint and preserves any
+      running content spring. A feed the person scrolled up in
+      stays where they put it.
       A send brings the latest message into view wherever the person had
       scrolled, and so does each answer in a scripted conversation whose
       answers are taps rather than sends. Item ordering/merge is view-model
@@ -342,10 +344,16 @@ components:
     title: System message / boundary
     purpose: Non-message feed events -- system notes and context/provider boundaries.
     anatomy: [divider-rule, centered-italic-label]
-    states: [system-note, context-compacted, provider-switched, context-cleared]
+    states: [system-note, reply-time-limit, files-not-saved, context-compacted, provider-switched, context-cleared]
     variants: [plain-note, divider-boundary]
     behavior: >-
-      system_message renders a centered note; context_compacted,
+      system_message renders a centered note. A typed reply-time-limit note says
+      the agent reached 4 hours and can continue when asked. Graceful stops say
+      progress is saved; forced stops say to resume from the last saved point.
+      A typed files-not-saved note lists, per file, what happened to the files a
+      reply could not save as usual (kept beside under a conflict name, kept
+      instead of deleted, too large, not saved).
+      context_compacted,
       provider_switched and context_cleared render subtle dividers that keep the
       full chat visible. A compaction divider names whether the user asked for
       it; the cleared divider says the agent starts fresh and keeps what it
@@ -368,10 +376,13 @@ components:
   - id: composer
     title: Composer
     purpose: The signature message-input surface -- text, attachments, send/stop.
-    anatomy: [leading-attach, attachment-chips, textarea, footer-slot, queued-list, trailing-send-stop]
-    states: [ready, submitted, streaming, has-attachments, drag-over, disabled, replaced-by-override, plan-usage-hint, plan-limit]
+    anatomy: [resize-handle, leading-attach, attachment-chips, upload-progress, textarea, footer-slot, queued-list, trailing-send-stop]
+    states: [ready, submitted, streaming, has-attachments, uploading, reconnecting, saving-attachments, drag-over, disabled, replaced-by-override, plan-usage-hint, plan-limit, manually-resized]
     variants: [single-line, multiline-expanded, phone]
     behavior: >-
+      Attachment chips render per-file upload progress and a quiet reconnecting
+      label from supplied progress. Folder chips combine their files by size.
+      Upload progress has an accessible value and status label in both layouts.
       Send is gated on non-empty text/attachments; while streaming the trailing
       button becomes Stop. Queued messages show when sending mid-turn. A host
       surface may pass an override card that renders above the input (default)
@@ -395,7 +406,14 @@ components:
       file-type tone, the SAME mark the Files list rows and chat's file chips
       wear, so a chip and a row never disagree about what a file is. A folder
       keeps the monochrome folder glyph, since a folder has no file type.
-    a11y: labeled textarea; send/stop button state-labeled; drop zone announced; phone pickers are titled dialogs.
+      (v150) At and above the one breakpoint, a grabber on the composer's top
+      edge drags the message box taller than auto-grow (up to the viewport
+      minus room for the chat's chrome) and back down; under about two lines
+      it lets go to auto-grow, and a double-click resets it. The dragged size
+      is a floor (text past a small one still grows the box) and lasts as
+      long as the composer, never persisted. Phones have no handle and ignore
+      the dragged size. Shrinking the viewport re-clamps the manual height.
+    a11y: labeled textarea; send/stop button state-labeled; drop zone announced; phone pickers are titled dialogs; the resize handle is a labeled, focusable separator whose up and down arrow keys resize in steps, starting upward from at least the manual minimum; in auto mode its value announces the measured textarea height.
     since: 1
 
   - id: mention-autocomplete
@@ -473,7 +491,7 @@ components:
     title: Interaction card
     purpose: In-chat surface shown when the agent pauses mid-turn to gather what it needs before continuing; a stepper that walks the user through one step at a time (questions, then sign-in, then connections, then action approvals), replacing the composer while pending.
     anatomy: [modal-shell, modal-header, step-title, step-title-icon, pager, collapse-chevron, dismiss-action, bounded-scroll-body, option-row, number-badge, recommended-chip, selected-arrow, free-text-escape-field, pencil-adornment, attach-action, attachment-chips, upload-area, footer-row, unified-decline, decline-esc-hint, step-cta, return-key-glyph, trailing-free-text-row, app-logo, integration-name, reason-line, explainer-line, connected-check, waiting-note, hire-color-dot, hire-role, hire-instructions-disclosure]
-    states: [single-step, multi-step, collapsed, with-options, single-option, recommended-option, free-text-only, with-attachments, wants-files, upload-drag-over, signin-step, connect-step, connecting, connected, skipped, revisited, reconsider, abandoned, disabled, hire-instructions-collapsed, hire-instructions-expanded]
+    states: [single-step, multi-step, collapsed, with-options, single-option, recommended-option, free-text-only, with-attachments, wants-files, upload-drag-over, signin-step, connect-step, reconnect-step, connecting, connected, skipped, revisited, reconsider, abandoned, disabled, hire-instructions-collapsed, hire-instructions-expanded]
     variants: [choice, open-ended, signin, connect, provider-connect, hands-on, hire-approval, mixed-sequence]
     behavior: >-
       Rendered from the turn's pending interaction (steps[]: 1-3 question steps,
@@ -481,7 +499,11 @@ components:
       approvals land LAST, since approving an action happens after its toolkit is
       connected; the approval step's body is its own component,
       interaction-approval-card, injected via a `renderApproval` prop the way
-      signin/connect bodies are). Every step is composed in
+      signin/connect bodies are). A connect step flagged `reconnect` (the app's
+      login was refused at `refusedAt`) reads "Reconnect {app}" and counts only
+      a connection created after the refusal, made from the card or the
+      Integrations page; the refused one never finishes or advances it. Every
+      step is composed in
       ONE shared modal shell (InteractionModal) that owns the chrome — a white
       card with a hairline border and roomy padding (the reference "Coworker card"
       look; a card-surface same colour as the page, set apart by border + soft
@@ -516,8 +538,8 @@ components:
       each carry a LEFT circular number badge (the digit is the keyboard shortcut
       — pressing it selects the row whenever focus is not in a text field), a
       regular-weight label, and an optional soft "Recommended" chip (at most one
-      option). The option's wire `description` is TOLERATED but NOT rendered — the
-      label + chip say enough. The row surface is transparent until hover/selected,
+      option). (v150) An option's optional `description` shows as a small muted
+      line under the label, always visible; a row without one is unchanged. The row surface is transparent until hover/selected,
       when it fills a soft grey and reveals a trailing arrow; clicking answers and
       advances. Below the option rows is the free-text ESCAPE FIELD — an honest
       input: a hairline field border (the design system's border-input/bg-transparent
@@ -525,8 +547,11 @@ components:
       whole surface, and a border-ring focus state, so its resting look promises
       the text input it becomes. A pencil adornment sits at left and a placeholder
       ("None of these..." when options are present, else a neutral answer prompt);
-      clicking anywhere in the field focuses it, typing expands it and Enter
-      submits. The card-wide decline is NOT in this field — it lives in the
+      clicking anywhere in the field focuses it, typing grows it line by line up
+      to a cap past which it scrolls, with its send button and the skip beside
+      it held at the bottom edge (v150), and Enter submits. Below the one
+      breakpoint the skip drops its Esc keycap hint so the field keeps the
+      width. The card-wide decline is NOT in this field — it lives in the
       FOOTER. Every step kind shares ONE unified decline word ("Not now") + Esc
       keycap hint in the footer: a question's footer is that decline ALONE (no
       primary CTA — clicking an option is the advance), while a signin/connect
@@ -631,7 +656,7 @@ components:
       stays with that question), the box staying clickable to add more. The
       answer row always keeps the free-text field ("Or type your answer...")
       and Skip, without its own "+".
-    a11y: one step announced at a time, its question read as the modal title; option rows are role=radio in a radiogroup, keyboard-selectable by the left number badge's position digit and visible at rest (no hover gate), showing label + optional Recommended chip only (no description); the free-text escape field (a bordered text input with a leading pencil adornment; on a composer-replacing question it leads instead with the labeled attach button, and each attached file's chip has a labeled remove button; a wantsFiles question drops that attach button for its upload area, a real button named by its visible "Upload your files" label that Enter or Space activates) is always present on question steps and follows the fixed footer on signin/connect/credential steps; the pager's Back/Forward chevrons, collapse chevron, and dismiss X are labeled icon buttons; collapsed cards retain one muted, truncated context line; the footer's unified decline is a labeled button with an Esc keycap hint on every kind, and signin/connect add a labeled filled CTA (Enter fires it, Esc declines); a hands-on step adds TWO labeled footer buttons beside that decline, an outline "Done" confirm and a filled "Open" CTA carrying the return-key glyph (Enter opens the screen the card's title names), both absent when the screen is unrecognised or not this person's to open, so the decline is the only way on; the Manager's inline API-key card instead pairs an outline "Done" with a filled "Create key" submit (Enter in the labeled "Key name" field creates), then a filled "Done" alone once the key is shown, and the inline API access card has a single filled "Done" beside the decline. While collapsed, step shortcuts are inert; while a turn runs, every action except the collapse chevron is disabled. The "N of M" pager copy is visible text.
+    a11y: one step announced at a time, its question read as the modal title; option rows are role=radio in a radiogroup, keyboard-selectable by the left number badge's position digit and visible at rest (no hover gate), showing label + optional Recommended chip + optional muted description line; the free-text escape field (a bordered text input with a leading pencil adornment; on a composer-replacing question it leads instead with the labeled attach button, and each attached file's chip has a labeled remove button; a wantsFiles question drops that attach button for its upload area, a real button named by its visible "Upload your files" label that Enter or Space activates) is always present on question steps and follows the fixed footer on signin/connect/credential steps; the pager's Back/Forward chevrons, collapse chevron, and dismiss X are labeled icon buttons; collapsed cards retain one muted, truncated context line; the footer's unified decline is a labeled button with an Esc keycap hint on every kind, and signin/connect add a labeled filled CTA (Enter fires it, Esc declines); a hands-on step adds TWO labeled footer buttons beside that decline, an outline "Done" confirm and a filled "Open" CTA carrying the return-key glyph (Enter opens the screen the card's title names), both absent when the screen is unrecognised or not this person's to open, so the decline is the only way on; the Manager's inline API-key card instead pairs an outline "Done" with a filled "Create key" submit (Enter in the labeled "Key name" field creates), then a filled "Done" alone once the key is shown, and the inline API access card has a single filled "Done" beside the decline. While collapsed, step shortcuts are inert; while a turn runs, every action except the collapse chevron is disabled. The "N of M" pager copy is visible text.
     since: 4
 
   - id: interaction-approval-card
@@ -733,7 +758,7 @@ components:
   - id: suggest-actions
     title: Suggested action bubbles
     purpose: Optional clickable next steps shown above the composer after a mission finishes cleanly.
-    anatomy: [heading, horizontal-pill-scroller, dismiss]
+    anatomy: [heading, wrapping-pill-list, dismiss]
     states: [default]
     variants: [actions-only, actions-with-reusable]
     behavior: >-
@@ -743,6 +768,9 @@ components:
       needs_you. Dismiss hides the bubbles and clears the persisted offer;
       clicking an action starts its follow-up turn. It may appear before the
       optional suggest-reusable card on the same clean-finish frame.
+      (v150) The pills wrap onto more lines instead of scrolling sideways, so
+      every label is readable whole; a label wider than the row wraps inside
+      its pill. The heading and the dismiss X sit on the first line.
     a11y: heading and all pill buttons are visible at rest, keyboard reachable, and the dismiss control has an accessible label.
     since: 43
 
@@ -887,6 +915,7 @@ components:
         actions,
         drag-handle,
         select-checkbox,
+        last-message-time,
         people-face-stack,
         people-overflow-chip,
       ]
@@ -903,6 +932,22 @@ components:
       ]
     variants: [board-card, archived-list-row]
     behavior: >-
+      The last user or agent message time follows the agent name, with a full
+      timestamp tooltip and semantic time element. Detail headers use a medium
+      date and short time. A shared presentation clock refreshes labels each
+      minute. Narrow cards hide the agent name first; below the card-actions
+      width, rename and delete fold into one always-visible "More actions"
+      button while the status action stays inline, so every time label shows
+      in full down to a 180px column. A card's message from another year
+      shows the longest of month and year, numeric month and year, or the
+      year that fits; list rows keep the full date, as do the tooltip and
+      detail header. Columns reserve their scrollbar's room in place of their
+      right padding, so a card keeps main's width and keeps it when its column
+      scrolls; the multi-select ring is drawn inside the card's border. The
+      select checkbox takes the leading avatar's place on hover, focus or an
+      active selection, so revealing it never narrows the row or moves it.
+      Old rows fall back to updated_at; board edits preserve
+      last_message_at. Cards and list rows sort newest message first.
       Running state shows the comet glow. The card carries at most ONE
       status-gated primary action, decided by the column it sits in and offered
       at full resting weight (never hover-gated): a Needs-you card gets the
@@ -2358,6 +2403,19 @@ components:
       ordered list; the node's action is a real button beside the lesson's
       title; markers are decorative and hidden from screen readers.
     since: 101
+  - id: next-step-suggestions-settings
+    title: Next-step suggestions setting
+    purpose: Let a person choose whether replies offer follow-up action bubbles.
+    anatomy: [icon, title, description, switch]
+    states: [loading, on, off, saving]
+    variants: [phone, desktop]
+    behavior: >-
+      The per-user preference defaults on. The switch waits for the saved value
+      and disables while saving. Turning it off removes the suggestions tool,
+      prompt mandate and recovery request from subsequent turns.
+    a11y: The switch has a localized accessible name and supports keyboard activation.
+    since: 152
+
   - id: messaging-channels-settings
     title: Messaging channels settings
     purpose: Connect messaging identities to the personal assistant in the selected Houston space.
@@ -2438,8 +2496,8 @@ components:
   - id: org-billing-tab
     title: Organization billing tab
     purpose: Show what an org costs and who pays, and let its billing owner upgrade or manage it.
-    anatomy: [plan-card, plan-title, seats-and-total, status-badge, seat-grace-line, lock-date, benefits, interval-choice, price-line, upgrade-button, manage-button, ask-owner-line, usage-card, usage-progress, reset-line]
-    states: [free, paid, paid-yearly, seat-grace, past-due, scheduled-lock, locked, checkout-open, checkout-succeeded, loading, unavailable]
+    anatomy: [plan-card, plan-title, seats-and-total, renewal-line, status-badge, seat-dots, seats-in-use-line, free-seat-help, seat-grace-line, lock-date, benefits, interval-choice, price-line, upgrade-button, manage-button, ask-owner-line, usage-card, usage-progress, reset-line]
+    states: [free, paid, paid-yearly, paid-yearly-free-seats, seat-grace, past-due, scheduled-lock, locked, checkout-open, checkout-succeeded, loading, unavailable]
     variants: [billing-owner, other-owner-or-admin, store-app, monthly-only, phone, desktop]
     behavior: >-
       Admin's Billing section on every cloud org, the Personal row included,
@@ -2461,11 +2519,54 @@ components:
       admins see the state and seats with a
       line telling them to ask the owner; plain members never reach it. A
       seat grace reads "$20 a month until <date>, then $60 a month" (a year
-      for a yearly org). Every figure comes from the wire. A free
-      org's weekly pool shows as a share of the week and its reset time,
+      for a yearly org). Under the header a paid org reads when it is next
+      billed: "Renews Mar 26, 2027" for yearly, "Next bill on Nov 26, 2026"
+      for monthly (SDK billingRenewal). A live yearly org counts its paid
+      seats (SDK seatUsageView): "3 paid seats, $540 a year" for the payer,
+      "3 paid seats" for everyone else; while a paid seat is unused (a
+      removed person's seat stays paid until renewal) a row of dots (filled
+      in use, hollow free) reads "2 in use, 1 free" with a line saying the
+      next person added takes a free seat at no charge. Every figure comes
+      from the wire. A free org's weekly pool shows as a share of the week and its reset time,
       never a message count. The store apps show no price and no button.
     a11y: Labeled progress, status text beside its color, and visible actions.
     since: 138
+
+  - id: org-seat-charge
+    title: Organization seat charge
+    purpose: Tell an owner what adding someone costs before it happens, and let the payer of a yearly org pay for a new seat.
+    anatomy: [seat-note, seat-note-dot, payer-roster-mark, added-line, charge-dialog, charged-now-row, renewal-row, refusal-alert, manage-billing-button, retry-button, pay-button, remove-seat-note]
+    states: [no-note, yearly-full, yearly-free-seat, other-owner-blocked, other-owner-free-seat, monthly, asking, charging, declined, needs-confirmation, portal-opened, added-charged, added-free, added-monthly]
+    variants: [billing-owner, other-owner, store-app, phone, desktop]
+    behavior: >-
+      Lives in the People tab's Add someone row and its remove dialog, over
+      the SDK's quoteSeat, addOrgMember, seatNote, seatAddStep,
+      seatChargeView, seatAddedNote and seatRemoveNote. A note under the
+      form says what a new seat costs before anything is sent: every paid
+      seat in use (the price comes first), N free paid seats (no charge),
+      a monthly price from the next bill, or, for an owner who does not
+      pay, that only the payer can add a seat ("Ask Ana Ruiz to add this
+      person." when the gateway names them), with Add disabled. The payer's
+      own roster row reads "Pays for this organization". A locked org is
+      never quoted. On a
+      full yearly org Add opens a dialog: "Charged now" with the amount
+      and "For the time left until your plan renews on <date>", then "At
+      renewal on <date>" with the yearly total for the seats, and a "Pay
+      $X and add" button that shows "Charging your card..." while it runs.
+      A declined card, or a bank that wants to confirm the payment, keeps
+      the dialog with nobody added and nothing charged, Manage billing
+      (the Stripe portal) and Try again. A changed quote shows the new
+      price. After an add the line under the form says what was charged,
+      that a free paid seat took them, or what the next monthly bill
+      covers. Removing someone from a yearly org says there is no refund
+      and the seat stays paid until renewal; on monthly it says the next
+      bill covers one seat fewer. The store apps name no price and send a
+      new paid seat to the web. The share-via-team and team-move invite
+      rows never buy a seat: a full yearly org fails the row with "Add them
+      from People, where you'll see the price" (or ask the payer) and no
+      retry, and the AI Manager is told the same.
+    a11y: The dialog is an alertdialog titled by its question, the refusal is role=alert, the added line is aria-live polite, and every action is a visible button.
+    since: 144
 
   - id: org-plan-upgrade-row
     title: Org plan upgrade row
@@ -2655,3 +2756,46 @@ components:
       Personal included, which needs no invite.
     a11y: The reason is text, the action a visible labelled button.
     since: 139
+  - id: file-preview-panel
+    title: File preview panel
+    purpose: Show a workspace file beside the chat it was opened from, and take comments on its pages for the agent.
+    anatomy: [header, file-name, status, page-counter, zoom, download, expand-toggle, close, thumbnail-rail, pages, resize-grip, hint, comment-editor, ready-bar, fallback-card]
+    states: [converting, ready, updated, failed, unsupported, error, commenting, no-chat]
+    variants: [desktop-side-card, desktop-expanded, phone-sheet]
+    behavior: >-
+      Every file opener (chat file cards, turn summaries, prose file links and
+      the Files tab) opens the one panel; another file replaces its content.
+      On the desktop it is a card beside the chat with a draggable grip, can
+      take the whole row, and closes with its X or Esc; below the breakpoint
+      it is a full-screen sheet in the navigation stack, so back closes it.
+      Office files show their converted PDF and plain PDFs render through the
+      same page viewer, with the thumbnail rail (a strip under the counter on
+      the phone). When the agent rewrites the file the pages reload in place
+      on the same page and the header says Updated. Opened from a chat, a
+      text selection or a drawn area (a long press on touch) asks what the
+      agent should change; without a chat the hint says to open the file from
+      one. A failed conversion keeps Download and offers Try again.
+    a11y: >-
+      The panel is a labelled region; every icon button has a name and a
+      tooltip; the grip is a focusable separator moved by the arrow keys; the
+      comment popover traps focus and gives it back; nothing animates on Esc.
+    since: 153
+  - id: file-comment
+    title: File comment
+    purpose: A comment on a region of a previewed file, waiting in the composer and then shown on the sent message.
+    anatomy: [number, crop-thumbnail, location, quote, comment, remove-action, page-mark]
+    states: [draft, hot, detached, sent]
+    variants: [composer-chip, sent-pill, page-mark]
+    behavior: >-
+      The SDK citations module keeps each chat draft's comments (up to ten),
+      so they survive switching chats and clear only once a send carrying
+      them is accepted. Chip and mark share a number; hovering either lights
+      the other, a chip scrolls the preview to its mark, and a mark reopens
+      its comment to edit or delete. A send folds them into the message with
+      each region's crop uploaded for the agent; the sent bubble decodes them
+      into pills that open the file at that page. A comment whose page a
+      rewrite removed is flagged, not dropped.
+    a11y: >-
+      The chip row is a labelled region; each chip and pill is a button named
+      with its location and comment; remove has its own name.
+    since: 153

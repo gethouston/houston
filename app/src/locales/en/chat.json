@@ -8,6 +8,12 @@
     "textRoleAsName": "Hi, I'm your **{{role}}**! Today is my *first day*, so help me learn how I can be most useful to you.\n\nTogether we'll write down how I do my everyday work. In Houston, these step-by-step procedures are called **Skills**.\n\nLet's start with **one task you do every day**. We'll do it together once, then I'll save it as a Skill so I can do it for you anytime.\n\nHere are a few tasks we could start with:"
   },
   "composer": {
+    "uploadProgress": {
+      "uploading": "Uploading…",
+      "reconnecting": "Reconnecting…",
+      "saving": "Saving…",
+      "done": "All done"
+    },
     "placeholder": "Ask anything...",
     "fileAlreadyInChat": "File already in chat",
     "dropTitle": "Drop your files",
@@ -37,6 +43,7 @@
     "submit": "Submit",
     "stop": "Stop",
     "attachFiles": "Attach files",
+    "resize": "Resize message box",
     "removeAttachment": "Remove {{name}}"
   },
   "mentions": {
@@ -113,6 +120,8 @@
     "signin": "Sign in",
     "connectTitle": "Connect {{app}}",
     "connectReasonFallback": "The AI Employee needs {{app}} to continue.",
+    "reconnectTitle": "Reconnect {{app}}",
+    "reconnectReasonFallback": "{{app}} stopped working. Reconnect it so the AI Employee can continue.",
     "declinePlaceholder": "Or tell it what to do instead...",
     "recommended": "Recommended",
     "skip": "Skip",
@@ -162,7 +171,9 @@
     "missionRowFailed": "We could not save this task to your board. Your message was still sent.",
     "interactionDismissFailed": "Couldn't dismiss the request.",
     "interactionBusyTitle": "This is already in progress",
-    "interactionBusyBody": "The request was replaced by a new reply. Wait for it to finish, or press Stop to abandon it."
+    "interactionBusyBody": "The request was replaced by a new reply. Wait for it to finish, or press Stop to abandon it.",
+    "interactionNotYoursTitle": "This question is for someone else",
+    "interactionNotYoursBody": "Only the teammate whose message started this request can answer or dismiss it."
   },
   "providerError": {
     "retryPrompt": "Try again.",
@@ -266,9 +277,12 @@
     },
     "modelDescriptions": {
       "gpt-6-luna": "The default pick. The lightest GPT-6 on your allowance.",
+      "gpt-6_1-terra": "Newest balanced GPT-6. More depth than Luna, uses your allowance half as fast as Sol.",
       "gpt-6-sol": "Mid GPT-6 tier. More depth than Luna for harder work.",
-      "gpt-6_1-sol": "Newest Sol. Same tier as GPT-6 Sol, handles longer conversations.",
-      "gpt-6-astra": "Most capable GPT-6. Uses your allowance 5x faster than Sol.",
+      "gpt-6_1-sol": "Previous Sol. Same tier as GPT-6 Sol, handles longer conversations.",
+      "gpt-6_2-sol": "Newest Sol. Same allowance use and conversation length as GPT-6.1 Sol.",
+      "gpt-6-astra": "Previous Astra. Uses your allowance 5x faster than Sol.",
+      "gpt-6_2-astra": "Most capable GPT-6. Uses your allowance 4x faster than Sol.",
       "gpt-5_5": "Previous-generation full tier, from before GPT-5.6.",
       "gpt-5_6-sol": "Previous frontier model. Strong for complex work.",
       "gpt-5_6-terra": "Balanced mid-tier model.",
@@ -282,7 +296,8 @@
       "claude-opus-5-5": "Deeper reasoning for complex, long-running work.",
       "claude-opus-5": "Newest Opus. Deeper reasoning and stronger autonomous work.",
       "claude-opus-4-8": "Previous Opus. Strong alignment and agentic coding.",
-      "claude-fable-5-1": "Most capable. Uses up your Claude limits faster than Opus.",
+      "claude-fable-5-2": "Most capable. Uses up your Claude limits faster than Opus.",
+      "claude-fable-5-1": "Previous Fable. Uses up your Claude limits faster than Opus.",
       "claude-haiku-5-5": "Fastest and lightest. Good for quick, simple tasks.",
       "claude-fable-5": "Previous Fable. Costs 2x more credits than Opus 5.",
       "claude-opus-4-7": "Older Opus. Strong coding autonomy and complex reasoning.",
@@ -291,6 +306,21 @@
       "gemma-4-26b-a4b-it": "Google's open Gemma model. Fast and efficient.",
       "gemma-4-31b-it": "Google's open Gemma model. More capable.",
       "mistral-large-4": "Mistral's most capable model. Long context, reasoning."
+    },
+    "providerModelDescriptions": {
+      "google": {
+        "gemini-4-neon": "Google's balanced Gemini 4, strong for agents and coding. Needs a paid API key."
+      },
+      "github-copilot": {
+        "gpt-6-luna": "Fast and lightweight. Cheapest on every paid Copilot plan.",
+        "claude-sonnet-5": "Best balance of speed and quality. Needs Copilot Pro.",
+        "claude-opus-5_5": "Anthropic's flagship. Most capable, slower. Needs Copilot Pro+.",
+        "claude-opus-4_8": "Previous Opus. Only on annual Copilot Pro+ plans.",
+        "claude-haiku-4_5": "Anthropic's fastest, for quick tasks. Needs Copilot Pro.",
+        "gpt-6_1-terra": "OpenAI's balanced mid-tier model. Needs Copilot Pro.",
+        "gemini-3_8-flash": "Google's fast model. Needs Copilot Pro.",
+        "gemini-4-neon": "Google's balanced Gemini 4, strong for agents and coding. Needs Copilot Pro+."
+      }
     },
     "connectMore": "Connect another AI…"
   },
@@ -453,6 +483,18 @@
     "failed": "Your agent couldn't get ready for this message. Send it again in a moment.",
     "unconfirmed": "We couldn't confirm your agent got this message. Check back in a few minutes, and if there's still no reply, send it again."
   },
+  "filesNotSaved": {
+    "title": "Some files from this reply could not be saved as usual:",
+    "conflict_copy": "{{file}} was changed somewhere else while your agent worked. Both versions are kept: your agent's version is saved as {{copy}}.",
+    "conflict_copy_unnamed": "{{file}} was changed somewhere else while your agent worked. Both versions are kept, with your agent's version saved next to it.",
+    "conflict": "{{file}} was changed somewhere else while your agent worked, so your agent's changes to it were not saved.",
+    "delete_kept": "{{file}} was changed somewhere else while your agent worked, so it was kept instead of deleted.",
+    "too_large": "{{file}} is too large to save, so your agent's changes to it were not saved.",
+    "out_of_scope": "Your agent's changes to {{file}} could not be saved from this reply."
+  },
+  "replyTimeLimit": "Your agent worked for 4 hours, the limit for one reply. Its progress is saved. Say \"continue\" and it will pick up where it left off.",
+  "replyTimeLimitUnsaved": "Your agent reached the 4-hour limit for one reply and stopped before it could save its last steps. Say \"continue\" to pick up from the last saved point.",
+  "sandboxLost": "Your agent stopped unexpectedly before it could save its last steps. Everything saved before that is kept, so you can ask again to finish the rest.",
   "engineRestart": {
     "sayContinue": "Your agent had to restart. Say continue and it will pick up where it left off.",
     "resuming": "Your agent was interrupted by a restart and is picking up where it left off."

@@ -11,7 +11,15 @@ export type HydrateManifest = Map<string, HydrateManifestEntry>;
 /** Store-listing fields available to a caller's hot-set selector. */
 export interface HydrateListedObject {
   rel: string;
+  size?: number;
   updated?: string;
+}
+
+/** What the startup download (priority and eager objects, never deferred
+ *  ones) fetched: files landed and their bytes on disk. */
+export interface HydrateStartupLoad {
+  objects: number;
+  bytes: number;
 }
 
 export interface StartedHydration {
@@ -19,17 +27,40 @@ export interface StartedHydration {
   listed: { rels: string[]; generationAware: boolean };
   /** Listed objects rejected by the caller's filter. */
   skippedObjects: number;
+  /** What the startup download fetched so far; final once `done` resolves. */
+  startupLoad: () => HydrateStartupLoad;
   /** Resolves only after every non-priority, non-deferred object has landed. */
   done: Promise<void>;
   /** Resolves after `done` and every `opts.defer` object has landed. */
   deferred: Promise<void>;
+  prioritize: (rels: readonly string[]) => void;
   /** Stop admitting downloads and cancel adapters that support AbortSignal.
    *  `reason` becomes the rejection of whatever has not landed yet. */
   abort: (reason?: unknown) => void;
 }
 
+/** A listing the caller made itself, in place of listing the prefix whole. */
+export interface HydrateListing {
+  /** Listed objects, keys as the store names them. */
+  objects: readonly import("./object-manifest").ObjectMetadata[];
+  /** Keys read without a listing entry: landed at the generation of the
+   *  read when present, left out (and so unowned) when absent. */
+  reads?: readonly string[];
+  /** Objects listed while the rest downloads, started at once under the
+   *  hydration's signal (and `deferredReadTimeoutMs`). Every admitted one is
+   *  deferred (`defer`, `deferredMaxBytes`); a failed or abandoned listing
+   *  fails `deferred`, never `done`. */
+  later?: (
+    signal: AbortSignal,
+  ) => Promise<readonly import("./object-manifest").ObjectMetadata[]>;
+}
+
 /** Caller policy for one hydration. */
 export interface HydrateOptions {
+  /** Hydrate from this listing instead of listing the prefix whole. The
+   *  manifest then owns only what it names: an object it leaves out is
+   *  never downloaded, so sync-back never deletes it. */
+  listing?: HydrateListing;
   /** Reject prefixes whose critical (non-deferred) bytes exceed this
    *  (default 512 MiB). */
   maxBytes?: number;
@@ -82,6 +113,8 @@ export interface HydrateOptions {
    * started on `done`, so a lower cap bounds the buffered batch bytes.
    */
   deferredParallel?: number;
+  onDeferredListed?: (rels: readonly string[]) => void;
+  onDeferredSettled?: (rel: string) => void;
   /**
    * Keep the board's hydrated bytes in the manifest as its three-way merge
    * base (`SyncBackOptions.workerMerge`). Off for the standing store sync.

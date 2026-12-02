@@ -7,6 +7,8 @@
  * responses get read that way and executes the waiting.
  */
 
+import { assertRequestIdentity } from "@houston/sdk/auth-replay";
+import { parseFilePreviewRefusal } from "@houston/wire-types";
 import {
   classifyUnavailableBody,
   retryDelaysFor,
@@ -39,9 +41,8 @@ const CALLER_OWNED_RETRY_PATHS: ReadonlySet<string> = new Set([
   "/v1/events",
 ]);
 
-/** The request's path, or null when the input is not a parseable URL (a
- *  relative string in a non-browser context): unknown paths keep the ladder. */
-function pathOf(input: RequestInfo | URL): string | null {
+/** Unparseable request URLs keep the read-retry ladder. */
+function urlOf(input: RequestInfo | URL): URL | null {
   const raw =
     typeof input === "string"
       ? input
@@ -49,7 +50,7 @@ function pathOf(input: RequestInfo | URL): string | null {
         ? input.href
         : input.url;
   try {
-    return new URL(raw, "http://houston.invalid").pathname;
+    return new URL(raw, "http://houston.invalid");
   } catch {
     return null;
   }
@@ -94,7 +95,8 @@ function sleep(ms: number, signal?: AbortSignal | null): Promise<void> {
  * handoff, or an engine pod that is still cold-starting: transient gateway
  * statuses and network-level drops are retried on the schedule their
  * {@link UnavailableReason} earns. Writes never blind-retry — a thrown network
- * error on a POST may have reached the gateway; the caller decides. The SDK
+ * error on a POST may have reached the gateway; the caller decides. The account
+ * workspace PUT is idempotent and uses this ladder within the SDK deadline. The SDK
  * owns the waking retry of the writes it may repeat (a first-day start, an
  * id-bearing board-card create), so a ladder here would stack under its own.
  * A read on a {@link CALLER_OWNED_RETRY_PATHS} path is the caller's to retry
@@ -107,9 +109,12 @@ function sleep(ms: number, signal?: AbortSignal | null): Promise<void> {
 export function transientRetryFetch(inner: typeof fetch): typeof fetch {
   return async (input, init) => {
     const method = (init?.method ?? "GET").toUpperCase();
-    const path = pathOf(input);
+    const url = urlOf(input);
+    const path = url?.pathname ?? null;
     const retriable =
-      (method === "GET" || method === "HEAD") &&
+      (method === "GET" ||
+        method === "HEAD" ||
+        (method === "PUT" && path === "/v1/preferences/last_workspace_id")) &&
       !(path !== null && CALLER_OWNED_RETRY_PATHS.has(path));
     const givenUp = () => init?.signal?.aborted === true;
     let res: Response | undefined;
@@ -117,10 +122,25 @@ export function transientRetryFetch(inner: typeof fetch): typeof fetch {
     for (let i = 0; ; i++) {
       failure = undefined;
       res = undefined;
+      assertRequestIdentity(init);
       try {
         res = await inner(input, init);
       } catch (err) {
         failure = err;
+      }
+      if (
+        res &&
+        TRANSIENT_STATUSES.has(res.status) &&
+        url?.searchParams.get("as") === "pdf"
+      ) {
+        const text = await res.clone().text();
+        let body: unknown;
+        try {
+          body = JSON.parse(text);
+        } catch {
+          body = null;
+        }
+        if (parseFilePreviewRefusal(body)) break;
       }
       const transient = res === undefined || TRANSIENT_STATUSES.has(res.status);
       if (!transient || !retriable || givenUp()) break;

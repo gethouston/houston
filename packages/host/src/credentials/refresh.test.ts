@@ -76,8 +76,8 @@ test("isExpiring is true for an already-expired oauth token", () => {
 /**
  * Terminality is what disconnects a user: the serve route DELETES the
  * credential on a RefreshRejectedError. Only the OAuth server's explicit
- * verdict on the GRANT itself (`invalid_grant`, `refresh_token_invalidated`)
- * earns that. Everything else — an unattributed 400 from an edge node, an
+ * verdict on the GRANT itself (`invalid_grant`, `refresh_token_invalidated`,
+ * `invalid_refresh_token`, `refresh_token_expired`) earns that. Everything else — an unattributed 400 from an edge node, an
  * `invalid_client` aimed at OUR client id, a 5xx, a 429, a dropped connection —
  * must surface as a plain Error so the route falls back to the stored token and
  * the user keeps working.
@@ -161,6 +161,31 @@ test("a 401 refresh_token_invalidated is terminal in OpenAI's nested shape", asy
   const err = await refreshError();
   expect(err).toBeInstanceOf(RefreshRejectedError);
   expect((err as RefreshRejectedError).code).toBe("refresh_token_invalidated");
+});
+
+test("a 401 refresh_token_expired is terminal: the ChatGPT login reached its lifetime", async () => {
+  // OpenAI's answer once a ChatGPT login is too old to refresh, verbatim from
+  // prod (HOU-240). Read as transient it kept the dead row and the user never
+  // saw a prompt to sign in again.
+  stubFetch([
+    reject(
+      401,
+      '{"error":{"code":"refresh_token_expired","message":"Your session has expired. Please log in again."}}',
+    ),
+  ]);
+  const err = await refreshError();
+  expect(err).toBeInstanceOf(RefreshRejectedError);
+  expect((err as RefreshRejectedError).code).toBe("refresh_token_expired");
+  expect((err as RefreshRejectedError).status).toBe(401);
+});
+
+test("a terminal code matches whatever its case", async () => {
+  stubFetch([
+    reject(401, JSON.stringify({ error: { code: "REFRESH_TOKEN_EXPIRED" } })),
+  ]);
+  const err = await refreshError();
+  expect(err).toBeInstanceOf(RefreshRejectedError);
+  expect((err as RefreshRejectedError).code).toBe("refresh_token_expired");
 });
 
 test("a 401 naming an unrecognised code is NOT terminal", async () => {

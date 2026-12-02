@@ -11,6 +11,17 @@ export interface SyncMerge {
   unmergeable?: string;
 }
 
+export interface ConflictCopy {
+  key: string;
+  copy: string;
+  generation?: string;
+}
+
+/** Per relative path, the content hashes (without the executable marker) a
+ *  turn's passes have attempted to upload, each with the generation its PUT
+ *  answered, or undefined while unknown (a lost response). */
+export type SentHashes = Map<string, Map<string, string | undefined>>;
+
 export interface SyncResult {
   uploaded: string[];
   deleted: string[];
@@ -21,7 +32,7 @@ export interface SyncResult {
    * completes and the upload is re-attempted only when the file changes —
    * never as an every-tick retry of a deterministic verdict.
    */
-  skipped: { key: string; reason: string }[];
+  skipped: { key: string; reason: string; refused?: true }[];
   /**
    * Per-object generation conflicts (typed 412) that survived one refreshed
    * retry. The pass continues past them; a FENCE rejection (409) aborts it
@@ -35,6 +46,9 @@ export interface SyncResult {
   merges: SyncMerge[];
   /** Changed paths rejected by the caller's write scope. */
   outOfScope: number;
+  outOfScopeKeys: string[];
+  conflictCopies: ConflictCopy[];
+  deletesKept: { key: string; reason: string; refused?: true }[];
   /** Bytes the next hydration must materialize, excluding local-only paths. */
   totalBytes: number;
 }
@@ -70,6 +84,15 @@ export interface SyncBackOptions {
    * refreshed generation and never merges the board.
    */
   workerMerge?: boolean;
+  conflictCopies?: (relativePath: string) => boolean;
+  keptCopies?: Map<string, ConflictCopy>;
+  /** Filled around every conflict-copy-scoped upload, so a later 412 whose
+   *  remote is one of them, still at its generation, overwrites instead of
+   *  copying. */
+  sentHashes?: SentHashes;
+  /** Filled as each upload lands, so a caller whose pass throws later still
+   *  learns the generations it now owns. */
+  landed?: HydrateManifest;
   /** Delay between merge rounds of a contended document (tests pass 0). */
   conflictBackoff?: ConflictBackoff;
   /** The standing daemon's hold on the host's writers of a merged document. */

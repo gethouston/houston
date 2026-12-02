@@ -1,7 +1,10 @@
+import type { UploadStore } from "./upload-store";
+
 export { LocalDirStore } from "./local-dir-store";
 export {
   ObjectNotFoundError,
   ObjectTooLargeError,
+  ObjectWriteRefusedError,
   StoreConflictError,
   StoreFencedError,
 } from "./object-store-errors";
@@ -11,19 +14,27 @@ export {
  * relative paths. Production adapters can live with their owning deployment;
  * LocalDirStore keeps the synchronization contract testable against real files.
  */
-export interface ObjectStore {
+export interface ObjectStore extends Partial<UploadStore> {
+  readonly fileAttrs?: boolean;
   /** All keys under a directory prefix, recursively (`object-prefix.ts`). */
   list(prefix: string): Promise<string[]>;
   manifest?(
     prefix?: string,
     opts?: ReadOptions,
   ): Promise<import("./object-manifest").ObjectMetadata[]>;
+  /** One level of the directory `prefix` names (`object-manifest.ts`
+   *  DirListing). Undefined: the store answered without levels, so the
+   *  caller lists recursively instead. */
+  manifestDir?(
+    prefix?: string,
+    opts?: ReadOptions,
+  ): Promise<import("./object-manifest").DirListing | undefined>;
   /** `{ refused: true }`: nothing landed (private-paths.ts). */
   download(
     key: string,
     destFile: string,
     opts?: ReadOptions,
-    // biome-ignore lint/suspicious/noConfusingVoidType: additive port widening must accept existing void-returning stores.
+    // additive port widening must accept existing void-returning stores.
   ): Promise<ReadResult | void>;
   /** Download one object and return metadata from the same read response. */
   downloadVersioned?(
@@ -35,7 +46,7 @@ export interface ObjectStore {
     srcFile: string,
     key: string,
     opts?: WriteOptions,
-    // biome-ignore lint/suspicious/noConfusingVoidType: additive port widening must accept existing void-returning stores.
+    // additive port widening must accept existing void-returning stores.
   ): Promise<WriteResult | void>;
   delete(key: string, opts?: WriteOptions): Promise<void>;
   /** Read many objects in one round trip. Keys answered `fallback` were not

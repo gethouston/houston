@@ -1,5 +1,6 @@
 import type { ProviderOption } from "@houston/domain";
 import type { TurnMode } from "@houston/protocol";
+import { withNextStepSuggestionTools } from "../../session/next-step-suggestions";
 import {
   COORDINATOR_TOOL_NAMES,
   toolNamesForMode,
@@ -30,6 +31,7 @@ import { makeSaveRoutineTool } from "../../session/tools/save-routine";
 import { makeSuggestActionsTool } from "../../session/tools/suggest-actions";
 import { makeSuggestReusableTool } from "../../session/tools/suggest-reusable";
 import type { BridgedPiTool } from "./mcp-tool-adapter";
+import { makeSilentSuggestActionsTool } from "./next-step-suggestions";
 
 /** Which pi tools a runtime bridges onto the Claude backend, and under what gates. */
 export interface BridgedToolSetInput {
@@ -79,6 +81,9 @@ export interface BridgedToolSetInput {
    * auto (it never blocks the turn) but never plan (plan is not a finished task).
    */
   mode?: TurnMode;
+  nextStepSuggestions?: boolean;
+  /** A resumed Claude session has already called suggest_actions. */
+  silentNextStepSuggestions?: boolean;
 }
 
 /**
@@ -176,5 +181,11 @@ export function buildBridgedToolSet(
       scoped.map((t) => t.name),
     ),
   );
-  return scoped.filter((t) => allowed.has(t.name));
+  const tools = withNextStepSuggestionTools(
+    scoped.filter((t) => allowed.has(t.name)),
+    input.nextStepSuggestions,
+  );
+  if (input.nextStepSuggestions === false && input.silentNextStepSuggestions)
+    tools.push(makeSilentSuggestActionsTool());
+  return tools;
 }

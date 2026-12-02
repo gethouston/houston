@@ -43,12 +43,10 @@ vi.mock("../ai/providers", async (importOriginal) => {
 
 await import("./conversation-cache");
 const { execTurn } = await import("./exec-turn");
-const { switchModeIfNeeded, getConversation, conversations } = await import(
-  "./conversation-cache"
-);
-const { registerBackend, setDefaultBackend } = await import(
-  "../backends/registry"
-);
+const { switchModeIfNeeded, getConversation, conversations } =
+  await import("./conversation-cache");
+const { registerBackend, setDefaultBackend } =
+  await import("../backends/registry");
 const { subscribe } = await import("./bus");
 type Conversation = import("./conversation-cache").Conversation;
 
@@ -65,6 +63,8 @@ class HistSession implements HarnessSession {
     readonly backendId: string,
     readonly builtMode: TurnMode,
     readonly prompts: string[],
+    readonly builtSuggestions = true,
+    readonly timezone?: string,
   ) {}
   subscribe(l: (e: WireEvent) => void): () => void {
     this.listeners.add(l);
@@ -99,7 +99,13 @@ function histBackend(
     async createSession(opts: CreateSessionOptions): Promise<HarnessSession> {
       const transcript = disk.get(opts.conversationId) ?? [];
       disk.set(opts.conversationId, transcript);
-      const s = new HistSession(id, opts.mode ?? "execute", transcript);
+      const s = new HistSession(
+        id,
+        opts.mode ?? "execute",
+        transcript,
+        opts.nextStepSuggestions,
+        opts.timezone,
+      );
       built.push(s);
       return s;
     },
@@ -321,3 +327,98 @@ test("a cross-backend switch that also flips mode lands on plan in a SINGLE rebu
   // The cross-backend boundary still draws its divider.
   expect(events.some((e) => e.type === "provider_switched")).toBe(true);
 });
+
+test("changing the suggestion preference rebuilds the cached session and keeps history", async () => {
+  const disk = new Map<string, string[]>([["suggestions", ["earlier turn"]]]);
+  const built: HistSession[] = [];
+  setDefaultBackend(histBackend("pi", disk, built));
+  modelState.model = OPENAI;
+  const conv = await getConversation("suggestions");
+  expect(
+    (await switchModeIfNeeded(conv, "suggestions", OPENAI, "execute", false))
+      .rebuilt,
+  ).toBe(true);
+  expect(built[1].builtSuggestions).toBe(false);
+  expect(built[1].prompts).toEqual(["earlier turn"]);
+  expect(
+    (await switchModeIfNeeded(conv, "suggestions", OPENAI, "execute", false))
+      .rebuilt,
+  ).toBe(false);
+  expect(
+    (await switchModeIfNeeded(conv, "suggestions", OPENAI, "execute", true))
+      .rebuilt,
+  ).toBe(true);
+  expect(built[2].builtSuggestions).toBe(true);
+});
+
+test("a changed workspace timezone rebuilds the prompt while keeping conversation history", async () => {
+  const disk = new Map<string, string[]>([["timezone", ["earlier turn"]]]);
+  const built: HistSession[] = [];
+  setDefaultBackend(histBackend("pi", disk, built));
+  modelState.model = OPENAI;
+  const conv = await getConversation("timezone", {
+    timezone: "America/Bogota",
+  });
+  expect(built[0].timezone).toBe("America/Bogota");
+  expect(
+    (
+      await switchModeIfNeeded(
+        conv,
+        "timezone",
+        OPENAI,
+        "execute",
+        true,
+        "Europe/Paris",
+      )
+    ).rebuilt,
+  ).toBe(true);
+  expect(built[1].timezone).toBe("Europe/Paris");
+  expect(built[1].prompts).toEqual(["earlier turn"]);
+  expect(
+    (
+      await switchModeIfNeeded(
+        conv,
+        "timezone",
+        OPENAI,
+        "execute",
+        true,
+        "Europe/Paris",
+      )
+    ).rebuilt,
+  ).toBe(false);
+});
+
+test.each(["UTC", "America/New_York"])(
+  "alternating pod sends and host fires in %s keep the same cached session",
+  async (timezone) => {
+    const disk = new Map<string, string[]>();
+    const built: HistSession[] = [];
+    setDefaultBackend(histBackend("pi", disk, built));
+    modelState.model = OPENAI;
+    const conv = await getConversation("pod-zone", { timezone });
+    const session = conv.session;
+    for (const text of [
+      "user send",
+      "host fire",
+      "user follow-up",
+      "host fire again",
+    ]) {
+      await execTurn(
+        conv,
+        "pod-zone",
+        text,
+        text,
+        { author: undefined, priorAuthors: [] },
+        { timezone },
+      );
+      expect(conv.session).toBe(session);
+    }
+    expect(built).toHaveLength(1);
+    expect(built[0].prompts).toEqual([
+      "user send",
+      "host fire",
+      "user follow-up",
+      "host fire again",
+    ]);
+  },
+);

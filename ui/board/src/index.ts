@@ -17,6 +17,7 @@ export type {
   BulkMoveTarget,
 } from "./bulk-action-bar";
 export { BulkActionBar } from "./bulk-action-bar";
+export type { ComposerSubmitOutcome } from "./composer-send";
 export type { ConversationListProps } from "./conversation-list";
 export { ConversationList } from "./conversation-list";
 export type { ColumnDragRole } from "./dnd";
@@ -36,10 +37,7 @@ export { KanbanListItem } from "./kanban-list-item";
 export { KANBAN_LIST_RAIL_CLASS_NAME } from "./kanban-list-layout";
 export type { KanbanListRailProps } from "./kanban-list-rail";
 export { KanbanListRail } from "./kanban-list-rail";
-export type {
-  KanbanPeopleProps,
-  KanbanPeopleSurface,
-} from "./kanban-people";
+export type { KanbanPeopleProps, KanbanPeopleSurface } from "./kanban-people";
 export {
   CARD_PEOPLE_MAX,
   initialsFor,
@@ -52,6 +50,8 @@ export type {
   PersonToneClass,
 } from "./kanban-people-tone";
 export { personNameToneClass, personToneClass } from "./kanban-people-tone";
+export type { MessageTime, MessageTimeFormatter } from "./message-time";
+export { formatMessageTime } from "./message-time";
 export type {
   TaskListGroupLabels,
   TaskListGroupProps,

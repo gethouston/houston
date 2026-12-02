@@ -28,7 +28,7 @@ const PI_MODELS: Record<string, Set<string>> = {
   // family): a migration that lands anywhere else stores a model no picker
   // offers.
   anthropic: new Set([
-    "claude-fable-5-1",
+    "claude-fable-5-2",
     "claude-haiku-5-5",
     "claude-opus-5-5",
     "claude-sonnet-5-5",
@@ -43,11 +43,14 @@ const PI_MODELS: Record<string, Set<string>> = {
     "gpt-5.6-terra",
     "gpt-6-astra",
     "gpt-6-luna",
+    "gpt-6.1-terra",
     "gpt-6-sol",
     "gpt-6.1-sol",
+    "gpt-6.2-sol",
+    "gpt-6.2-astra",
   ]),
   minimax: new Set([
-    "MiniMax-M3[1m]",
+    "MiniMax-M3.1-Flash",
     "MiniMax-M2.7",
     "MiniMax-M2.7-highspeed",
     "MiniMax-M3",
@@ -112,7 +115,7 @@ test("bare tier aliases resolve to their family's lineup model", () => {
   assertValid(sonnet, "anthropic/sonnet");
 
   const fable = migrateProviderModel("anthropic", "fable");
-  expect(fable.model).toBe("claude-fable-5-1");
+  expect(fable.model).toBe("claude-fable-5-2");
   expect(fable.diagnostics).toEqual([]);
   assertValid(fable, "anthropic/fable");
 });
@@ -130,7 +133,9 @@ test("every retired Claude id stays in its own family", () => {
     "claude-sonnet-4-6": "claude-sonnet-5-5",
     "claude-sonnet-4-5-20250929": "claude-sonnet-5-5",
     "claude-3-7-sonnet-20250219": "claude-sonnet-5-5",
-    "claude-fable-5": "claude-fable-5-1",
+    "claude-fable-5": "claude-fable-5-2",
+    "claude-fable-5-1": "claude-fable-5-2",
+    fable: "claude-fable-5-2",
   };
   for (const [stored, lineup] of Object.entries(cases)) {
     const r = migrateProviderModel("anthropic", stored);
@@ -272,7 +277,7 @@ test("an open-catalog gateway's curated rename is applied, with no diagnostic", 
 
 test("an OpenCode Go row pi 0.99.1 dropped maps to its same-tier successor", () => {
   for (const [stale, successor] of [
-    ["glm-5.1", "glm-5.2"],
+    ["glm-5.1", "glm-5.3"],
     ["kimi-k2.6", "kimi-k2.7-code"],
     ["qwen3.7-max", "qwen3.8-max"],
   ] as const) {
@@ -304,26 +309,35 @@ test("a deepseek id the catalog renamed maps at the same tier", () => {
 });
 
 test("MiniMax global provider uses the pi-ai catalog, not minimax-cn", () => {
-  const r = migrateProviderModel("minimax", "MiniMax-M2.7");
-  expect(r).toMatchObject({ provider: "minimax", model: "MiniMax-M2.7" });
+  const r = migrateProviderModel("minimax", "MiniMax-M3");
+  expect(r).toMatchObject({ provider: "minimax", model: "MiniMax-M3" });
   expect(r.diagnostics).toEqual([]);
-  assertValid(r, "minimax/MiniMax-M2.7");
+  assertValid(r, "minimax/MiniMax-M3");
 
   const fallback = migrateProviderModel("minimax", "MiniMax-M1");
   expect(fallback.provider).toBe("minimax");
-  expect(fallback.model).toBe("MiniMax-M3[1m]");
+  expect(fallback.model).toBe("MiniMax-M3.1-Flash");
   expect(fallback.diagnostics[0]?.message).toContain("MiniMax-M1");
   assertValid(fallback, "minimax fallback");
 });
 
-test("MiniMax token-plan SKU MiniMax-M3[1m] is kept verbatim, never rewritten", () => {
-  // The subscription/coding-plan model id — hand-built on the minimax provider
-  // (not in pi's catalog) but a valid id, so migration must NOT rewrite it to the
-  // pay-as-you-go SKU (HOU-1160).
-  const r = migrateProviderModel("minimax", "MiniMax-M3[1m]");
-  expect(r).toMatchObject({ provider: "minimax", model: "MiniMax-M3[1m]" });
-  expect(r.diagnostics).toEqual([]);
-  assertValid(r, "minimax/MiniMax-M3[1m]");
+test("a saved retired MiniMax id migrates to the MiniMax default", () => {
+  // `[1m]` is a Claude Code client suffix MiniMax's API rejects as an unknown
+  // model, and MiniMax retired the M2.7 line; a config still naming one must
+  // land on a model the key can run.
+  for (const retired of [
+    "MiniMax-M3[1m]",
+    "MiniMax-M2.7",
+    "MiniMax-M2.7-highspeed",
+  ]) {
+    const r = migrateProviderModel("minimax", retired);
+    expect(r).toMatchObject({
+      provider: "minimax",
+      model: "MiniMax-M3.1-Flash",
+    });
+    expect(r.diagnostics[0]?.message).toContain(retired);
+    assertValid(r, `minimax/${retired}`);
+  }
 });
 
 test("deepseek provider models migrate against its finite pi catalog", () => {
@@ -381,11 +395,11 @@ test("a stored Codex model the subscription no longer serves migrates to one it 
 
 test("a provider with no catalog default never inherits another provider's model", () => {
   // DEFAULT_MODEL is Partial over an OPEN ProviderId: many shipped providers
-  // (groq, cerebras, together, xai, …) have no entry. A universal floor keyed on
+  // (cerebras, together, xai, …) have no entry. A universal floor keyed on
   // DEFAULT_PROVIDER rewrote every one of them to Codex's id and PERSISTED it —
   // a Groq agent whose stored model became an OpenAI one.
-  expect(DEFAULT_MODEL.groq).toBeUndefined();
-  for (const provider of ["groq", "cerebras", "together", "xai", "fireworks"]) {
+  expect(DEFAULT_MODEL.cerebras).toBeUndefined();
+  for (const provider of ["cerebras", "together", "xai", "fireworks"]) {
     const r = migrateProviderModel(provider, undefined);
     expect(r.provider, provider).toBe(provider);
     expect(r.model, provider).toBe("");
@@ -412,7 +426,7 @@ test("a Mistral config with no model gains Mistral Large 4, not pi's first row",
 });
 
 test("nothing is gained, so nothing is reported, when the provider has no default", () => {
-  expect(migrateProviderModel("groq", undefined).diagnostics).toEqual([]);
+  expect(migrateProviderModel("cerebras", undefined).diagnostics).toEqual([]);
 });
 
 test("a provider with no catalog default is ABSENT, never an empty string", () => {

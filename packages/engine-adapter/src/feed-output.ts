@@ -1,4 +1,5 @@
 import {
+  type BoardPersistOptions,
   type BoardStatus,
   type FeedOutput,
   type PendingInteraction,
@@ -54,6 +55,7 @@ export function createBusFeedOutput(
     sessionKey: string,
     status: BoardStatus,
     pendingInteraction: PendingInteraction | null,
+    opts?: BoardPersistOptions,
   ) => Promise<void>,
 ): FeedOutput {
   return {
@@ -61,7 +63,8 @@ export function createBusFeedOutput(
       // A turn the SDK settled as failed before it could start: the chat line
       // is the person's whole surface, the report is ours.
       const report = turnFailureReport(item, sessionKey);
-      if (report) reportAdapterError(report.source, report.error);
+      if (report)
+        reportAdapterError(report.source, report.error, { tags: report.tags });
       emitEvent("FeedItem", {
         agent_path: agentPath,
         session_key: sessionKey,
@@ -84,6 +87,7 @@ export function createBusFeedOutput(
         error,
         ...(detail?.errorClass ? { error_class: detail.errorClass } : {}),
         ...(detail?.origin ? { origin: detail.origin } : {}),
+        ...(detail?.stopReason ? { stop_reason: detail.stopReason } : {}),
       });
     },
     firstResponse(agentPath, sessionKey, response) {
@@ -102,6 +106,7 @@ export function createBusFeedOutput(
           sessionKey,
           status,
           pendingInteraction ?? null,
+          opts,
         );
       } catch (e) {
         // A send into an asleep mission starts the turn on the client, and the

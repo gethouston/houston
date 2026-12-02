@@ -53,8 +53,8 @@ export interface TurnWirePin {
   model?: string;
   effort?: string;
   /** Per-turn execution mode ("plan" = read-only + planning overlay; "auto" =
-   *  Autopilot, acts without the blocking tools). Omitted runs the turn as
-   *  "execute", the runtime's default for an unpinned turn. */
+   *  Autopilot, acts without the blocking tools). Omitted runs the turn on the
+   *  mode its conversation keeps (the mission card's `mode`), else "execute". */
   mode?: "execute" | "plan" | "auto";
 }
 
@@ -121,6 +121,13 @@ export interface StreamTurnOptions {
    */
   missionTitle?: { fallback: string; text: string };
   grants?: GrantableOperation[];
+  /**
+   * Called once, the moment the engine accepts this send (its 202, or the
+   * turn seen running after an ambiguous transport failure). Never called for
+   * a refused, stopped or lost send, so what the send carried stays the
+   * caller's to give back.
+   */
+  onAccepted?: () => void;
 }
 
 /**
@@ -214,7 +221,7 @@ export async function streamTurn(
   // never delays turn start; persistBoardStatus surfaces its own failure.
   // Every later write to this card queues behind it (board-writes.ts).
   const board = new TurnBoardWrites(output, agentPath, sessionKey);
-  void board.persist("running", null);
+  void board.persist("running", null, { stamp: "last_message" });
 
   const nonce = opts.nonce ?? randomNonce();
   const prior = registry.get(key);
@@ -395,7 +402,19 @@ export async function streamTurn(
     firstResponse,
     board,
   });
-  if (sent) sink.sendAccepted();
+  let acceptedOnce = false;
+  const noteAccepted = () => {
+    if (acceptedOnce) return;
+    acceptedOnce = true;
+    opts.onAccepted?.();
+  };
+  if (sent) {
+    sink.sendAccepted();
+    noteAccepted();
+  }
+  // Seeing our turn run proves the engine took it: a fast turn can settle the
+  // stream, and abort the POST still out, before the 202 arrives.
+  sink.whenStarted(noteAccepted);
   // A teardown ends the sink at once: a history reload still out publishes
   // nothing while the rest of this turn unwinds.
   ac.signal.addEventListener("abort", () => sink.dispose(), { once: true });
@@ -464,6 +483,7 @@ export async function streamTurn(
         });
         sendOut = false;
         sink.sendAccepted(accepted.turnId);
+        noteAccepted();
       } catch (e) {
         sendOut = false;
         // A definitive failure (engine verdict / our abort) settles below.

@@ -8,10 +8,13 @@ import type { ChatInputProps } from "./chat-input-types";
 import { isDictationActive, isDictationCapturing } from "./dictation-types";
 import { QueuedMessageList } from "./queued-message-list";
 import { useComposerAttachments } from "./use-composer-attachments";
+import { useComposerDraft } from "./use-composer-draft";
 import { useComposerKeyDown } from "./use-composer-key-down";
 import { useDictationHotkeys } from "./use-dictation-hotkeys.ts";
 import { useControllable } from "./use-file-drop-zone";
 import { useMentionCombobox } from "./use-mention-combobox.ts";
+
+const DEFAULT_QUEUED_MESSAGES: never[] = [];
 
 export type { ChatInputProps } from "./chat-input-types";
 export type { ChatComposerLabels } from "./chat-panel-types";
@@ -31,7 +34,7 @@ export function ChatInput({
   footer,
   header,
   attachMenu,
-  queuedMessages = [],
+  queuedMessages = DEFAULT_QUEUED_MESSAGES,
   onRemoveQueuedMessage,
   queuedLabels,
   canSendEmpty = false,
@@ -42,9 +45,16 @@ export function ChatInput({
   renderMentionAvatar,
   mentionLabels,
   draftKey,
+  draftStore,
 }: ChatInputProps) {
-  const [text, setText] = useControllable(value, onValueChange, "");
-  const isTextControlled = value !== undefined;
+  const draft = useComposerDraft(draftStore, draftKey);
+  const controlledText = draft ? draft.text : value;
+  const [text, setText] = useControllable(
+    controlledText,
+    draft ? draft.set : onValueChange,
+    "",
+  );
+  const isTextControlled = controlledText !== undefined;
   const {
     files,
     setFiles,
@@ -71,18 +81,19 @@ export function ChatInput({
     onTextChange: setText,
   });
 
+  const mentionsRefresh = mentions.refresh;
   const handleTextChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setText(e.target.value);
-      mentions.refresh(e.target);
+      mentionsRefresh(e.target);
     },
-    [setText, mentions.refresh],
+    [setText, mentionsRefresh],
   );
 
   const handleCaretMove = useCallback(
     (e: React.SyntheticEvent<HTMLTextAreaElement>) =>
-      mentions.refresh(e.currentTarget),
-    [mentions.refresh],
+      mentionsRefresh(e.currentTarget),
+    [mentionsRefresh],
   );
 
   const handleKeyDown = useComposerKeyDown({
@@ -92,6 +103,8 @@ export function ChatInput({
     onStop,
   });
 
+  const mentionsMentionsFor = mentions.mentionsFor;
+  const mentionsCommitSent = mentions.commitSent;
   const handleSubmit = useCallback(
     async (message: PromptInputMessage) => {
       if (disabled) return;
@@ -101,8 +114,8 @@ export function ChatInput({
       // Snapshot, never consume: a rejected `onSend` keeps the text in the
       // composer, so it has to keep the mentions that text refers to. Text and
       // mentions clear together, once the send actually landed.
-      await onSend(sent, files, mentions.mentionsFor(sent));
-      mentions.commitSent();
+      await onSend(sent, files, mentionsMentionsFor(sent));
+      mentionsCommitSent();
       // In uncontrolled mode, clear our own state. In controlled mode the
       // parent is responsible for clearing.
       if (!isTextControlled) setText("");
@@ -117,8 +130,8 @@ export function ChatInput({
       isFilesControlled,
       setText,
       setFiles,
-      mentions.mentionsFor,
-      mentions.commitSent,
+      mentionsMentionsFor,
+      mentionsCommitSent,
     ],
   );
 

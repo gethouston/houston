@@ -246,7 +246,8 @@
       "you": "(tú)",
       "changeRole": "Cambiar el rol de {{name}}",
       "remove": "Quitar",
-      "removeLabel": "Quitar a {{name}}"
+      "removeLabel": "Quitar a {{name}}",
+      "payer": "Paga esta organización"
     },
     "removeConfirm": {
       "title": "¿Quitar a {{name}}?",
@@ -259,7 +260,9 @@
       "untitledRoutine": "Rutina sin título",
       "paused": "En pausa",
       "confirm": "Quitar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "seatYear": "Este asiento no se reembolsa. Sigue pagado hasta que tu plan se renueve el {{date}}, y puedes dárselo a otra persona sin costo.",
+      "seatMonth": "Tu próxima factura, el {{date}}, cubre un asiento menos."
     },
     "makeOwnerConfirm": {
       "title": "¿Hacer a {{name}} propietario?",
@@ -269,6 +272,40 @@
     "lastOwner": {
       "title": "La organización necesita un propietario",
       "body": "No puedes quitar ni degradar al único propietario. Primero haz propietario a alguien más."
+    },
+    "seat": {
+      "yearFull": "Todos los asientos pagados están en uso. Agregar a alguien suma un asiento, y verás el precio antes de que se cobre algo.",
+      "yearFree_one": "1 asiento pagado está libre. Agregar a alguien usa un asiento que ya pagaste, así que no hay cobro.",
+      "yearFree_other": "{{count}} asientos pagados están libres. Agregar a alguien usa un asiento que ya pagaste, así que no hay cobro.",
+      "month": "Cada persona que agregues cuesta {{price}} al mes, a partir de tu próxima factura el {{date}}.",
+      "otherFull": "Todos los asientos pagados están en uso, y solo el propietario que paga esta organización puede agregar uno. Pídele a ese propietario que agregue a esta persona.",
+      "otherFullNamed": "Todos los asientos pagados están en uso, y solo el propietario que paga esta organización puede agregar uno. Pídele a {{name}} que agregue a esta persona.",
+      "otherFree_one": "1 asiento pagado está libre. Agregar a alguien lo usa, así que no hay cobro.",
+      "otherFree_other": "{{count}} asientos pagados están libres. Agregar a alguien usa uno, así que no hay cobro.",
+      "doneCharged": "Cobramos {{amount}} a tu tarjeta por su asiento.",
+      "doneFree": "Usa un asiento que ya pagaste. Sin cobro.",
+      "doneFreeOther": "Usa un asiento pagado que estaba libre. Sin cobro.",
+      "doneMonth_one": "Tu próxima factura, el {{date}}, cubre {{count}} asiento.",
+      "doneMonth_other": "Tu próxima factura, el {{date}}, cubre {{count}} asientos."
+    },
+    "seatCharge": {
+      "title": "¿Agregar un asiento para {{email}}?",
+      "lead": "Todos los asientos pagados están en uso, así que para agregar a esta persona necesitas uno más.",
+      "nowLabel": "Se cobra ahora",
+      "nowDetail": "Por el tiempo que falta hasta que tu plan se renueve el {{date}}. Se cobra a tu tarjeta registrada.",
+      "renewLabel": "Al renovar, el {{date}}",
+      "renewValue": "{{total}} al año",
+      "renewDetail_one": "Por {{count}} asiento. Pagas por los asientos en uso ese día.",
+      "renewDetail_other": "Por {{count}} asientos. Pagas por los asientos en uso ese día.",
+      "confirm": "Pagar {{amount}} y agregar",
+      "paying": "Cobrando a tu tarjeta...",
+      "cancel": "Cancelar",
+      "declinedTitle": "Tu tarjeta fue rechazada",
+      "declinedBody": "No agregamos a {{email}} y no se cobró nada. Actualiza tu tarjeta en Gestionar facturación y vuelve a intentarlo.",
+      "confirmTitle": "Tu banco quiere confirmar este pago",
+      "confirmBody": "No agregamos a {{email}} y no se cobró nada. Tu banco quiere confirmar el pago, así que actualiza tu tarjeta en Gestionar facturación y vuelve a intentarlo.",
+      "portalOpened": "Abrimos el portal de facturación en tu navegador. Vuelve aquí cuando hayas actualizado tu tarjeta.",
+      "retry": "Intentar de nuevo"
     }
   },
   "activityTab": {
@@ -343,7 +380,7 @@
     },
     "confirm": {
       "body": "{{agent}} se moverá a {{team}}. Tú y tus compañeros lo encontrarán ahí.",
-      "downtime": "El empleado de IA se reinicia durante el traslado, así que puede no estar disponible por un momento.",
+      "downtime": "Es posible que el empleado de IA no esté disponible por un momento mientras se traslada.",
       "cancel": "Cancelar",
       "move": "Mover empleado de IA"
     },
@@ -383,7 +420,10 @@
       },
       "error": {
         "already_member": "Ya está en el equipo",
-        "generic": "No se pudo invitar. Inténtalo de nuevo."
+        "generic": "No se pudo invitar. Inténtalo de nuevo.",
+        "quote_changed": "Todos los asientos pagados están en uso. Agrégala desde Personas, donde verás el precio.",
+        "billing_owner_only": "Todos los asientos pagados están en uso. Pídele al propietario que paga esta organización que la agregue.",
+        "seat_charge_in_app": "Agregarla necesita un asiento pagado nuevo. Agrégala desde Personas, donde verás el precio."
       }
     }
   },
@@ -483,6 +523,14 @@
     },
     "upgrade": "Mejorar plan",
     "openCheckout": "Abrir el pago",
+    "pending": {
+      "open": "La página de pago está abierta en tu navegador.",
+      "notOpened": "La página de pago no se abrió sola.",
+      "elsewhere": "Hay una página de pago de otra organización abierta en tu navegador.",
+      "reopen": "Abrirla de nuevo",
+      "openPage": "Abrir la página de pago",
+      "startOver": "Empezar de nuevo"
+    },
     "openPortal": "Abrir el portal de facturación",
     "success": "Recibimos el pago. Todos aquí pueden seguir.",
     "usageTitle": "Uso del nivel gratuito esta semana",
@@ -490,7 +538,17 @@
     "usageShared": "Todos en esta organización lo comparten. Se reinicia {{time}}.",
     "usageSharedNoTime": "Todos en esta organización lo comparten. Se reinicia más adelante esta semana.",
     "freeSummary_one": "{{count}} miembro, con un uso semanal",
-    "freeSummary_other": "{{count}} miembros comparten un uso semanal"
+    "freeSummary_other": "{{count}} miembros comparten un uso semanal",
+    "paidSeatsYear_one": "{{count}} asiento pagado, {{total}} al año",
+    "paidSeatsYear_other": "{{count}} asientos pagados, {{total}} al año",
+    "paidSeats_one": "{{count}} asiento pagado",
+    "paidSeats_other": "{{count}} asientos pagados",
+    "renews": "Se renueva el {{date}}",
+    "nextBill": "Próxima factura el {{date}}",
+    "inUse_one": "{{used}} en uso, {{count}} libre",
+    "inUse_other": "{{used}} en uso, {{count}} libres",
+    "freeHelp": "La próxima persona que agregues usa un asiento libre sin costo. Al renovar pagas solo por los asientos en uso ese día.",
+    "freeHelpOther": "La próxima persona que se agregue usa un asiento libre sin costo."
   },
   "degrade": {
     "writeBlockedTitle": "Esta organización está bloqueada",
@@ -767,7 +825,6 @@
       "locked": "Pídele al propietario que paga la organización que la desbloquee."
     },
     "waiting": "Esperando tu pago. Esto se actualiza solo cuando se confirme.",
-    "openPaymentPage": "Abrir la página de pago",
     "actions": {
       "upgrade": "Mejorar plan",
       "unlock": "Desbloquear",

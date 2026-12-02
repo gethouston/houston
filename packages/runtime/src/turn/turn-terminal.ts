@@ -1,8 +1,11 @@
-import type { ModelCallReport } from "@houston/protocol";
+import { type ModelCallReport, TurnErrorCode } from "@houston/protocol";
 import type { WireFrame } from "@houston/runtime-client";
+import { takeClaudeStartupProfile } from "./turn-claude-startup";
 import type { TurnDurabilityResult } from "./turn-durability";
+import type { TurnHydrationCounts } from "./turn-filesystem-types";
 import type { TurnSetupCode, TurnSetupError } from "./turn-layout";
 import type { MissionTitleReport } from "./turn-mission-title-outcome";
+import { providerFailureReport } from "./turn-provider-failure";
 import type { TurnOutcome } from "./turn-session";
 import type { TurnSyncReport } from "./turn-sync-report";
 
@@ -11,6 +14,7 @@ export interface TurnTerminalDiagnostics {
   missionTitle?: MissionTitleReport;
   sync?: TurnSyncReport;
   modelCalls?: ModelCallReport;
+  providerFailure?: ReturnType<typeof providerFailureReport>;
 }
 
 /**
@@ -40,24 +44,29 @@ export function turnTerminalFrame(
   activityDocSkipped?: "route_absent",
   changed: readonly string[] = [],
   timings?: Record<string, number>,
-  hydration?: { hydratedObjects: number; skippedObjects: number },
+  hydration?: TurnHydrationCounts,
   extra: TurnTerminalDiagnostics = {},
 ): WireFrame {
   const timingsMs = timingDeltas(timings);
-  const { missionTitle, sync, modelCalls } = extra;
+  const { missionTitle, sync, modelCalls, providerFailure } = extra;
   // The worker's pre-prompt cost is its own request-to-prompt span: the
   // earliest mark is the request's arrival.
   const prePrompt = timingsMs?.prompt_start;
+  // Its own field, not timingsMs: the gateway logs at most 32 timing keys.
+  const claudeStartupMs = takeClaudeStartupProfile();
   const fields = {
     ...(timingsMs ? { timingsMs } : {}),
+    ...(claudeStartupMs ? { claudeStartupMs } : {}),
     ...(changed.length > 0 ? { changed } : {}),
     ...(poolWritesOutOfScope > 0 ? { poolWritesOutOfScope } : {}),
     ...(transcriptSkipped ? { transcriptSkipped } : {}),
     ...(activityDocSkipped ? { activityDocSkipped } : {}),
     ...hydration,
     ...(missionTitle ? { missionTitle } : {}),
+    ...(providerFailure ? { providerFailure } : {}),
     ...(sync?.incomplete ? { syncIncomplete: sync.incomplete } : {}),
     ...(sync?.merges ? { syncMerges: sync.merges } : {}),
+    ...(sync?.unsavedFiles ? { unsavedFiles: sync.unsavedFiles } : {}),
     ...(modelCalls
       ? {
           modelCalls:
@@ -71,7 +80,10 @@ export function turnTerminalFrame(
       : {}),
   };
   const diagnostic = Object.keys(fields).length > 0 ? fields : undefined;
-  if (outcome.error) {
+  if (
+    outcome.error &&
+    (!outcome.stopReason || outcome.error === "claim_fenced")
+  ) {
     // SAFETY: pooled-turn diagnostics are an additive internal transport field;
     // public WireFrame consumers still receive the required error message.
     return {
@@ -79,6 +91,34 @@ export function turnTerminalFrame(
       data: { message: outcome.error, ...diagnostic },
       turnId,
     } as WireFrame;
+  }
+  if (outcome.stopReason) {
+    const code = outcome.stopReason;
+    if (outcome.error)
+      console.error("[turn] wind-down durability failed", outcome.error);
+    console.info("[turn] wind_down", {
+      turnId,
+      stopReason: code,
+      stopToTerminalMs: Math.round(
+        (timings?.t_terminal ?? performance.now()) -
+          (timings?.t_stop_received ?? performance.now()),
+      ),
+      syncMs: Math.round(
+        (timings?.t_sync_done ?? 0) - (timings?.t_sync_start ?? 0),
+      ),
+    });
+    return {
+      type: "error",
+      data: {
+        message:
+          code === TurnErrorCode.TimeLimitUnsaved
+            ? "This reply reached the 4-hour limit for one turn and stopped before it could save its last steps. Say continue to pick up from the last saved point."
+            : "This reply reached the 4-hour limit for one turn. Say continue and the agent picks up from what it saved.",
+        code,
+        ...diagnostic,
+      },
+      turnId,
+    };
   }
   // SAFETY: claimed-turn diagnostics intentionally widen this internal done
   // frame while preserving null for every ordinary public-protocol turn.
@@ -97,7 +137,7 @@ export function durableTerminalFrame(
   durable: TurnDurabilityResult,
   turnId: string,
   timings: Record<string, number>,
-  hydration: { hydratedObjects: number; skippedObjects: number },
+  hydration: TurnHydrationCounts,
   missionTitle?: MissionTitleReport,
   modelCalls?: ModelCallReport,
 ): WireFrame {
@@ -114,6 +154,7 @@ export function durableTerminalFrame(
       ...(missionTitle ? { missionTitle } : {}),
       ...(durable.sync ? { sync: durable.sync } : {}),
       ...(modelCalls ? { modelCalls } : {}),
+      providerFailure: providerFailureReport(durable.outcome.providerError),
     },
   );
 }

@@ -1,8 +1,8 @@
-import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import type {
   ChatInteractionAnswer,
   ChatInteractionStep,
 } from "@houston-ai/chat";
+import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import type { useTranslation } from "react-i18next";
 import {
   type ConnectOutcome,

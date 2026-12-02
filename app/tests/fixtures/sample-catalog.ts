@@ -76,9 +76,10 @@ export const SAMPLE_CATALOG: ProviderCatalog = [
       reasoningModel("gpt-6-astra", { contextWindow: 272_000, vision: true }),
       reasoningModel("gpt-5.6-sol", { contextWindow: 372_000, vision: true }),
       reasoningModel("gpt-5.6-terra", { contextWindow: 372_000, vision: true }),
+      reasoningModel("gpt-5.6-luna", { contextWindow: 372_000 }),
       // Non-vision fixture entry (`leaves a non-vision model without the image
       // modality` reads this one).
-      reasoningModel("gpt-5.6-luna", { contextWindow: 372_000 }),
+      reasoningModel("gpt-6.1-terra", { contextWindow: 500_000 }),
       reasoningModel("gpt-6.1-sol", { contextWindow: 500_000 }),
       // NOT in VISIBLE_MODELS.openai — the curated set hides them from the
       // picker AND the hub. The Codex backend REFUSES gpt-5.5,
@@ -103,6 +104,13 @@ export const SAMPLE_CATALOG: ProviderCatalog = [
     }),
     reasoningModel("claude-opus-5", { contextWindow: 1_000_000 }),
     reasoningModel("claude-opus-4-8", { contextWindow: 1_000_000 }),
+    reasoningModel("claude-fable-5-2", {
+      contextWindow: 1_000_000,
+      maxTokens: 128_000,
+      vision: true,
+      pricing: { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 },
+      thinkingLevels: ["low", "medium", "high", "xhigh", "max"],
+    }),
     reasoningModel("claude-fable-5-1", { contextWindow: 1_000_000 }),
     reasoningModel("claude-haiku-5-5", {
       contextWindow: 1_000_000,
@@ -172,6 +180,7 @@ export const SAMPLE_CATALOG: ProviderCatalog = [
     m("amazon.nova-lite-v1:0", { contextWindow: 300_000 }),
   ]),
   provider("minimax", "apiKey", [
+    reasoningModel("MiniMax-M3.1-Flash", { contextWindow: 1_000_000 }),
     reasoningModel("MiniMax-M3", { contextWindow: 512_000 }),
     reasoningModel("MiniMax-M2.7", { contextWindow: 204_800 }),
     reasoningModel("MiniMax-M2.7-highspeed", { contextWindow: 204_800 }),

@@ -46,19 +46,19 @@ export const VISIBLE_MODELS: Readonly<Record<string, ReadonlySet<string>>> = {
   // The current OpenAI line, minus pi's 2023-era gpt-4 rows. Azure serves a
   // model only when the user DEPLOYED it under that name, so a short current
   // list also keeps the "deployment named after the model id" rule legible.
-  // Wider than the `openai` set below by gpt-5.5 / gpt-5.3-codex-spark /
-  // gpt-5.4 / gpt-5.4-mini: those are refused by the CODEX backend (a ChatGPT
-  // subscription), not by Azure, which runs whatever the user's own resource
-  // has deployed.
+  // Wider than the `openai` set below by gpt-5.5 / gpt-5.4 / gpt-5.4-mini:
+  // those are refused by the CODEX backend (a ChatGPT subscription), not by
+  // Azure, which runs whatever the user's own resource has deployed.
   "azure-openai-responses": new Set([
     "gpt-6-luna",
     "gpt-6-sol",
+    "gpt-6.2-sol",
     "gpt-6-astra",
+    "gpt-6.2-astra",
     "gpt-5.5",
     "gpt-5.6-sol",
     "gpt-5.6-terra",
     "gpt-5.6-luna",
-    "gpt-5.3-codex-spark",
     "gpt-5.4",
     "gpt-5.4-mini",
   ]),
@@ -67,15 +67,16 @@ export const VISIBLE_MODELS: Readonly<Record<string, ReadonlySet<string>>> = {
   // documented source and carries the live-probe evidence;
   // `codex-models.test.ts` pins this set to it. An id that probe answered `400
   // not supported when using Codex with a ChatGPT account` can only produce a
-  // dead turn.
+  // dead turn. The served GPT-5.6 rows are hidden to keep the picker to the
+  // GPT-6 line; pins on them still run (`ProviderInfo.hiddenModels`).
   openai: new Set([
     "gpt-6-luna",
+    "gpt-6.1-terra",
     "gpt-6-sol",
     "gpt-6.1-sol",
+    "gpt-6.2-sol",
     "gpt-6-astra",
-    "gpt-5.6-sol",
-    "gpt-5.6-terra",
-    "gpt-5.6-luna",
+    "gpt-6.2-astra",
   ]),
   // The Claude lineup, one model per family (`ANTHROPIC_LINEUP` in
   // @houston/domain model-aliases.ts; `anthropic-model-catalog.test.ts` pins
@@ -84,12 +85,17 @@ export const VISIBLE_MODELS: Readonly<Record<string, ReadonlySet<string>>> = {
   anthropic: new Set([
     "claude-sonnet-5-5",
     "claude-opus-5-5",
-    "claude-fable-5-1",
+    "claude-fable-5-2",
     "claude-haiku-5-5",
   ]),
+  // What MiniMax serves today. pi still lists the retired M2.7 rows, and the
+  // host keeps them (and `MiniMax-M3[1m]`) as hidden `runsAs` rows so a ceiling
+  // naming one still admits M3.1 Flash (@houston/domain minimax-retired.ts).
+  minimax: new Set(["MiniMax-M3.1-Flash", "MiniMax-M3"]),
   // NOTE: pi-ai ships no plain `gemini-3.1-flash` (only the Lite tier), so the
   // 3.1 line is represented by Flash Lite here.
   google: new Set([
+    "gemini-4-neon",
     "gemini-3.8-flash",
     "gemini-3.7-flash",
     "gemini-3.6-flash",
@@ -131,4 +137,16 @@ export function isModelVisible(providerId: string, modelId: string): boolean {
   if (isOpenRouterAlias(providerId, modelId)) return false;
   const visible = VISIBLE_MODELS[providerId];
   return !visible || visible.has(modelId);
+}
+
+/**
+ * Whether a host catalog row may surface: never a row carrying `runsAs` (an id
+ * a turn runs as another model, kept only so a ceiling naming it still admits
+ * that model), else `isModelVisible`.
+ */
+export function isCatalogEntryVisible(
+  providerId: string,
+  entry: { id: string; runsAs?: string },
+): boolean {
+  return entry.runsAs === undefined && isModelVisible(providerId, entry.id);
 }

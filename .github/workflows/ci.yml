@@ -22,6 +22,20 @@ concurrency:
 permissions:
   contents: read
 
+# Job budgets are 1.5x the p95 of the latest 60 main runs, rounded up to
+# whole minutes, with a two-minute floor; a matrix takes its slowest leg's
+# p95. A budget sits above real p95 so it only trips on a hang, and a
+# timeout fails the job. A PR that makes a job faster or slower re-measures
+# and moves its budget in the same PR.
+
+# Every job runs on `vars.CI_RUNNER` (a repo variable; unset = GitHub's
+# ubuntu-latest), the same switch the cloud repo uses. Hosted jobs share the
+# org's concurrent-job limit with the cloud repo, and a full run here is 13
+# jobs, so two PRs at once queue: 2 s p50 but 6 to 12 min p95 of waiting per
+# job over the 150 runs before this. A runner label with its own capacity
+# (Blacksmith's `blacksmith-4vcpu-ubuntu-2404`, the same 4 vCPU) removes the
+# queue without touching a job; unsetting the variable rolls back.
+
 jobs:
   changes:
     # Decides whether the Playwright jobs below (the web shards and the
@@ -38,20 +52,26 @@ jobs:
     # existed) skips the 7 jobs it cannot fail.
     # Pushes to main and manual dispatches always run everything, so the
     # daily cut's "main is green" guard keeps seeing the full set.
-    # The TS checks, unit and App jobs do not depend on this job and run on
-    # every PR.
+    # Two more outputs split the repo at website/, the marketing site, which
+    # is its own npm project that nothing else imports: `app` is true when a
+    # PR touches anything outside it (the TS checks, unit and App jobs run),
+    # `site` when it touches website/ (the Website job runs). A website-only
+    # PR runs just the Website job, about two minutes instead of ten to
+    # eighteen.
     # Two limits of the API path: the PR file listing stops at 3,000 files,
     # so a PR larger than that could skip the suites; and a merge_group
     # event (if a merge queue is ever enabled) is not a pull_request, so it
     # would need a checkout plus `base` for the action, or to run everything.
     name: Changed paths
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 2
     permissions:
       contents: read
       pull-requests: read
     outputs:
       web: ${{ github.event_name != 'pull_request' || steps.filter.outputs.web == 'true' }}
+      app: ${{ github.event_name != 'pull_request' || steps.filter.outputs.app == 'true' }}
+      site: ${{ github.event_name != 'pull_request' || steps.filter.outputs.site == 'true' }}
     steps:
       # On pull_request the action lists the PR's files through the API, so
       # no checkout is needed. A pattern starting with `!` excludes; a file
@@ -78,11 +98,19 @@ jobs:
               - 'patches/**'
               - 'tsconfig.json'
               - '.github/workflows/ci.yml'
+            app:
+              - '**'
+              - '!website/**'
+            site:
+              - 'website/**'
+              - '.github/workflows/ci.yml'
 
   checks:
     name: TS checks (lint · typecheck · contract tests)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -99,8 +127,15 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Biome check
-        run: pnpm check
+      # The three steps are `pnpm check`, split so each tool's time shows on its own.
+      - name: Lint
+        run: time pnpm lint
+
+      - name: Format
+        run: time pnpm format:check
+
+      - name: Repository gates
+        run: pnpm check:gates
 
       - name: Boundary check
         run: pnpm check:boundaries
@@ -154,12 +189,18 @@ jobs:
     # the edge of the Playwright shards' time, and the two suites keep
     # growing without moving the wall clock. Same commands, same arguments.
     name: Unit tests (${{ matrix.package }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: ${{ matrix.timeout }}
     strategy:
       fail-fast: false
       matrix:
-        package: [runtime, host]
+        include:
+          - package: runtime
+            timeout: 10
+          - package: host
+            timeout: 4
     steps:
       # Same actions the sibling jobs run, at the commits their `v4` tags
       # resolve to today, pinned. The suites never push, so the token is not
@@ -176,6 +217,43 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # The browser integration suites launch the first browser the runtime
+      # finds: Playwright's headless shell (what the cloud image bakes,
+      # selfhost/Dockerfile), else the runner's full Google Chrome. Chrome
+      # launches about 3x slower warm and took 4.6 s cold, so a fresh pool per
+      # test crossed the hand-off suite's 5 s wait in 7 of 143 runs
+      # (run 44096457588). Cached per playwright-core version.
+      - name: playwright-core version
+        if: matrix.package == 'runtime'
+        id: playwright-core
+        run: echo "version=$(node -p "require('./packages/runtime/package.json').dependencies['playwright-core']")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the headless shell
+        if: matrix.package == 'runtime'
+        id: headless-shell-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-headless-shell-${{ runner.os }}-${{ steps.playwright-core.outputs.version }}
+
+      - name: Install the headless shell
+        if: matrix.package == 'runtime' && steps.headless-shell-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @houston/runtime exec playwright-core install --no-progress chromium-headless-shell
+
+      # The browser runs sandboxed, as in the cloud. Ubuntu 24.04's AppArmor
+      # refuses unprivileged user namespaces to any binary without a profile;
+      # Google Chrome's package ships one, a downloaded headless shell does
+      # not, so its sandbox cannot start and the launch falls back to Chrome.
+      - name: Let the headless shell's sandbox start
+        if: matrix.package == 'runtime'
+        working-directory: packages/runtime
+        run: |
+          set -euo pipefail
+          launch="require('playwright-core').chromium.launch({ chromiumSandbox: true }).then((b) => { console.log('headless shell', b.version()); return b.close(); })"
+          node -e "$launch" || echo "::notice::headless shell refused before the sysctl (expected)"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          node -e "$launch"
 
       - name: Vitest
         env:
@@ -207,8 +285,8 @@ jobs:
     name: Web (UI tests)
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -287,10 +365,10 @@ jobs:
     # packages/web/e2e/README.md → Visual regression → Platforms).
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 25
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.64.0-noble
     steps:
       - uses: actions/checkout@v6
 
@@ -304,12 +382,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Browsers ship in the image (PLAYWRIGHT_BROWSERS_PATH) — no install step.
-      # The committed `-linux` baselines were recorded against the vite dev
-      # server, so this job keeps serving from it (the functional shards
-      # moved to the prebuilt bundle; packages/web/e2e/support/serve-mode.ts).
+      # Served from the prebuilt development-mode bundle, like the functional
+      # shards (packages/web/e2e/support/serve-mode.ts): the same CSS and
+      # React tree the dev server produces, without one vite process
+      # transforming every module for every page boot.
+      - name: Build web bundles (e2e)
+        run: pnpm --filter houston-web e2e:build
+
       - name: Visual tests (Playwright)
-        env:
-          HOUSTON_E2E_SERVE: dev
         run: pnpm --filter houston-web test:visual
 
       - name: Upload Playwright report
@@ -330,8 +410,10 @@ jobs:
     # 4.2 min against a 4.1 min sequential sum. `!cancelled()` keeps a failure
     # in one lane from hiding the others, as separate jobs never did.
     name: App · Web unit · Agent Store (typecheck · tests · builds)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 11
     steps:
       - uses: actions/checkout@v6
 
@@ -372,3 +454,46 @@ jobs:
           pnpm --filter houston-agentstore typecheck
           pnpm --filter houston-agentstore test
           pnpm --filter houston-agentstore build
+
+  website:
+    # The marketing site: its own npm project (website/package-lock.json),
+    # tests and build, none of which the jobs above run. The tests build the
+    # whole site (test/social-tags.test.mjs), so a template or data error
+    # fails here; the deploy workflow runs the same tests again before it
+    # ships. Lint and format use the root's pinned versions from package.json, so
+    # website code keeps its lint when the TS checks job is skipped.
+    name: Website (lint · tests · locales · build)
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Lint and format (website)
+        run: |
+          set -euo pipefail
+          lint_version="$(node -p "require('./package.json').devDependencies.oxlint")"
+          npx --yes "oxlint@${lint_version}" --deny-warnings --report-unused-disable-directives-severity=error website
+          format_version="$(node -p "require('./package.json').devDependencies.oxfmt")"
+          npx --yes "oxfmt@${format_version}" --check website
+
+      - name: Install
+        working-directory: website
+        run: npm ci
+
+      - name: Tests (build included)
+        working-directory: website
+        run: npm test
+
+      - name: Locale parity
+        working-directory: website
+        run: npm run check:locales

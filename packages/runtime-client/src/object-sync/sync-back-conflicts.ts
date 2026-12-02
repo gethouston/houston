@@ -2,9 +2,11 @@ import type { HydrateManifestEntry } from "./hydrate";
 import {
   type ObjectStore,
   ObjectTooLargeError,
+  ObjectWriteRefusedError,
   StoreConflictError,
   type WriteOptions,
 } from "./object-store";
+import { keepRemoteBesideLocal } from "./sync-back-conflict-copy";
 import { isMergedDocument } from "./sync-back-doc-merge";
 import { withMergeBase } from "./sync-back-merge-base";
 import {
@@ -14,7 +16,12 @@ import {
   uploadMergedDocument,
 } from "./sync-back-merge-retry";
 import { retryAtRefreshedGeneration } from "./sync-back-single-retry";
-import type { LocalWriteLock } from "./sync-back-types";
+import type {
+  ConflictCopy,
+  LocalWriteLock,
+  SentHashes,
+  SyncMerge,
+} from "./sync-back-types";
 
 export type { RefreshManifest } from "./sync-back-merge-retry";
 
@@ -23,6 +30,7 @@ export interface UploadChangeResult {
   entry?: HydrateManifestEntry;
   uploaded: boolean;
   skipped?: string;
+  refused?: boolean;
   conflict?: string;
   /** The source file was unlinked between the sync scan and the upload read. */
   vanished?: boolean;
@@ -32,6 +40,7 @@ export interface UploadChangeResult {
   removedCards?: string[];
   /** Why a side would not parse, so the local bytes overwrote the remote. */
   unmergeable?: string;
+  conflictCopy?: ConflictCopy;
 }
 
 function initialWriteOptions(
@@ -45,13 +54,7 @@ function initialWriteOptions(
   return previous ? undefined : { ifGenerationMatch: "0" };
 }
 
-/**
- * Upload once. On a generation conflict a worker store (`workerMerge`) lands a
- * merged document through bounded merge rounds; everything else, and every
- * file of the standing store sync, retries once at the refreshed generation
- * (`sync-back-single-retry.ts`).
- */
-export async function uploadChangedObject(opts: {
+export interface UploadChangeOptions {
   store: ObjectStore;
   abs: string;
   key: string;
@@ -62,9 +65,52 @@ export async function uploadChangedObject(opts: {
   refresh: RefreshManifest;
   /** The per-turn worker's merge rounds and board merge base. */
   workerMerge?: boolean;
+  conflictCopy?: boolean;
+  keptCopy?: ConflictCopy;
+  sentHashes?: SentHashes;
   backoff?: ConflictBackoff;
   localWriteLock?: LocalWriteLock;
-}): Promise<UploadChangeResult> {
+}
+
+/**
+ * Upload once. On a generation conflict a worker store (`workerMerge`) lands a
+ * merged document through bounded merge rounds; everything else, and every
+ * file of the standing store sync, retries once at the refreshed generation
+ * (`sync-back-single-retry.ts`).
+ */
+export async function uploadChangedObject(
+  opts: UploadChangeOptions,
+): Promise<UploadChangeResult> {
+  // Recorded before the PUT: a write can land while its response is lost,
+  // and then its generation stays unknown.
+  const sent = opts.conflictCopy ? opts.sentHashes : undefined;
+  const hash = opts.hash.replace(/:x$/, "");
+  const sentAt =
+    sent?.get(opts.relativePath) ?? new Map<string, string | undefined>();
+  sent?.set(opts.relativePath, sentAt.set(hash, undefined));
+  const result = await uploadOnce(opts);
+  if (result.uploaded && result.entry?.hash === opts.hash)
+    sentAt.set(hash, result.entry.generation);
+  return result;
+}
+
+/** The merge rounds an upload took, as its pass reports them. */
+export function syncMergeOf(
+  key: string,
+  result: UploadChangeResult,
+): SyncMerge | undefined {
+  if (!result.mergeAttempts) return undefined;
+  return {
+    key,
+    attempts: result.mergeAttempts,
+    ...(result.removedCards ? { removedCards: result.removedCards } : {}),
+    ...(result.unmergeable ? { unmergeable: result.unmergeable } : {}),
+  };
+}
+
+async function uploadOnce(
+  opts: UploadChangeOptions,
+): Promise<UploadChangeResult> {
   try {
     const result = await opts.store.upload(
       opts.abs,
@@ -84,6 +130,7 @@ export async function uploadChangedObject(opts: {
         entry: { hash: opts.hash },
         uploaded: false,
         skipped: error.message,
+        ...(error instanceof ObjectWriteRefusedError ? { refused: true } : {}),
       };
     }
     if (sourceVanished(error)) return { uploaded: false, vanished: true };
@@ -95,18 +142,20 @@ export async function uploadChangedObject(opts: {
       });
       return { ...merged, mergeAttempts: attempts };
     }
+    if (opts.workerMerge && opts.conflictCopy)
+      return keepRemoteBesideLocal({ ...opts, conflict: error.message });
     return retryAtRefreshedGeneration(opts, error.message);
   }
 }
 
-/** Result of one delete plus its optional generation retry. */
 export interface DeleteObjectResult {
   deleted: boolean;
   entry?: HydrateManifestEntry;
   conflict?: string;
+  kept?: boolean;
+  refused?: boolean;
 }
 
-/** Delete once, refreshing and retrying one generation conflict. */
 export async function deleteOwnedObject(opts: {
   store: ObjectStore;
   key: string;
@@ -122,29 +171,15 @@ export async function deleteOwnedObject(opts: {
     await opts.store.delete(opts.key, writeOptions);
     return { deleted: true };
   } catch (error) {
-    if (!(error instanceof StoreConflictError)) throw error;
-    const refreshed = await opts.refresh();
-    if (!refreshed) {
-      return { deleted: false, entry: opts.previous, conflict: error.message };
-    }
-    const current = refreshed.get(opts.key);
-    if (!current) return { deleted: true };
-    const retryGeneration = current.generation;
-    try {
-      await opts.store.delete(
-        opts.key,
-        retryGeneration === undefined
-          ? undefined
-          : { ifGenerationMatch: retryGeneration },
-      );
-      return { deleted: true };
-    } catch (retryError) {
-      if (!(retryError instanceof StoreConflictError)) throw retryError;
+    if (error instanceof ObjectWriteRefusedError)
       return {
         deleted: false,
-        entry: { ...opts.previous, generation: retryGeneration },
-        conflict: retryError.message,
+        kept: true,
+        refused: true,
+        conflict: error.message,
       };
-    }
+    if (!(error instanceof StoreConflictError)) throw error;
+    if ((await opts.refresh(opts.key)) === null) return { deleted: true };
+    return { deleted: false, kept: true, conflict: error.message };
   }
 }

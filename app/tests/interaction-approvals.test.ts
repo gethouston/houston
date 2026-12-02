@@ -1,7 +1,7 @@
 import { deepStrictEqual } from "node:assert";
 import { describe, it } from "node:test";
-import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import type { ChatInteractionAnswer } from "@houston-ai/chat";
+import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import {
   type ApprovalCardStep,
   approvalsFromAnswers,

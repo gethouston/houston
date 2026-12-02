@@ -15,6 +15,10 @@
       "types": "./src/react/index.ts",
       "import": "./src/react/index.ts"
     },
+    "./identity": {
+      "types": "./src/modules/identity/index.ts",
+      "import": "./src/modules/identity/index.ts"
+    },
     "./appearance": {
       "types": "./src/modules/appearance/model.ts",
       "import": "./src/modules/appearance/model.ts"
@@ -34,6 +38,10 @@
     "./agents/first-day-refusal": {
       "types": "./src/modules/agents/first-day-refusal.ts",
       "import": "./src/modules/agents/first-day-refusal.ts"
+    },
+    "./integrations/connect-refusal": {
+      "types": "./src/modules/integrations/connect-refusal.ts",
+      "import": "./src/modules/integrations/connect-refusal.ts"
     },
     "./browser-handoff": {
       "types": "./src/modules/browser/handoff-layout.ts",
@@ -79,6 +87,10 @@
       "types": "./src/modules/routines/webhook-key-access.ts",
       "import": "./src/modules/routines/webhook-key-access.ts"
     },
+    "./files/outside-workspace": {
+      "types": "./src/modules/files/outside-workspace.ts",
+      "import": "./src/modules/files/outside-workspace.ts"
+    },
     "./files/upload-interrupted": {
       "types": "./src/modules/files/upload-interrupted.ts",
       "import": "./src/modules/files/upload-interrupted.ts"
@@ -90,6 +102,10 @@
     "./transport-failure": {
       "types": "./src/transport-failure.ts",
       "import": "./src/transport-failure.ts"
+    },
+    "./abort-signal": {
+      "types": "./src/abort-signal.ts",
+      "import": "./src/abort-signal.ts"
     },
     "./quiet-error-class": {
       "types": "./src/quiet-error-class.ts",
@@ -106,6 +122,10 @@
     "./no-agent-provider-write-error": {
       "types": "./src/no-agent-provider-write-error.ts",
       "import": "./src/no-agent-provider-write-error.ts"
+    },
+    "./refusal-code": {
+      "types": "./src/modules/refusal-code.ts",
+      "import": "./src/modules/refusal-code.ts"
     },
     "./local-model-bridge/errors": {
       "types": "./src/local-model-bridge/errors.ts",
@@ -127,9 +147,17 @@
       "types": "./src/modules/turns/turn-error-class.ts",
       "import": "./src/modules/turns/turn-error-class.ts"
     },
+    "./turns/provider-error-report": {
+      "types": "./src/modules/turns/provider-error-report.ts",
+      "import": "./src/modules/turns/provider-error-report.ts"
+    },
     "./notice-ends-turn": {
       "types": "./src/modules/turns/notice-ends-turn.ts",
       "import": "./src/modules/turns/notice-ends-turn.ts"
+    },
+    "./compute-quiet": {
+      "types": "./src/modules/compute-quiet.ts",
+      "import": "./src/modules/compute-quiet.ts"
     },
     "./turns/interaction-answers": {
       "types": "./src/modules/turns/interaction-answers-marker.ts",

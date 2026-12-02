@@ -6,8 +6,10 @@
 import { addressesMission } from "@houston/domain/conversation-keys";
 import {
   type Activity,
+  type ActivityStamp,
   type ActivityUpdate,
   isMissionStarter,
+  normalizeTurnMode,
   resolveInteractionPatch,
 } from "@houston/protocol";
 import { ACTIVITY_PATH, emitDomain, fileKey, ISO, state } from "./state-store";
@@ -49,11 +51,18 @@ export function createActivity(
     ...(input.mentioned !== undefined && { mentioned: input.mentioned }),
     // The mode sentinel a setup task carries (the first-day route stamps it).
     ...(input.agent !== undefined && { agent: input.agent }),
+    // The conversation's turn mode, as the real host's createActivity keeps it.
+    ...(input.mode !== undefined && { mode: normalizeTurnMode(input.mode) }),
     // The agent-started marker (PRODUCT-1244) is stamped by the real host's
     // missions route, never by a client POST — accept it here for the same
     // reason as the attribution keys: an e2e needs to seed a child mission.
     ...(input.origin_session_key !== undefined && {
       origin_session_key: input.origin_session_key,
+    }),
+    // The last message time is stamped by the real host when a message lands;
+    // accepted here so an e2e can seed a card in any time-label bucket.
+    ...(input.last_message_at !== undefined && {
+      last_message_at: input.last_message_at,
     }),
     // Which AI started it (PRODUCT-1928): the real host stamps it from the
     // verified caller; accepted here so an e2e can seed a Houston-started card.
@@ -68,12 +77,15 @@ export function updateActivity(
   agentId: string,
   id: string,
   updates: ActivityUpdate,
+  stamp?: ActivityStamp,
 ): Activity | null {
   const items = listActivities(agentId);
   const activity = items.find((a) => a.id === id);
   if (!activity) return null;
   const { pending_interaction, ...rest } = updates;
+  activity.last_message_at ??= activity.updated_at ?? ISO;
   Object.assign(activity, rest, { updated_at: ISO });
+  if (stamp === "last_message") activity.last_message_at = ISO;
   // Same rule as the real host (`applyActivityUpdate` in @houston/domain),
   // resolved through the one shared helper: `null` DELETES the key (never store
   // null, or a later read fails the shape guard), a valid object records it, and
@@ -104,6 +116,7 @@ export function clearActivityInteraction(
   const activity = items.find((a) => addressesMission(a, sessionKey));
   if (!activity?.pending_interaction) return;
   delete activity.pending_interaction;
+  activity.last_message_at ??= activity.updated_at ?? ISO;
   activity.updated_at = ISO;
   setActivities(agentId, items);
 }

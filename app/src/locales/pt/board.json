@@ -1,4 +1,9 @@
 {
+  "time": {
+    "now": "Agora",
+    "yesterday": "Ontem",
+    "lastMessage": "Última mensagem: {{time}}"
+  },
   "cardActions": {
     "approve": "Mover para Pronto",
     "approveTooltip": "Mover para Pronto",
@@ -6,7 +11,8 @@
     "renameTooltip": "Mudar título",
     "deleteTooltip": "Excluir",
     "select": "Selecionar tarefa",
-    "closePanel": "Fechar painel"
+    "closePanel": "Fechar painel",
+    "moreActions": "Mais ações"
   },
   "deleteCard": {
     "titleWithName": "Excluir \"{{name}}\"?",
@@ -17,6 +23,7 @@
     "agentStarted": "Iniciada pelo funcionário de IA",
     "startedByAgent": "Iniciada por {{name}}",
     "houstonStarted": "Iniciada pelo Houston",
+    "apiStarted": "Iniciada pela API",
     "setup": "Configuração"
   },
   "panel": {
@@ -120,6 +127,16 @@
       "title": "Conecte sua IA primeiro",
       "body": "Seu funcionário de IA precisa de uma IA como Claude ou ChatGPT para trabalhar. Conecte uma e depois comece o primeiro dia.",
       "action": "Conectar IA"
+    },
+    "providerUnavailable": {
+      "title": "Sua IA não está respondendo agora",
+      "body": "Não conseguimos falar com sua IA para começar o primeiro dia. Espere um minuto e comece de novo."
+    },
+    "accountBlocked": {
+      "title": "Sua conta do {{provider}} está bloqueada",
+      "body": "Seu funcionário de IA não consegue começar o primeiro dia no {{provider}}. Resolva no {{provider}} ou conecte outra IA e depois comece o primeiro dia de novo.",
+      "titleAny": "Sua conta de IA está bloqueada",
+      "bodyAny": "Seu funcionário de IA não consegue começar o primeiro dia nesta IA. Resolva com seu provedor de IA ou conecte outra IA e depois comece o primeiro dia de novo."
     },
     "bannerNeedsAiTitle": "Conecte uma IA para sua equipe começar",
     "reconnect": {

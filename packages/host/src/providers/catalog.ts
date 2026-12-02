@@ -40,7 +40,7 @@ export const PROVIDERS: readonly HostProvider[] = [
       "gemini-3.5-flash",
       // Free trial models — test the provider without spending credits.
       "mimo-v2.6-flash-free",
-      "nemotron-3-ultra-free",
+      "nemotron-3.5-super-vl-free",
     ],
     defaultModel: DEFAULT_MODEL.opencode,
   },
@@ -50,7 +50,7 @@ export const PROVIDERS: readonly HostProvider[] = [
     auth: "apiKey",
     cloud: true,
     models: [
-      "glm-5.2",
+      "glm-5.3",
       "kimi-k2.7-code",
       "minimax-m3",
       "qwen3.8-max",
@@ -95,6 +95,7 @@ export const PROVIDERS: readonly HostProvider[] = [
       "gemini-3.7-flash",
       "gemini-3.5-flash",
       "gemini-3.1-flash-lite",
+      "gemini-4-neon",
       "gemma-4-26b-a4b-it",
       "gemma-4-31b-it",
     ],
@@ -125,14 +126,9 @@ export const PROVIDERS: readonly HostProvider[] = [
     // `cloud: false` = off the legacy cloudrun per-turn listing only; served
     // everywhere else (desktop AND the managed pod, via the full pi-ai catalog).
     cloud: false,
-    // `MiniMax-M3[1m]` is the subscription token/coding-plan SKU (1M context); it
-    // leads because it is the connect default (HOU-1160). Bare ids stay selectable.
-    models: [
-      "MiniMax-M3[1m]",
-      "MiniMax-M2.7",
-      "MiniMax-M2.7-highspeed",
-      "MiniMax-M3",
-    ],
+    // M3.1 Flash leads because it is the connect default, the one model both
+    // key kinds (pay-as-you-go and M Plan / Token Plan) run.
+    models: ["MiniMax-M3.1-Flash", "MiniMax-M3"],
     defaultModel: DEFAULT_MODEL.minimax,
   },
   {

@@ -25,8 +25,14 @@
         "description": "The installed skill (directory slug) this setup chat belongs to. Set by Houston, not by the agent."
       },
       "updated_at": { "type": "string", "format": "date-time" },
+      "last_message_at": { "type": "string", "format": "date-time" },
       "provider": { "type": "string" },
       "model": { "type": "string" },
+      "mode": {
+        "type": "string",
+        "enum": ["execute", "plan", "auto"],
+        "description": "The conversation's turn mode, picked by the person. Set by Houston, not by the agent."
+      },
       "origin_session_key": {
         "type": "string",
         "description": "The conversation this mission was started from, present only when the agent created the mission itself. Set by Houston, not by the agent."
@@ -42,8 +48,8 @@
       },
       "started_by": {
         "type": "string",
-        "enum": ["houston", "employee"],
-        "description": "Which AI started this mission. Set by Houston, not by the agent."
+        "enum": ["houston", "employee", "api"],
+        "description": "Who started this mission. Set by Houston, not by the agent."
       },
       "created_by": {
         "type": "string",
@@ -120,6 +126,8 @@
                 },
                 "toolkit": { "type": "string" },
                 "wantsFiles": { "type": "boolean" },
+                "reconnect": { "type": "boolean" },
+                "refusedAt": { "type": "string" },
                 "provider": { "type": "string", "minLength": 1 },
                 "surface": {
                   "type": "string",

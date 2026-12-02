@@ -29,6 +29,36 @@ eleventyExcludeFromCollections: true
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gethouston.ai/{{ enterprise.path }}"/>
   </url>
 {%- endfor %}
+{%- for code in locales.order %}
+  <url>
+    <loc>https://gethouston.ai{{ locales[code].dir }}{{ dataPartners.path }}</loc>
+    <lastmod>2026-10-29</lastmod>
+    {%- for alt in locales.order %}
+    <xhtml:link rel="alternate" hreflang="{{ locales[alt].hreflang }}" href="https://gethouston.ai{{ locales[alt].dir }}{{ dataPartners.path }}"/>
+    {%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gethouston.ai/{{ dataPartners.path }}"/>
+  </url>
+{%- endfor %}
+{%- for code in locales.order %}
+  <url>
+    <loc>https://gethouston.ai{{ locales[code].dir }}{{ refer.path }}</loc>
+    <lastmod>2026-10-29</lastmod>
+    {%- for alt in locales.order %}
+    <xhtml:link rel="alternate" hreflang="{{ locales[alt].hreflang }}" href="https://gethouston.ai{{ locales[alt].dir }}{{ refer.path }}"/>
+    {%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gethouston.ai/{{ refer.path }}"/>
+  </url>
+{%- endfor %}
+{%- for item in referListings.items %}{% for code in locales.order %}
+  <url>
+    <loc>https://gethouston.ai{{ locales[code].dir }}{{ refer.path }}{{ item.slug }}/</loc>
+    <lastmod>2026-10-29</lastmod>
+    {%- for alt in locales.order %}
+    <xhtml:link rel="alternate" hreflang="{{ locales[alt].hreflang }}" href="https://gethouston.ai{{ locales[alt].dir }}{{ refer.path }}{{ item.slug }}/"/>
+    {%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gethouston.ai/{{ refer.path }}{{ item.slug }}/"/>
+  </url>
+{%- endfor %}{% endfor %}
   <url>
     <loc>https://gethouston.ai/guides/</loc>
     <lastmod>2026-07-02</lastmod>
@@ -45,12 +75,17 @@ eleventyExcludeFromCollections: true
   </url>
   <url><loc>https://gethouston.ai/startups/</loc><lastmod>2026-06-28</lastmod></url>
   <url><loc>https://gethouston.ai/changelog/</loc><lastmod>2026-06-28</lastmod></url>
-  <url><loc>https://gethouston.ai/guides/revenue-manager/</loc><lastmod>2026-08-03</lastmod></url>
-  <url><loc>https://gethouston.ai/guides/es/revenue-manager/</loc><lastmod>2026-08-03</lastmod></url>
-  <url><loc>https://gethouston.ai/guides/sdr-linkedin/</loc><lastmod>2026-08-03</lastmod></url>
-  <url><loc>https://gethouston.ai/guides/es/sdr-linkedin/</loc><lastmod>2026-08-03</lastmod></url>
-  <url><loc>https://gethouston.ai/guides/bootcamp-0a1/</loc><lastmod>2026-08-03</lastmod></url>
-  <url><loc>https://gethouston.ai/guides/es/bootcamp-0a1/</loc><lastmod>2026-08-03</lastmod></url>
+{%- for slug in ["revenue-manager", "sdr-linkedin", "bootcamp-0a1"] %}
+{%- for dir in ["/guides/", "/guides/es/"] %}
+  <url>
+    <loc>https://gethouston.ai{{ dir }}{{ slug }}/</loc>
+    <lastmod>2026-08-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gethouston.ai/guides/{{ slug }}/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gethouston.ai/guides/es/{{ slug }}/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gethouston.ai/guides/{{ slug }}/"/>
+  </url>
+{%- endfor %}
+{%- endfor %}
   <url><loc>https://gethouston.ai/developers/</loc><lastmod>2026-07-12</lastmod></url>
   <url><loc>https://gethouston.ai/developers/missions/</loc><lastmod>2026-07-12</lastmod></url>
   <url><loc>https://gethouston.ai/developers/a2a/</loc><lastmod>2026-07-12</lastmod></url>
@@ -59,6 +94,8 @@ eleventyExcludeFromCollections: true
   <url><loc>https://gethouston.ai/terms/</loc><lastmod>2026-06-28</lastmod></url>
   {#- Certificates: claim + verify only. Personal share pages under /c/ are
       noindexed on purpose and never listed. -#}
+  {%- if certificatesBuilt %}
   <url><loc>https://gethouston.ai/certificates/</loc><lastmod>2026-08-04</lastmod></url>
   <url><loc>https://gethouston.ai/certificates/verify/</loc><lastmod>2026-08-04</lastmod></url>
+  {%- endif %}
 </urlset>

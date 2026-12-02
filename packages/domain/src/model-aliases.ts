@@ -13,13 +13,15 @@
  *
  * A LEAF (see `provider-dialect.ts`): exposed as the
  * `@houston/domain/model-aliases` subpath so the app reads legacy model ids
- * through this module instead of restating it. Its ONE dependency is the
- * sibling `provider-dialect` leaf, reached through the package's own subpath so
- * both stay loadable under plain `node --experimental-strip-types` — where an
- * extensionless relative specifier does not resolve and a `.ts` one is a type
- * error under this package's emitting tsconfig.
+ * through this module instead of restating it. Its dependencies are the
+ * sibling `provider-dialect` and `model-aliases-gateways` leaves, reached
+ * through the package's own subpaths so all stay loadable under plain
+ * `node --experimental-strip-types`, where an extensionless relative specifier
+ * does not resolve and a `.ts` one is a type error under this package's
+ * emitting tsconfig.
  */
 
+import { GATEWAY_MODEL_ALIASES } from "@houston/domain/model-aliases-gateways";
 import { toCanonicalProviderId } from "@houston/domain/provider-dialect";
 import type { ProviderId } from "./provider-ids";
 
@@ -34,7 +36,7 @@ import type { ProviderId } from "./provider-ids";
 export const ANTHROPIC_LINEUP = {
   sonnet: "claude-sonnet-5-5",
   opus: "claude-opus-5-5",
-  fable: "claude-fable-5-1",
+  fable: "claude-fable-5-2",
   haiku: "claude-haiku-5-5",
 } as const;
 
@@ -90,15 +92,19 @@ export const MODEL_ALIASES: Partial<
   // dropped, each mapped to the successor GitHub's retirement table names when
   // it costs no more and stays on the same plan. GitHub names the latest Sol
   // for gpt-5.4 and gpt-5.5, but Sol needs Copilot Pro+ while both ran on Pro,
-  // so they land on gpt-5.6-terra (Pro, cheaper than either). kimi-k2.7-code
+  // so they land on the Terra tier (Pro, cheaper than either). pi 1.6.1
+  // dropped gpt-5.6-terra and claude-opus-5 as Copilot stopped serving them:
+  // gpt-6.1-terra and claude-opus-5.5 each cost less per token. kimi-k2.7-code
   // has no row: GitHub's successor, Kimi K3, costs about 3.5x more. Copilot is
   // open in VALID_MODELS, so each entry is a rename.
   "github-copilot": {
     "gpt-5-mini": "gpt-6-luna",
     "gpt-5.4-mini": "gpt-6-luna",
-    "gpt-5.4": "gpt-5.6-terra",
-    "gpt-5.5": "gpt-5.6-terra",
+    "gpt-5.4": "gpt-6.1-terra",
+    "gpt-5.5": "gpt-6.1-terra",
+    "gpt-5.6-terra": "gpt-6.1-terra",
     "claude-opus-4.7": "claude-opus-5.5",
+    "claude-opus-5": "claude-opus-5.5",
     "gemini-3.5-flash": "gemini-3.8-flash",
     "gemini-3.6-flash": "gemini-3.8-flash",
     "gemini-3.7-flash": "gemini-3.8-flash",
@@ -119,37 +125,31 @@ export const MODEL_ALIASES: Partial<
     "deepseek-v4-flash": "deepseek-flash",
     "deepseek-v4-flash-vision-exp": "deepseek-flash",
   },
-  // An open-catalog gateway carries ONLY renames (see `canonicalModelId`): a
-  // gateway id with no successor keeps passing through, because the gateway —
-  // not this table — is the authority on what it routes. `mimo-v2.5-free` is
-  // `mimo-v2.6-flash-free` in pi 0.87.1: the same free tier (zero cost,
-  // text+image, 200k window), so the map holds the tier.
-  // pi 1.4.0 dropped `claude-sonnet-4`; Sonnet 4.6 costs the same per token.
-  opencode: {
-    "mimo-v2.5-free": "mimo-v2.6-flash-free",
-    "claude-sonnet-4": "claude-sonnet-4-6",
+  // pi 1.6.0 dropped NVIDIA's gpt-oss-20b, the old NVIDIA default, so many
+  // stored NVIDIA pins hold it. MiniMax M3.1 Flash is the new default and,
+  // like every NVIDIA row, free.
+  nvidia: {
+    "openai/gpt-oss-20b": "minimaxai/minimax-m3.1-flash",
   },
-  // Each row is a model pi dropped from OpenCode Go, mapped to its successor.
-  // 0.99.1 dropped the glm, kimi and qwen rows, each to the same price tier.
-  // 1.1.0 dropped the free `space-bunny-free` preview: `space-bunny` is the
-  // same model (same 1M window and output cap) out of preview, so a pin on it
-  // now draws plan usage. It is still the cheapest runnable home; with no row
-  // the pin would fall to glm-5.2, which costs about 9x more.
-  // 1.3.0 dropped four rows, each for its next version at the same price.
-  // deepseek-v4.1-flash also takes images, so the vision pin keeps them.
-  // 1.4.0 dropped `space-bunny`; deepseek-v4.1-flash has its exact price,
-  // window and image input, so both Space Bunny ids land there.
-  "opencode-go": {
-    "glm-5.1": "glm-5.2",
-    "kimi-k2.6": "kimi-k2.7-code",
-    "qwen3.7-max": "qwen3.8-max",
-    "space-bunny-free": "deepseek-v4.1-flash",
-    "space-bunny": "deepseek-v4.1-flash",
-    "deepseek-v4-flash": "deepseek-v4.1-flash",
-    "deepseek-v4-flash-vision-exp": "deepseek-v4.1-flash",
-    "minimax-m2.7": "minimax-m3",
-    "grok-4.6": "grok-4.7",
+  // pi 1.6.1 dropped a dated Large 4 snapshot and the undated Medium 3.5 id;
+  // each successor is the same model at the same price. Nemo and Pixtral 12B
+  // land on Ministral 8B: the same price, and it takes images like Pixtral.
+  // No row for Devstral, Medium 3 and 3.1 (Medium 3.5 costs 3.75x more), Small
+  // 3.2 (Small 4 costs 2x more per output token) or the free Labs previews
+  // (no free Mistral row is left).
+  mistral: {
+    "mistral-large-4-0-8": "mistral-large-4",
+    "mistral-medium-3.5": "mistral-medium-2604",
+    "open-mistral-nemo": "ministral-8b-latest",
+    "pixtral-12b": "ministral-8b-latest",
   },
+  // pi 1.6.1 dropped Groq's Llama rows. gpt-oss-120b costs less than Llama
+  // 3.3 70B per input and output token. Llama 3.1 8B gets no row: every Groq
+  // row left costs more.
+  groq: { "llama-3.3-70b-versatile": "openai/gpt-oss-120b" },
+  // The GA row of the same model at the same price.
+  google: { "gemini-3.1-flash-lite-preview": "gemini-3.1-flash-lite" },
+  ...GATEWAY_MODEL_ALIASES,
 };
 
 /**

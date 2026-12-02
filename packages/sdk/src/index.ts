@@ -75,6 +75,14 @@ export * from "./modules/billing/seat-refusal";
 export * from "./modules/billing/trigger-skip-notice";
 export * from "./modules/billing/upgrade-model";
 export {
+  type AddCitationResult,
+  CITATION_LIMIT,
+  type CitationsModule,
+  type DecodedCitations,
+  type DraftCitation,
+  type NewCitation,
+} from "./modules/citations";
+export {
   DelegationCommand,
   type DelegationCommandType,
   DelegationHttpError,
@@ -93,6 +101,9 @@ export {
   HeartbeatHttpError,
   type HeartbeatModule,
 } from "./modules/heartbeat";
+// Email-code sign-in and the account-exists link. The one factory a surface
+// builds itself: no kernel exists before sign-in (see the module header).
+export * from "./modules/identity";
 export * from "./modules/plan/announcement-model";
 export * from "./modules/plan/billing-model";
 export { PushCommand, PushHttpError, type PushModule } from "./modules/push";

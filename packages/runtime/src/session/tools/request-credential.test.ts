@@ -39,11 +39,9 @@ test("is named request_credential", () => {
 });
 
 test("records the credential step for a slug the host knows (normalized to lower case)", async () => {
-  const status = vi.fn(
-    async (): Promise<CredentialTargetStatus | null> => ({
-      state: { status: "pending" },
-    }),
-  );
+  const status = vi.fn(async (): Promise<CredentialTargetStatus | null> => ({
+    state: { status: "pending" },
+  }));
   const run = toolWith(status);
   const holder = newInteractionHolder();
   const out = await runWithInteractionCapture(holder, () =>
@@ -62,6 +60,11 @@ test("records the credential step for a slug the host knows (normalized to lower
   });
   const text = (out.content[0] as { text: string }).text;
   expect(text).toMatch(/end your turn/i);
+  // The check that closes the setup rides on this result, because the turn
+  // that starts when the key arrives has no other copy of it.
+  expect(text).toContain(
+    "verify it with one harmless read-only action (find one with integration_search, run it with integration_execute",
+  );
 });
 
 test("refuses a slug with NO definition — the exact PRODUCT-1292 family — and records nothing", async () => {

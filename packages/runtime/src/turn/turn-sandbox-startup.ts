@@ -1,10 +1,10 @@
-import { bootGondolinVm } from "../code-vm/gondolin";
-import { TurnCodeVm } from "../code-vm/turn-code-vm";
-import { config } from "../config";
+import { liveTurnPin } from "@houston/host/src/routes/live-turn-pin";
 import type { TurnServerDeps } from "./server-types";
 import { startTurnCoordinator } from "./turn-coordinator";
 import type { TurnFilesystem } from "./turn-filesystem";
 import { TurnSetupError } from "./turn-layout";
+import { startTurnMissions } from "./turn-missions";
+import { turnProvider } from "./turn-request";
 import { makeTurnSandboxFetch } from "./turn-sandbox";
 import type { poolIdentity, resolveTurnStore } from "./turn-store";
 import type { TurnRequest } from "./types";
@@ -16,17 +16,10 @@ export function createTurnSandbox(input: {
   identity: ReturnType<typeof poolIdentity> | undefined;
   resolved: ReturnType<typeof resolveTurnStore>;
   filesystem: TurnFilesystem;
+  hydrated: Promise<unknown>;
 }): ReturnType<typeof makeTurnSandboxFetch> | null {
   const { turn, identity } = input;
   if (!turn.grant || !turn.hostToken || !identity) return null;
-  // A VM only for a turn allowed to run code; it boots on warm, not here.
-  const bootCodeVm =
-    input.deps.bootCodeVm ??
-    (config.codeRunTarget === "vm" ? bootGondolinVm : undefined);
-  const codeVm =
-    bootCodeVm && turn.grant.scopes.includes("code-run")
-      ? new TurnCodeVm(bootCodeVm)
-      : undefined;
   // Houston's routes run the host's handlers over its agent's own tree; a
   // turn that hydrated any other layout could answer none of them.
   if (turn.coordinator && input.filesystem.kind !== "standing")
@@ -50,6 +43,19 @@ export function createTurnSandbox(input: {
           ...(input.deps.fetchImpl ? { fetchImpl: input.deps.fetchImpl } : {}),
         })
       : undefined;
+  const missions =
+    !turn.coordinator &&
+    turn.actingToken &&
+    input.filesystem.kind === "standing"
+      ? startTurnMissions({
+          turn,
+          actingToken: turn.actingToken,
+          gateway: { url: turn.grant.url, token: turn.hostToken },
+          agentSlug: identity.agent,
+          filesystem: input.filesystem,
+          hydrated: input.hydrated,
+        })
+      : undefined;
   return makeTurnSandboxFetch({
     grant: turn.grant,
     hostToken: turn.hostToken,
@@ -58,12 +64,17 @@ export function createTurnSandbox(input: {
     filesystem: input.filesystem,
     workspaceId: turn.workspaceId,
     conversationId: turn.conversationId,
+    timezone: turn.timezone,
     ...(turn.actingAs ? { actingAs: turn.actingAs } : {}),
     ...(turn.limits ? { limits: turn.limits } : {}),
+    ...(turn.customOAuthCallbackUrl
+      ? { customOAuthCallbackUrl: turn.customOAuthCallbackUrl }
+      : {}),
+    authoringPin: liveTurnPin({ ...turn, provider: turnProvider(turn) }),
     orgSlug: identity.org,
     agentSlug: identity.agent,
     ...(input.deps.fetchImpl ? { fetchImpl: input.deps.fetchImpl } : {}),
-    ...(codeVm ? { codeVm } : {}),
     ...(coordinator ? { coordinator } : {}),
+    ...(missions ? { missions } : {}),
   });
 }

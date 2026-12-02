@@ -15,6 +15,7 @@ import type {
 } from "../ports";
 import type { PushReporter } from "../telemetry/push-report";
 import type { Vfs } from "../vfs";
+import type { AssistantGateway } from "./assistant-forward";
 import { bearer, json } from "./http";
 import { handleAgentDirectory, handleAgentProfile } from "./missions-agents";
 import { handleMissionSettle, handleMissionStatus } from "./missions-manage";
@@ -40,10 +41,12 @@ import { defineRouteFamily } from "./registry";
  *
  * `/sandbox/missions/settle` is the runtime's turn-end report. Board settle is
  * normally CLIENT-side (the SDK folds the terminal frame and PATCHes status) —
- * but a mission the agent started may never have a client observing it, so the
- * runtime reports every turn end and THIS route applies it ONLY to
- * agent-started missions (`origin_session_key` present) that are still
- * `running`. User-created missions keep the client settle path untouched.
+ * but a mission an agent or an API caller started may never have a client
+ * observing it, so the runtime reports every turn end and THIS route applies
+ * it ONLY to agent-started (`origin_session_key` present) or API-started
+ * (`started_by: "api"`) missions that are still `running`. Every successful
+ * reply also stamps the card's message time,
+ * regardless of its origin or current status.
  */
 export interface MissionsDeps {
   store: WorkspaceStore;
@@ -68,6 +71,12 @@ export interface MissionsDeps {
    */
   modelCallReports?: (report: ModelCallReport) => void;
   pushReports?: PushReporter;
+  pooledTurn?: PooledTurnGateway;
+}
+
+export interface PooledTurnGateway {
+  gateway: AssistantGateway;
+  agentSlug: string;
 }
 
 /**

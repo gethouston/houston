@@ -1,9 +1,9 @@
-import type { ApprovalArg } from "@houston/protocol/approval";
-import type { InteractionStep } from "@houston/protocol/interaction";
 import type {
   ChatInteractionOption,
   ChatInteractionStep,
 } from "@houston-ai/chat";
+import type { ApprovalArg } from "@houston/protocol/approval";
+import type { InteractionStep } from "@houston/protocol/interaction";
 import {
   refusesPurchaseApproval,
   storeRefusalQuestion,
@@ -27,6 +27,16 @@ import {
  */
 
 type QuestionStep = Extract<InteractionStep, { kind: "question" }>;
+
+/**
+ * Arguments carrying host bookkeeping, such as a price quote or a message
+ * timestamp, rather than the decision the person is approving. The
+ * card's sentence already says what the call does, so they are left off.
+ */
+export const MACHINE_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
+  addOrgMember: ["prorationDate", "quotedAmountCents"],
+  updateActivity: ["stamp"],
+};
 type ChatQuestionStep = Extract<ChatInteractionStep, { kind: "question" }>;
 
 /** Every piece of card copy the reader's locale owns. Built from `t()` by
@@ -127,7 +137,9 @@ export function localizeApprovalQuestion(
     // reads, which is still the exact call they are being asked about.
     return { ...step, question: `${step.question} ${copy.closing}`, options };
 
-  const args = (step.approval?.args ?? []).filter(isArg);
+  const args = (step.approval?.args ?? [])
+    .filter(isArg)
+    .filter((arg) => !MACHINE_ARGUMENTS[operation]?.includes(arg.name));
   if (operation === "createAgent") {
     const name = args.find((arg) => arg.name === "name")?.value;
     const color = args.find((arg) => arg.name === "color")?.value;

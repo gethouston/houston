@@ -5,7 +5,6 @@ import { config } from "../config";
 import { framePrompt } from "../session/attribution";
 import { newInteractionHolder } from "../session/interaction";
 import { snapshotWhenReady } from "./turn-deferred-files";
-import { recordPooledRoutineCarry } from "./turn-routine-context";
 import { openTurnBackendSession } from "./turn-session-backend";
 import { runInTurnContext } from "./turn-session-context";
 import { handleTurnSessionFailure } from "./turn-session-failure";
@@ -58,22 +57,10 @@ export async function runTurn(
   );
 
   const frames = newTurnFrames();
-  /**
-   * WHICH access token this turn ran on, for the revoked-token report
-   * (auth/used-token.ts, PRODUCT-1319). This path's `ModelRuntime` uses pi's
-   * OWN file-backed store (not `HoustonAuthStore`), so nothing records at
-   * request time — instead the capture is SEEDED from the hydrated per-request
-   * auth.json below. That read is exact here: the root is a throwaway copy
-   * exclusive to this request, and its served entries are access-only (Gate
-   * #2, no refresh token), so no re-serve or refresh can rotate the token
-   * between the seed and a failure. Held outside the try so the catch can
-   * still name the failed token.
-   */
   const usedTokens = newUsedTokenCapture();
-  // Set when a routine run starts fresh (turn-routine-context.ts): announced
-  // before the prompt and persisted on the reply, like the standing server's.
+  // Set when the session autocompacted before the prompt: announced before
+  // the prompt and persisted on the reply, like the standing server's.
   let compaction: ChatMessage["compaction"];
-  let routineResetBase: number | undefined;
   let title: PooledTurnTitle | null = null;
   try {
     const opened = await openTurnBackendSession({
@@ -85,7 +72,6 @@ export async function runTurn(
     });
     const { replay, session, model, modelRuntime } = opened;
     compaction = opened.compaction;
-    routineResetBase = opened.routineResetBase;
     if (compaction) emit({ type: "context_compacted", data: compaction });
 
     // Snapshot the hydrated workspace so the turn's created/modified files can
@@ -93,7 +79,7 @@ export async function runTurn(
     // this request, so the diff is attributable by construction. Best-effort.
     const beforeFiles = snapshotWhenReady(
       workspaceDir,
-      directories.workspaceReady,
+      directories.deferredGate,
     );
 
     // A fresh per-turn holder for whatever the model ends up waiting on the user
@@ -120,6 +106,7 @@ export async function runTurn(
         mode: mode ?? "execute",
         liveMode: turn.liveMode,
         model,
+        dataDir,
       },
       () =>
         promptTurnSession({
@@ -155,6 +142,7 @@ export async function runTurn(
       compaction,
       provider,
       turnId,
+      usedTokens,
       emit,
     });
     // The spend a standing pod folds into its ledger after the same turn
@@ -168,6 +156,8 @@ export async function runTurn(
     );
     return {
       ...outcome,
+      ...(frames.providerError ? { providerError: frames.providerError } : {}),
+      ...(frames.stopReason ? { stopReason: frames.stopReason } : {}),
       ...(missionTitle ? { missionTitle } : {}),
       ...modelCallsOutcome(frames, turnId),
     };
@@ -190,15 +180,12 @@ export async function runTurn(
       usedTokens,
       emit,
     });
-    return { ...failed, ...modelCallsOutcome(frames, turnId) };
-  } finally {
-    // A routine run records what it left its session holding, before the
-    // caller's sync-back ships the conversation file (turn-routine-context.ts).
-    recordPooledRoutineCarry({
-      dataDir,
-      conversationId,
-      turnId,
-      resetBaseTokens: routineResetBase,
-    });
+    const stopReason = frames.stopReason ?? turn.stopReason?.();
+    return {
+      ...(frames.providerError ? { providerError: frames.providerError } : {}),
+      ...failed,
+      ...(stopReason ? { stopReason } : {}),
+      ...modelCallsOutcome(frames, turnId),
+    };
   }
 }

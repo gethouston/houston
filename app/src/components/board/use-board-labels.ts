@@ -32,6 +32,8 @@ export function useBoardLabels(surface: BoardLabelSurface = "board"): {
       people: t("board:people.label"),
       peopleExpand: t("board:people.expand"),
       closePanel: t("board:cardActions.closePanel"),
+      moreActions: t("board:cardActions.moreActions"),
+      lastMessage: (time) => t("board:time.lastMessage", { time }),
     },
     composerLabels: {
       fileAlreadyInChat: t("chat:composer.fileAlreadyInChat"),
@@ -47,6 +49,7 @@ export function useBoardLabels(surface: BoardLabelSurface = "board"): {
       submit: t("chat:composer.submit"),
       stop: t("chat:composer.stop"),
       attachFiles: t("chat:composer.attachFiles"),
+      resizeComposer: t("chat:composer.resize"),
       removeAttachment: (name: string) =>
         t("chat:composer.removeAttachment", { name }),
     },

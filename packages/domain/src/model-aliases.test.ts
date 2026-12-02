@@ -12,7 +12,7 @@ test("the Claude lineup is exactly what the anthropic provider runs", () => {
   expect(Object.values(ANTHROPIC_LINEUP)).toEqual([
     "claude-sonnet-5-5",
     "claude-opus-5-5",
-    "claude-fable-5-1",
+    "claude-fable-5-2",
     "claude-haiku-5-5",
   ]);
   expect(new Set(Object.values(ANTHROPIC_LINEUP))).toEqual(
@@ -50,8 +50,8 @@ test("Sonnet and Fable ids land in their own family", () => {
     "claude-3-5-sonnet-20241022",
   ])
     expect(anthropicLineupModel(id), id).toBe("claude-sonnet-5-5");
-  for (const id of ["fable", "claude-fable-5"])
-    expect(anthropicLineupModel(id), id).toBe("claude-fable-5-1");
+  for (const id of ["fable", "claude-fable-5", "claude-fable-5-1"])
+    expect(anthropicLineupModel(id), id).toBe("claude-fable-5-2");
 });
 
 test("a Haiku id lands on Haiku 5.5, never up a tier", () => {
@@ -111,12 +111,31 @@ test("a Copilot row GitHub retired maps to the successor GitHub names", () => {
   const copilot = MODEL_ALIASES["github-copilot"] ?? {};
   expect(copilot["gpt-5-mini"]).toBe("gpt-6-luna");
   // Sol needs Copilot Pro+; gpt-5.5 ran on Pro, so its pin stays on a Pro row.
-  expect(copilot["gpt-5.5"]).toBe("gpt-5.6-terra");
+  expect(copilot["gpt-5.5"]).toBe("gpt-6.1-terra");
+  // pi 1.6.1 dropped both; each successor costs less per token.
+  expect(copilot["gpt-5.6-terra"]).toBe("gpt-6.1-terra");
+  expect(copilot["claude-opus-5"]).toBe("claude-opus-5.5");
   // Kimi K3 costs about 3.5x more, so the retired Kimi id is not moved up.
   expect(copilot["kimi-k2.7-code"]).toBeUndefined();
   expect(copilot["gemini-3.6-flash"]).toBe("gemini-3.8-flash");
   // A row Copilot still serves is never renamed.
   expect(copilot["claude-haiku-4.5"]).toBeUndefined();
+});
+
+test("a dropped Mistral or Groq pin moves only to a row that costs no more", () => {
+  expect(MODEL_ALIASES.mistral).toEqual({
+    "mistral-large-4-0-8": "mistral-large-4",
+    "mistral-medium-3.5": "mistral-medium-2604",
+    "open-mistral-nemo": "ministral-8b-latest",
+    "pixtral-12b": "ministral-8b-latest",
+  });
+  expect(MODEL_ALIASES.groq).toEqual({
+    "llama-3.3-70b-versatile": "openai/gpt-oss-120b",
+  });
+});
+
+test("a free OpenCode Go pin is never moved onto plan usage", () => {
+  expect(MODEL_ALIASES["opencode-go"]?.["longcat-2.5-free"]).toBeUndefined();
 });
 
 test("a dropped MiMo V2.5 pin lands on a V2.6 row that costs no more", () => {
@@ -143,10 +162,21 @@ test("an open-catalog gateway carries only its renames", () => {
   // Nothing else: a gateway id with no successor must keep passing through, so
   // the picker's live list — not this table — decides what it can move to.
   expect(opencode["claude-sonnet-4"]).toBe("claude-sonnet-4-6");
-  expect(Object.keys(opencode)).toEqual(["mimo-v2.5-free", "claude-sonnet-4"]);
+  expect(opencode["nemotron-3-ultra-free"]).toBe("nemotron-3.5-super-vl-free");
+  expect(opencode["deepseek-v4-flash"]).toBeUndefined();
+  expect(opencode["glm-5"]).toBeUndefined();
+  expect(Object.keys(opencode)).toEqual([
+    "mimo-v2.5-free",
+    "claude-sonnet-4",
+    "nemotron-3-ultra-free",
+    "glm-5.1",
+    "glm-5.2",
+    "kimi-k2.6",
+  ]);
   // Each OpenCode Go row is a model pi dropped, mapped to its successor.
   expect(MODEL_ALIASES["opencode-go"]).toEqual({
-    "glm-5.1": "glm-5.2",
+    "glm-5.1": "glm-5.3",
+    "glm-5.2": "glm-5.3",
     "kimi-k2.6": "kimi-k2.7-code",
     "qwen3.7-max": "qwen3.8-max",
     "space-bunny-free": "deepseek-v4.1-flash",
@@ -155,5 +185,10 @@ test("an open-catalog gateway carries only its renames", () => {
     "deepseek-v4-flash-vision-exp": "deepseek-v4.1-flash",
     "minimax-m2.7": "minimax-m3",
     "grok-4.6": "grok-4.7",
+    "minimax-m3.1-flash-free": "minimax-m3.1-flash",
+    "gemini-4-argon-contributor": "gemini-4-argon",
+    "longcat-2.0": "longcat-2.5",
+    "mimo-v2.5": "mimo-v2.6-flash",
+    "mimo-v2.5-pro": "mimo-v2.6-pro",
   });
 });

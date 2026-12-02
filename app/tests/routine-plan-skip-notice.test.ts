@@ -35,6 +35,8 @@ const free: OrgBilling = {
   seatGraceEndsAt: null,
   renewsAt: null,
   priceNotice: null,
+  paidSeats: null,
+  seatsInUse: null,
   usage: null,
   routines: {
     paused: false,
@@ -89,9 +91,8 @@ before(async () => {
     ns: ["plan"],
     resources: { en: { plan: en }, es: { plan: es }, pt: { plan: pt } },
   });
-  const { RoutinePlanSkipNoticeView } = await import(
-    "../src/components/agent/routine-plan-skip-notice-view.tsx"
-  );
+  const { RoutinePlanSkipNoticeView } =
+    await import("../src/components/agent/routine-plan-skip-notice-view.tsx");
   render = async (notice, language = "en") => {
     await i18next.changeLanguage(language);
     return text(

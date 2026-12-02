@@ -1,5 +1,4 @@
-import { match, strictEqual } from "node:assert";
-import { readFileSync } from "node:fs";
+import { strictEqual } from "node:assert";
 import { it } from "node:test";
 import { createInstance } from "i18next";
 import { getToolActionLabel } from "../../ui/chat/src/tool-labels.ts";
@@ -89,13 +88,3 @@ for (const [locale, expected] of [
     );
   });
 }
-
-it("the provider-switch dialog passes the localized close label to the shared frame", () => {
-  match(
-    readFileSync(
-      new URL("../src/components/provider-switch-dialog.tsx", import.meta.url),
-      "utf8",
-    ),
-    /closeLabel=\{t\("common:actions.close"\)\}/,
-  );
-});

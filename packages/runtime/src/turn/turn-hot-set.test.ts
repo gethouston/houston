@@ -41,54 +41,38 @@ test("admits the turn's own conversation state, nothing of the others", () => {
   expect(ownConversationOnly("a b")(encoded, listed(encoded), root)).toBe(true);
 });
 
-test("admits the turn's own archive segments, never another conversation's", () => {
-  // A shared routine chat's archive grows without bound (54+ MiB of
-  // segments); a turn in any OTHER chat of the agent must not download it.
+test("admits no archive segment, the turn's own or another conversation's", () => {
   const root = rootWithSessions();
   const admit = ownConversationOnly("c1");
   for (const runtime of [standing, "data"]) {
-    const own = `${runtime}/conversations/c1.archive/1.json`;
-    const other = `${runtime}/conversations/routine-r1.archive/7.json`;
-    const prefixTwin = `${runtime}/conversations/c10.archive/1.json`;
-    const listing = listed(own, other, prefixTwin);
-    expect(admit(own, listing, root)).toBe(true);
-    expect(admit(other, listing, root)).toBe(false);
-    expect(admit(prefixTwin, listing, root)).toBe(false);
+    const segment = (n: number) =>
+      `${runtime}/conversations/c1.archive/${n}.json`;
+    const listing = listed(
+      ...[1, 2, 9, 10, 11].map(segment),
+      `${runtime}/conversations/routine-r1.archive/7.json`,
+    );
+    for (const { rel } of listing)
+      expect(admit(rel, listing, root)).toBe(false);
   }
   const encoded = `${standing}/conversations/a%20b.archive/2.json`;
-  expect(ownConversationOnly("a b")(encoded, listed(encoded), root)).toBe(true);
-  // Anything deeper or oddly named under conversations/ is not a segment of
-  // this chat either.
-  expect(
-    admit(`${standing}/conversations/c1.archive/deep/2.json`, listed(), root),
-  ).toBe(false);
+  expect(ownConversationOnly("a b")(encoded, listed(encoded), root)).toBe(
+    false,
+  );
   expect(admit(`${standing}/conversations/c1/1.json`, listed(), root)).toBe(
     false,
   );
 });
 
-test("hydrates only the two newest of the turn's own archive segments", () => {
-  // The rest stay remote: a routine run replays ROUTINE_REPLAY_TAIL
-  // messages, and an older segment is fetched only when a reader reaches
-  // back (turn-archive-fetch.ts).
-  const root = rootWithSessions();
-  for (const runtime of [standing, "data"]) {
-    const segment = (n: number) =>
-      `${runtime}/conversations/c1.archive/${n}.json`;
-    const listing = listed(...[1, 2, 9, 10, 11].map(segment));
-    const admit = ownConversationOnly("c1");
-    // Numeric order, not lexical: 10 and 11 are newer than 9.
-    for (const n of [10, 11])
-      expect(admit(segment(n), listing, root)).toBe(true);
-    for (const n of [1, 2, 9])
-      expect(admit(segment(n), listing, root)).toBe(false);
-  }
-});
-
 test("hydrates the conversation's own markers, never another's", () => {
   const root = rootWithSessions();
   const admit = ownConversationOnly("c1");
-  for (const marker of ["harness.json", "autocompact.json"]) {
+  for (const marker of [
+    "harness.json",
+    "autocompact.json",
+    "routine-results.md",
+    "codex-refusals.json",
+    "reconnect-offered.json",
+  ]) {
     expect(admit(`${session}/${marker}`, listed(), root)).toBe(true);
     expect(admit(`${standing}/sessions/c2/${marker}`, listed(), root)).toBe(
       false,
@@ -126,7 +110,7 @@ test("a user project's conversations folder is never mistaken for runtime", () =
   for (const path of paths) expect(admit(path, listing, root)).toBe(true);
 });
 
-test("keeps two Pi tails and the Claude transcript named by sessions.json", () => {
+test("keeps the newest Pi tail, a small fallback and the mapped Claude transcript", () => {
   const root = rootWithSessions('{"c1":"session-new"}');
   const piOld = `${session}/2026-08-20T19-00-01-250Z_old.jsonl`;
   const piReadable = `${session}/2026-08-21T19-00-01-250Z_readable.jsonl`;
@@ -135,7 +119,7 @@ test("keeps two Pi tails and the Claude transcript named by sessions.json", () =
   const mapped = `${session}/claude/projects/current/session-new.jsonl`;
   const listing = [
     { rel: piOld },
-    { rel: piReadable },
+    { rel: piReadable, size: 1024 },
     { rel: piNewest },
     { rel: sessionsRel },
     { rel: stale, updated: "2026-08-28T12:00:00.000Z" },

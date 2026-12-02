@@ -26,6 +26,8 @@ export type HoustonEvent =
         error_class?: string;
         /** `sent` by this client or `observed` (SDK `SessionStatusOrigin`); additive. */
         origin?: string;
+        /** Reply ceiling reached; distinct notification copy. */
+        stop_reason?: "turn_time_limit" | "turn_time_limit_unsaved";
       };
     }
   | {
@@ -73,6 +75,8 @@ export type HoustonEvent =
   // The AI Manager's morning briefing started (a ping) / its settings changed.
   | { type: "HeartbeatDelivered"; data: { agent_path: string } }
   | { type: "HeartbeatChanged"; data: { workspace_id: string } }
+  // An account preference changed (the person, or the AI Manager for them).
+  | { type: "PreferencesChanged"; data: { workspace_id: string } }
   | {
       type: "HeartbeatFired";
       data: { prompt: string; project_id: string | null };

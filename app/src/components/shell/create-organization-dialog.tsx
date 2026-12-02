@@ -1,8 +1,8 @@
+import { FormDialog, Input } from "@houston-ai/core";
 import type {
   BillingInterval,
   SeatIntervalRefusal,
 } from "@houston/engine-adapter";
-import { FormDialog, Input } from "@houston-ai/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrgCheckout } from "../../hooks/queries/use-org-checkout";
@@ -126,7 +126,7 @@ export function CreateOrganizationDialog({ open, onOpenChange }: Props) {
         open={open}
         onOpenChange={onOpenChange}
         offer={offer}
-        outstanding={checkout.outstanding}
+        checkout={checkout}
         pending={createOrganization.isPending}
         onSubmit={submitPaid}
       />

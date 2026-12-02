@@ -1,48 +1,20 @@
-import type { ProjectFile } from "@houston/wire-types";
+import {
+  FilePreviewError,
+  type FilePreviewOptions,
+  type ProjectFile,
+  parseFilePreviewRefusal,
+} from "@houston/wire-types";
 import * as controlPlane from "../control-plane";
-import { frameBatch, planAttachmentBatches } from "./attachment-batches";
+import { HoustonEngineError } from "./errors";
 import type { BaseCtor } from "./mixin";
 import { viaSdk } from "./sdk-error";
 
 /**
- * The agent's REAL workspace, and the two ways bytes get into it.
- *
- * In cloud the workspace is a GCS prefix the control plane serves at
- * `/agents/:id/files*`; `agentPath` IS the agent id here (folderPath = agent.id).
- * In synthetic/local web mode there is no real workspace, so these are inert —
- * every method keeps that guard, because `sdk.files` throws on every non-2xx
- * and would turn "there is nothing to list" into an error.
- *
- * Uploads are split at the DOM line: the batching and base64 framing of browser
- * `File`s stay here (`./attachment-batches`), while the requests they produce
- * ride `sdk.files`. The two BINARY reads keep their own transport — they answer
- * a `Blob`, which a JSON envelope cannot carry, so there is no SDK twin.
+ * Workspace file transport. JSON operations bind sdk.files; binary downloads
+ * return Blobs here and use the SDK's preview retry policy.
  */
 export function ProjectFilesMixin<TBase extends BaseCtor>(Base: TBase) {
   class ProjectFiles extends Base {
-    // ---- composer attachments ----
-    // Upload the dropped files into the selected agent's workspace (its durable
-    // `uploads/` folder) via the host's /agents/:id/attachments route; the
-    // runtime's clamped file tools then Read them at the relative paths returned
-    // here (the sender encodes those paths into the message), in this turn or any
-    // later conversation. Standalone web has no workspace to write into — fail loud.
-    async saveAttachments(scopeId: string, files: File[]): Promise<string[]> {
-      if (files.length === 0) return [];
-      if (!this.ctx.cp) throw new Error("Attachments need a cloud workspace.");
-      const agentId = this.ctx.requireAgentId();
-      const path = `${controlPlane.agentPath(agentId)}/attachments`;
-      const paths: string[] = [];
-      for (const batch of planAttachmentBatches(files)) {
-        const frames = await frameBatch(batch);
-        paths.push(
-          ...(await viaSdk(path, () =>
-            this.ctx.sdk.files.saveAttachments(agentId, scopeId, frames),
-          )),
-        );
-      }
-      return paths;
-    }
-
     // ---- project files (the agent's REAL workspace) ----
     // The transport the two binary reads still own. Routed through cpFetch so
     // they ride the same transient-retry path as every other control-plane call
@@ -52,9 +24,11 @@ export function ProjectFilesMixin<TBase extends BaseCtor>(Base: TBase) {
       agentId: string,
       path: string,
       init?: RequestInit,
+      preview?: FilePreviewOptions,
     ): Promise<Response> {
       if (!this.ctx.cp)
         throw new Error("cpFilesFetch called without a control-plane config");
+      if (preview) path += `&as=pdf&lang=${encodeURIComponent(preview.lang)}`;
       return controlPlane.cpFetch(
         this.ctx.cp,
         `/agents/${encodeURIComponent(agentId)}/${path}`,
@@ -81,12 +55,31 @@ export function ProjectFilesMixin<TBase extends BaseCtor>(Base: TBase) {
     async downloadProjectFile(
       agentPath: string,
       relPath: string,
+      preview?: FilePreviewOptions,
     ): Promise<{ blob: Blob; contentType: string }> {
       if (!this.ctx.cp) throw new Error("downloads need a cloud workspace");
-      const res = await this.cpFilesFetch(
-        agentPath,
-        `files/download?path=${encodeURIComponent(relPath)}`,
-      );
+      const download = () =>
+        this.cpFilesFetch(
+          agentPath,
+          `files/download?path=${encodeURIComponent(relPath)}`,
+          undefined,
+          preview,
+        ).catch((error: unknown) => {
+          const refusal =
+            preview && error instanceof HoustonEngineError
+              ? parseFilePreviewRefusal(error.body)
+              : null;
+          if (refusal && error instanceof HoustonEngineError)
+            throw new FilePreviewError(
+              refusal.code,
+              refusal.error,
+              error.status === 503 ? error.retryAfterMs : undefined,
+            );
+          throw error;
+        });
+      const res = await (preview
+        ? this.ctx.sdk.files.loadPreview(download)
+        : download());
       return {
         blob: await res.blob(),
         contentType:
@@ -117,26 +110,6 @@ export function ProjectFilesMixin<TBase extends BaseCtor>(Base: TBase) {
       return viaSdk(`${controlPlane.agentPath(agentPath)}/files/folder`, () =>
         this.ctx.sdk.files.createFolder(agentPath, folderName),
       );
-    }
-    // Upload browser Files into the workspace (Files section drag-drop /
-    // Browse / folder pick). Batched here, one request per batch, so a
-    // many-file folder doesn't turn into hundreds of round trips and no batch
-    // exceeds the host's upload cap.
-    async uploadProjectFiles(
-      agentPath: string,
-      files: File[],
-      targetDir?: string | null,
-    ): Promise<void> {
-      if (files.length === 0) return;
-      if (!this.ctx.cp)
-        throw new Error("Uploading files needs a connected host.");
-      const path = `${controlPlane.agentPath(agentPath)}/files/import`;
-      for (const batch of planAttachmentBatches(files)) {
-        const frames = await frameBatch(batch);
-        await viaSdk(path, () =>
-          this.ctx.sdk.files.uploadProjectFiles(agentPath, frames, targetDir),
-        );
-      }
     }
     async moveProjectFile(
       agentPath: string,

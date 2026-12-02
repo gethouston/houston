@@ -81,8 +81,10 @@ export {
 } from "./modules/channels";
 // ===== Org module contract =============================================
 export {
+  type AddOrgMemberOutcome,
   type AddOrgMemberResult,
   type AuditEntry,
+  type ChargeSeatQuote,
   type ComputeUsage,
   type ComputeUsageRow,
   type MemberRoutine,
@@ -98,10 +100,31 @@ export {
   type OrgModule,
   type OrgPerson,
   type OrgRole,
+  type SeatAddedNote,
+  type SeatAddStep,
+  type SeatChargeView,
+  type SeatNote,
+  type SeatQuote,
+  type SeatRemoveNote,
+  seatAddBlocked,
+  seatAddedNote,
+  seatAddRefusal,
+  seatAddStep,
+  seatChargeView,
+  seatNote,
+  seatRemoveNote,
   type UsageRow,
   type UserProfile,
   type UserProfilesResult,
 } from "./modules/org";
+export {
+  WorkspacePreferenceUnavailable,
+  workspacePreferenceErrorKind,
+} from "./modules/preferences/workspace-selection-errors";
+export {
+  type WorkspacePreferenceReporter,
+  WorkspaceSelectionState,
+} from "./modules/preferences/workspace-selection-state";
 // ===== Session module contract =========================================
 // `createAuthFetch` + `SESSION_TOKEN_KEY` are host-facing: the host composes the
 // auth-fetch into `ports.fetch` before constructing the SDK (see the module).
@@ -167,3 +190,4 @@ export {
   WorkspacesHttpError,
   type WorkspacesModule,
 } from "./modules/workspaces";
+export { resolveActiveWorkspace } from "./modules/workspaces/selection";

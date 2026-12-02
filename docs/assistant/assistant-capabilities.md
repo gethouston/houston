@@ -12,12 +12,12 @@ Calling an operation returns the host's raw response. Where the adapter function
 - `getAgentDelegation`: Reads which AI Employees an agent may work with and whether it takes missions.
 - `getAgentModelChoice`: Reads which AI model the user picked for an agent.
 - `installAgentFromGithub`: Installs an agent from a GitHub repository. **Confirmation required.**
-- `listAgents`: Lists the user's agents.
+- `listAgents`: Lists the user's agents, including each employee's `timezone`. Write a routine's cron in that employee's local time and never add a time zone to the schedule.
 - `listInstalledConfigs`: Lists the agent templates installed for this account.
 - `renameAgent`: Renames an agent. **Confirmation required.**
 - `setAgentDelegation`: Sets which AI Employees an agent may work with and whether it takes missions. **Confirmation required.**
 - `setAgentModelChoice`: Chooses which AI model an agent uses. **Confirmation required.**
-- `startFirstDay`: Starts an AI Employee's first day: its setup task, where it introduces itself and works out with the user how it should help. Only a new hire whose first day is still waiting can start one; asking again for one that already started hands back the same task instead of making another. A new hire's first day can be started right after it is created: while the new agent is still getting ready, the start waits for it (up to about a minute and a half). The first day runs on an AI the person has connected (Claude, ChatGPT and the like): with none connected the start is refused with `first_day_no_provider` and the first day stays waiting, so connect an AI first, then start it again. **Confirmation required.**
+- `startFirstDay`: Starts an AI Employee's first day: its setup task, where it introduces itself and works out with the user how it should help. Only a new hire whose first day is still waiting can start one; asking again for one that already started hands back the same task instead of making another. A new hire's first day can be started right after it is created: while the new agent is still getting ready, the start waits for it (up to about a minute and a half). The first day runs on an AI the person has connected (Claude, ChatGPT and the like): with none connected the start is refused with `first_day_no_provider` and the first day stays waiting, so connect an AI first, then start it again. When the connected AI cannot be reached right now the start is refused with `first_day_provider_unavailable` and the first day stays waiting: start it again after about a minute. When the provider blocks the person's account the start is refused with `provider_account_blocked`: fix it at that provider or connect another AI. **Confirmation required.**
 - `updateAgentColor`: Change an agent's color. Pick one of the app's ten palette colors: charcoal, forest, teal, navy, purple, rose, crimson, orange, golden, or umber. The new color shows up everywhere that agent appears.
 
 ## billing
@@ -82,9 +82,10 @@ Calling an operation returns the host's raw response. Where the adapter function
 
 - `createActivity`: Creates a mission on an agent's board.
 - `deleteActivity`: Deletes a mission from an agent's board. **Confirmation required.**
-- `listActivities`: Lists the missions on an agent's board.
+- `listActivities`: Lists the missions on an agent's board, including last_message_at when the last user or agent message time is recorded.
 - `missions.search`: Finds missions whose title, description or chat mentions a phrase. (not callable yet)
 - `renameMission`: Renames a mission on an agent's board.
+- `setMissionMode`: Sets how an agent works in one mission's chat. Every later message in that mission runs in this mode unless the message names its own.
 
 ## org
 
@@ -96,6 +97,7 @@ Calling an operation returns the host's raw response. Where the adapter function
 - `listMemberRoutines`: Lists the routines someone set up that would stop if they were removed from this space.
 - `orgAudit`: Shows the record of who did what in this space, newest first.
 - `orgUsage`: Shows how much each person and agent used this space over recent days.
+- `quoteSeat`: Says what adding one more person to this space would cost.
 - `removeOrgMember`: Removes someone from the current space. **Confirmation required.**
 - `setOrgMemberRole`: Changes what someone is allowed to do in this space. **Confirmation required.**
 
@@ -126,7 +128,9 @@ Calling an operation returns the host's raw response. Where the adapter function
 - `getHeartbeat`: Shows the morning briefing settings: whether the AI Manager sends one, from what time, and how the last one went.
 - `getMyProfile`: Reads the user's own name and photo.
 - `getPlan`: Read the person's plan across all spaces.
+- `preferences.getNextStepSuggestions`: Reads whether follow-up action bubbles are enabled for you. Defaults to on.
 - `preferences.setLocale`: Sets the language the app's own screens are shown in, for one workspace.
+- `preferences.setNextStepSuggestions`: Turns follow-up action bubbles on or off. Turning them off uses less of your AI plan.
 - `setContext`: Replaces the background notes given to an agent on every conversation. **Confirmation required.**
 - `setHeartbeat`: Turns the morning briefing on or off, or changes the time it arrives.
 - `setMyProfile`: Updates the user's own name or photo.

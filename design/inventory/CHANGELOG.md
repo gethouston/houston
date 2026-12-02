@@ -3,11 +3,131 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
-## v143 - 2026-12-02
+## v158 - 2026-12-02
 
 Tool activity labels, completed verbs, browser activity and repeat counts use the
 app locale. Unknown tools show a generic localized step label. Question skips
 send a readable receipt through the SDK; historical empty receipts render nothing.
+
+## v157 - 2026-11-22
+
+The system message has a files-not-saved state: after a reply, a centered note
+lists each file the reply could not save as usual and what happened to it,
+such as the agent's version kept beside the file under a conflict name. Same
+layout at both breakpoints.
+
+## v156 - 2026-11-18
+
+The interaction card's connect step has a reconnect state for an app whose
+login stopped working: it asks to reconnect the app and counts only a
+connection made after the refusal, from the card or the Integrations page.
+Same layout at both breakpoints.
+
+## v155 - 2026-11-13
+
+Composer attachment chips show upload progress, reconnecting and saving from
+supplied per-file reports. Folder chips combine progress across their files.
+Progress remains visible inside interaction cards and at both breakpoints.
+
+## v154 - 2026-11-11
+
+A conversation pinned to its latest reply stays anchored before paint when
+suggestions or other composer content resize its viewport, preserving any
+running content spring. An unclamped growing viewport leaves visible content
+in place.
+
+## v153 - 2026-11-09
+
+Files open in a preview panel beside the chat (a full-screen sheet on the
+phone) instead of a dialog, with pages, thumbnails, zoom and a resize grip.
+Opened from a chat, a page takes comments for the agent: they wait as chips
+in the composer, ride the next send with crops of their regions, and show as
+pills on the sent message.
+
+## v152 - 2026-11-04
+
+Settings includes a Next-step suggestions switch on phone and desktop. It
+persists the person's choice through the SDK and defaults on.
+
+## v151 - 2026-11-02
+
+The composer ignores a desktop manual height on phones and re-clamps it when
+its window shrinks. The resize handle grows an empty one-line field on the
+first upward arrow press and announces the measured height in auto mode.
+
+## v150 - 2026-11-02
+
+Question cards show an option's description as a small muted line under its
+label. The question card's free-text field grows with the answer up to a cap,
+with its send and the skip held at the bottom; on a phone the skip drops its
+Esc hint. Suggested action pills wrap onto more lines instead of scrolling
+sideways. The composer gains a desktop resize handle on its top edge: drag or
+arrow keys make the message box taller, double-click resets it.
+
+## v149 - 2026-10-28
+
+Cards are as wide as before v148: the column's reserved scrollbar room
+replaces its right padding, and the multi-select ring is drawn inside the
+card's border (same 2px, same tint) so the gutter never clips it. Enter,
+Space and the vertical arrows on a card's action buttons and its "More
+actions" button stay with that control instead of also reaching the board's
+open-highlighted-mission and move-highlight keys.
+
+## v148 - 2026-10-28
+
+A card's past-year time shows the longest of month and year, numeric month
+and year, or the year alone that fits its slot, measured in the browser, so
+no platform font clips it. Archived list rows and phone mission rows keep
+the full past-year date. Board columns always reserve the scrollbar's 6px,
+so cards keep their width when a column scrolls (6px narrower than before
+at rest). Closing a card's "More actions" menu, or cancelling the delete it
+opened, returns focus to the menu button.
+
+## v147 - 2026-10-28
+
+Mission card time labels never ellipsize. Below the new `card-actions`
+container width (176px of card content), rename and delete fold into one
+always-visible "More actions" button and the status action stays inline,
+which leaves the time at least 72px in a 180px column. The select checkbox
+swaps in for the leading avatar instead of taking its own width, so hover,
+focus and selection keep the row as it was. A message from another year
+shows the month and year ("ago. de 2025"); the tooltip and detail header keep
+the full date.
+
+## v146 - 2026-10-27
+
+Mission cards keep their action row at narrow widths, hiding the agent name
+before truncating long timestamps; avatars and controls keep their size.
+Detail headers use a medium date and short
+time. Relative labels share a minute clock; full-date tooltips use one tooltip.
+
+## v145 - 2026-10-27
+
+Mission cards and archived list rows show the last user or agent message time
+and sort by it. The agent row holds the short localized time with a full-date
+tooltip; detail headers show the full timestamp. Phone mission rows use the
+same formatter. Renames, moves, archives and model-pin clearing preserve the
+message time. Older rows use their updated_at until the next message.
+
+## v144 - 2026-10-26
+
+A new organization seat charge (`org-seat-charge`) tells an owner what adding
+someone costs before it happens. On a yearly organization with every paid seat
+in use, the person who pays confirms "Pay $75 and add" in a dialog that shows
+the charge now (for the time left until renewal) and the yearly total at
+renewal; a declined card or a bank check adds nobody and offers Manage billing
+and Try again. A free paid seat is taken at no charge, another owner is told
+only the payer can add a seat, and removing someone from a yearly
+organization says the seat stays paid until renewal with no refund. The
+organization billing tab (`org-billing-tab`) now reads the renewal or next
+bill date, and a yearly organization's paid seats against the seats in use.
+
+## v143 - 2026-10-25
+
+The system-message component renders the typed four-hour reply limit through
+its existing centered note, localized in English, Spanish and Portuguese. The
+reply asks the person to say continue. Graceful stops confirm saved progress;
+forced stops explain that the last steps could not be saved.
 
 ## v142 - 2026-10-23
 

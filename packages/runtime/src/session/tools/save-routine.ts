@@ -1,5 +1,9 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
-import { recordConversationKind } from "@houston/domain";
+import {
+  canonicalProviderId,
+  modelDisplayName,
+  recordConversationKind,
+} from "@houston/domain";
 import { currentActingContext } from "../acting-context";
 import { currentConversationId } from "../conversation-context";
 import { currentTurnMode } from "../turn-mode-context";
@@ -57,6 +61,9 @@ function inRoutineRun(): boolean {
 interface SavedRoutine {
   id: string;
   name: string;
+  provider?: string | null;
+  model?: string | null;
+  effort?: string | null;
 }
 
 export function makeSaveRoutineTool(opts: SaveRoutineToolOptions) {
@@ -64,7 +71,7 @@ export function makeSaveRoutineTool(opts: SaveRoutineToolOptions) {
     name: SAVE_ROUTINE_TOOL_NAME,
     label: "Save a scheduled task",
     description:
-      "Create or update a scheduled task (a Routine) in the user's saved automations. NEVER write .houston/routines/routines.json with file tools - this tool is the ONLY safe way to save, because it merges with the user's other tasks instead of overwriting them. Omit 'id' to create; pass an existing task's 'id' to change it. Give exactly one wake: a 'schedule' (cron, or '@every <N>m' / '@every <N>h' for an uneven interval) or a 'trigger' (event). A save can be refused because it runs more often than this person's plan allows; offer the closest allowed cadence and ask before saving again. On success, tell the user in plain words - never mention files, JSON, cron, or '@every'.",
+      "Create or update a Routine (a scheduled task) in the user's saved automations: the ONLY safe way to save one, because it merges with the user's other routines instead of overwriting them. Omit 'id' to create; pass an existing task's 'id' to change it. Give exactly one wake: a 'schedule' (cron, or '@every <N>m' / '@every <N>h' for an uneven interval) or a 'trigger' (event). A save can be refused because it runs more often than this person's plan allows; offer the closest allowed cadence and ask before saving again. On success, tell the user in plain words - never mention files, JSON, cron, or '@every'.",
     promptSnippet: "Save or update a scheduled task",
     parameters: SaveRoutineParams,
     executionMode: "sequential",
@@ -112,14 +119,26 @@ export function makeSaveRoutineTool(opts: SaveRoutineToolOptions) {
         );
       }
       const saved = (await res.json()) as SavedRoutine;
+      const modelName =
+        saved.provider && saved.model
+          ? modelDisplayName(
+              canonicalProviderId(saved.provider) ?? saved.provider,
+              saved.model,
+            )
+          : undefined;
       return {
         content: [
           {
             type: "text" as const,
-            text: `Saved the scheduled task '${saved.name}'. Tell the user it is set up, in plain words.`,
+            text: `Saved the scheduled task '${saved.name}'. It will run on ${modelName ?? saved.model ?? "the agent's current model"}. Tell the user it is set up in plain words. Name the model only if the user asks or it matters, using plain everyday words such as "a faster, lower-cost model", never the raw model id.`,
           },
         ],
-        details: { id: saved.id },
+        details: {
+          id: saved.id,
+          provider: saved.provider ?? null,
+          model: saved.model ?? null,
+          effort: saved.effort ?? null,
+        },
       };
     },
   });

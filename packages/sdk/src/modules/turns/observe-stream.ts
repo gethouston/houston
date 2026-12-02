@@ -5,6 +5,7 @@ import {
 } from "@houston/runtime-client";
 import { TurnBoardWrites } from "./board-writes";
 import type { FeedOutput } from "./feed-output";
+import { turnProgressAt } from "./send-hold-clock";
 import {
   type ActiveStream,
   STREAM_FAILURE_BUDGET,
@@ -48,7 +49,13 @@ export function observeConversation(
   registry.set(key, entry);
 
   // An observed turn's early hand-back and its settle, in order.
-  const board = new TurnBoardWrites(output, agentPath, sessionKey);
+  const board = new TurnBoardWrites(
+    output,
+    agentPath,
+    sessionKey,
+    undefined,
+    "observer",
+  );
   const sink = new TurnSink({
     agentPath,
     sessionKey,
@@ -72,6 +79,7 @@ export function observeConversation(
         signal: ac.signal,
         onEvent: (f) => {
           if (typeof f.seq === "number") entry.lastSeq = f.seq;
+          entry.lastProgressAt = turnProgressAt(f) ?? entry.lastProgressAt;
           sink.onFrame(f);
         },
         onRetry: ({ consecutiveFailures }) => {

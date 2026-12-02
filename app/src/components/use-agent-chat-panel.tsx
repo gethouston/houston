@@ -19,8 +19,6 @@
 
 // Subpath import (like `lib/active-interaction.ts`): value imports from the
 // package index only resolve under bundler resolution.
-import { hasOnlySuggestionSteps } from "@houston/protocol/interaction";
-import { setupGreetingCopy } from "@houston/sdk/first-day";
 import type { AIBoardProps } from "@houston-ai/board";
 import type { ChatMessage, ChatPanelProps, FeedItem } from "@houston-ai/chat";
 import {
@@ -36,12 +34,15 @@ import {
   ChatSuggestReusableCard,
   type ChatSuggestReusableLabels,
   decodeAttachmentMessage,
+  decodeCitedMessage,
   decodeInteractionAnswersMessage,
   UserAttachmentMessage,
   type UserAttachmentMessageLabels,
   UserInteractionAnswersMessage,
 } from "@houston-ai/chat";
 import { Button } from "@houston-ai/core";
+import { hasOnlySuggestionSteps } from "@houston/protocol/interaction";
+import { setupGreetingCopy } from "@houston/sdk/first-day";
 import { useQueryClient } from "@tanstack/react-query";
 import { FolderUp, Paperclip, Play } from "lucide-react";
 import {
@@ -71,6 +72,7 @@ import {
   useConversationVm,
 } from "../hooks/use-conversation-vm";
 import { useFileToolRenderer } from "../hooks/use-file-tool-renderer";
+import { useOpenAgentHref } from "../hooks/use-open-agent-file";
 import { useProviderStatuses } from "../hooks/use-provider-statuses";
 import { useSendPin } from "../hooks/use-send-pin";
 import { useSession } from "../hooks/use-session";
@@ -134,7 +136,12 @@ import {
 import { blocksPurchaseUrl } from "../lib/purchase-policy";
 import { queryKeys } from "../lib/query-keys";
 import { reportRejection } from "../lib/report-rejection";
-import { sendPinSettled } from "../lib/send-pin-gate";
+import {
+  type PinInputFailures,
+  type SendPinSignals,
+  sendPinSettled,
+} from "../lib/send-pin-gate";
+import { reportSendPinStall } from "../lib/send-pin-stall-report";
 import {
   buildSkillClaudePrompt,
   decodeSkillMessage,
@@ -153,9 +160,12 @@ import {
   tauriProvider,
   withAttachmentPaths,
 } from "../lib/tauri";
-import { DEFAULT_TURN_MODE, type TurnMode } from "../lib/turn-mode";
+import type { TurnMode } from "../lib/turn-mode";
 import type { Agent, SkillSummary } from "../lib/types";
-import { useAgentProvisioningStore } from "../stores/agent-provisioning";
+import {
+  isAgentProvisioning,
+  useAgentProvisioningStore,
+} from "../stores/agent-provisioning";
 import { useDraftStore, useNewConversationDraftKey } from "../stores/drafts";
 import { useInteractionDraftStore } from "../stores/interaction-drafts";
 import { useUIStore } from "../stores/ui";
@@ -174,6 +184,10 @@ import { NOTICE_COPY } from "./chat-notice-copy";
 import { ContextCompactedDivider } from "./context-compacted-divider";
 import { ContextIndicator } from "./context-indicator";
 import { DictationSetupDialog } from "./dictation-setup-dialog";
+import { submitWithCitations } from "./file-preview/cited-submit";
+import { CitedUserMessage } from "./file-preview/cited-user-message";
+import { useCitationComposer } from "./file-preview/use-citation-composer";
+import { FilesNotSavedNote } from "./files-not-saved-note";
 import { IntegrationConnectCard } from "./integration-connect-card";
 import { parseToolkitFromHref } from "./integration-connect-card-state";
 import { integrationsSupported } from "./integrations/model";
@@ -198,6 +212,7 @@ import { SystemNote } from "./system-note";
 import { useChatDisplayLabels } from "./use-chat-display-labels";
 import { type ChatMentionProps, useChatMentions } from "./use-chat-mentions";
 import { useChatSenderAvatars } from "./use-chat-sender-avatars";
+import { useConversationTurnMode } from "./use-conversation-turn-mode";
 import { usePersistedInteraction } from "./use-persisted-interaction";
 import { useSendInteractionMessage } from "./use-send-interaction-message";
 import { useToolkitBrandResolver } from "./use-toolkit-brand-resolver";
@@ -215,12 +230,9 @@ interface UseAgentChatPanelArgs {
   /** New-conversation draft scope — must match the board's `useBoardDrafts`
    *  scope so dictation lands in the composer the user sees (HOU-730). */
   draftScope?: string;
-  /** Seeds the composer's turn mode for THIS surface and suppresses the
-   *  per-agent config mode from overwriting it, so the surface opens on the
-   *  given mode and keeps it until the user changes it in-session. The routine
-   *  setup chat passes `"execute"` (Ask first) — its kickoff turn runs Ask first,
-   *  so the live composer must match. Omit to keep today's behavior exactly
-   *  (seed the global default, then load the agent's remembered mode). */
+  /** The mode a fresh composer, and a mission whose card keeps none, opens
+   *  on. The routine setup chat passes `"execute"` (Ask first): its kickoff
+   *  turn runs Ask first, so the live composer must match. Omit for Ask first. */
   initialTurnMode?: TurnMode;
   /** Fires after a send THIS HOOK owns LANDS — every one that bypasses the
    *  surface's own `onSendMessage`: an interaction offer (suggested-action
@@ -300,6 +312,9 @@ interface AgentChatPanelProps {
   copyMessageLabel: AIBoardProps["copyMessageLabel"];
   /** Renders agent-authored `#houston_toolkit=` links as connect cards. */
   renderLink: AIBoardProps["renderLink"];
+  /** Opens a link the chat's prose holds: a URL in the browser, a workspace
+   *  file in the preview panel, bound to this chat for comments. */
+  openHref: (href: string) => void;
   /** Forwarded to AIBoard / ChatPanel for tool rendering. */
   isSpecialTool: ChatPanelProps["isSpecialTool"];
   renderToolResult: ChatPanelProps["renderToolResult"];
@@ -320,8 +335,9 @@ interface AgentChatPanelProps {
   effectiveEffort: string | undefined;
   /** The pin a send must carry, settled at send time (PRODUCT-1771). */
   resolveSendPin: () => Promise<ModelPin>;
-  /** The composer's turn mode (execute | plan); consumers forward it as
-   *  `modeOverride` on user-typed sends — an unpinned turn is execute. */
+  /** The composer's turn mode: the open mission's kept mode, or the fresh
+   *  composer's pick. Consumers forward it as `modeOverride` on every
+   *  user-typed send. */
   turnMode: TurnMode;
   /** Multiplayer only (C5): the signed-in viewer's user id, for attributing
    *  teammates' messages. Undefined when signed out / single-player. */
@@ -440,13 +456,22 @@ export function useAgentChatPanel({
 
   // ── Dictation (desktop-only voice typing) ──────────────────────────────
   // Transcript text is appended to the SAME draft store AIBoard's
-  // `drafts`/`onDraftChange` read from (`useBoardDrafts` in mission-board.tsx)
+  // `draftStore` reads from (`useBoardDrafts` in use-board-chat-wiring.tsx)
   // — the key mirrors the board's own derivation (AIBoard's plain
   // "new-conversation" translated through `useBoardDrafts`'s scope), so
   // dictating into a fresh composer lands in the same draft the user would
   // see if they typed instead.
   const newConversationKey = useNewConversationDraftKey(draftScope);
   const draftKey = selectedSessionKey ?? newConversationKey;
+  // File comments ride the composer of the chat their file was opened from.
+  const citationComposer = useCitationComposer(
+    agent?.folderPath ?? null,
+    draftKey,
+  );
+  const openHref = useOpenAgentHref(
+    agent?.folderPath ?? null,
+    selectedSessionKey,
+  );
   const handleDictationTranscript = useCallback(
     (text: string) => {
       const current = useDraftStore.getState().drafts[draftKey]?.text ?? "";
@@ -466,7 +491,11 @@ export function useAgentChatPanel({
   // Integration connect cards are a new-engine feature: the host advertises
   // its wired providers in capabilities; the legacy Rust engine (null) and
   // unconfigured deployments fall back to plain markdown links.
-  const { capabilities, isLoading: capabilitiesLoading } = useCapabilities();
+  const {
+    capabilities,
+    isLoading: capabilitiesLoading,
+    failureReason: capabilitiesFailure,
+  } = useCapabilities();
   const integrationsEnabled = integrationsSupported(capabilities);
 
   // Teams E8: in a multiplayer Teams org the composer's model + effort pickers
@@ -475,8 +504,11 @@ export function useAgentChatPanel({
   // / self-host keeps the shared-config behavior (personal=false, no ceiling).
   // The gateway is the sole enforcer of the ceiling per turn.
   const modelDecision = modelSelectorDecision(capabilities, agent);
-  const { data: modelChoiceInfo, isFetched: modelChoiceFetched } =
-    useAgentModelChoice(agent?.id ?? "", modelDecision.personal);
+  const {
+    data: modelChoiceInfo,
+    isFetched: modelChoiceFetched,
+    failureReason: modelChoiceFailure,
+  } = useAgentModelChoice(agent?.id ?? "", modelDecision.personal);
   const setModelChoice = useSetAgentModelChoice(agent?.id ?? "");
   const allowedModels = modelDecision.personal
     ? (modelChoiceInfo?.allowedModels ?? null)
@@ -532,30 +564,11 @@ export function useAgentChatPanel({
       if (!path) return;
       queryClient.setQueryData<configData.Config>(
         queryKeys.config(path),
-        (prev) => ({ ...(prev ?? {}), ...patch }),
+        (prev) => ({ ...prev, ...patch }),
       );
     },
     [path, queryClient],
   );
-  // Composer "Mode" pin (execute/plan/auto). It is session-local and every new
-  // mission resets to `initialTurnMode` or Ask First. Existing mission switches
-  // keep the current per-send pin until the user changes it.
-  const [turnMode, setTurnMode] = useState<TurnMode>(
-    initialTurnMode ?? DEFAULT_TURN_MODE,
-  );
-  useEffect(() => {
-    if (!path) setTurnMode(initialTurnMode ?? DEFAULT_TURN_MODE);
-  }, [path, initialTurnMode]);
-
-  const previousSessionKeyRef = useRef(selectedSessionKey);
-  useEffect(() => {
-    const previousSessionKey = previousSessionKeyRef.current;
-    previousSessionKeyRef.current = selectedSessionKey;
-    if (previousSessionKey && !selectedSessionKey) {
-      setTurnMode(initialTurnMode ?? DEFAULT_TURN_MODE);
-    }
-  }, [selectedSessionKey, initialTurnMode]);
-
   // Last-used provider preference (`default_provider`, written by setLastUsed
   // on every provider pick). The fallback when neither the activity nor the
   // agent config names a provider, so an OpenAI-only user opening a no-provider
@@ -633,6 +646,7 @@ export function useAgentChatPanel({
     statuses: providerStatuses,
     isLoading: providerStatusesLoading,
     isError: providerStatusesError,
+    failureReason: providerStatusesFailure,
   } = useProviderStatuses();
   const authedProviders = useMemo(
     () =>
@@ -690,6 +704,15 @@ export function useAgentChatPanel({
   // Plain boolean so callbacks can depend on "is a turn running" without
   // re-creating on every VM tick (the VM reference churns while streaming).
   const turnRunning = conversationVm?.running ?? false;
+  // Composer "Mode" pin (execute/plan/auto), kept on the mission's card.
+  const { turnMode, selectTurnMode: handleModeSelect } =
+    useConversationTurnMode({
+      path,
+      sessionKey: selectedSessionKey,
+      card: selectedActivity,
+      initialTurnMode,
+      turnRunning,
+    });
 
   // Whether the open conversation already has turns. Once it does, the chat's
   // provider is frozen (see resolveEffectiveProvider): a provider that logs out
@@ -823,17 +846,38 @@ export function useAgentChatPanel({
   // must not carry a guess as the turn's pin: `resolveSendPin` holds the send
   // until the composer settles (bounded), then hands it the pin the picker
   // shows at that moment.
-  const pinSettled = sendPinSettled({
+  const pinSignals: SendPinSignals = {
     agentConfigSettled,
     activitySettled,
     capabilitiesSettled: !capabilitiesLoading,
     choiceSettled: !modelDecision.personal || modelChoiceFetched,
     statusesSettled: !providerStatusesLoading,
+  };
+  const pinSettled = sendPinSettled(pinSignals);
+  // Read at timeout time: the report names what was still pending THEN.
+  const pinFailures: PinInputFailures = {
+    agentConfigSettled: agentConfigQuery.failureReason,
+    activitySettled: activityQuery.failureReason,
+    capabilitiesSettled: capabilitiesFailure,
+    choiceSettled: modelChoiceFailure,
+    statusesSettled: providerStatusesFailure,
+  };
+  const pinStallRef = useRef({
+    signals: pinSignals,
+    agentId,
+    failures: pinFailures,
   });
+  pinStallRef.current = { signals: pinSignals, agentId, failures: pinFailures };
   const reportPinTimeout = useCallback(() => {
-    logAndReportError(
-      "chat.send-pin-settle",
-      new Error("composer pin never settled; sent the current pin"),
+    const { signals, agentId: stalledAgent, failures } = pinStallRef.current;
+    reportSendPinStall(
+      signals,
+      {
+        online: typeof navigator === "undefined" || navigator.onLine !== false,
+        engineWarming: stalledAgent ? isAgentProvisioning(stalledAgent) : false,
+        failures,
+      },
+      stalledAgent,
     );
   }, []);
   const resolveSendPin = useSendPin(
@@ -889,8 +933,8 @@ export function useAgentChatPanel({
     // unlocked, so a conversation can move to a new provider mid-session), so a
     // peak observed under the old provider may snap the new model's window up
     // until a `provider_switched` divider resets it. That only ever OVER-states
-    // the window (it can never read above 100% — `effectiveContextWindow`
-    // floors at the peak), and the figure is already labeled an estimate, so
+    // the window (it never reads above 100%: `contextFillPercent` clamps),
+    // and the figure is already labeled an estimate, so
     // it's acceptable for the post-switch turns until the new provider reports
     // its own usage and the indicator re-settles.
     const cfg = getContextWindowConfig(
@@ -1056,38 +1100,6 @@ export function useAgentChatPanel({
     },
     [path, addToast, t, setAgentTier],
   );
-  const handleModeSelect = useCallback(
-    (mode: TurnMode) => {
-      // Mode is session-local. Flip the picker optimistically and pin the pick
-      // on each send.
-      //
-      // A pick while a turn is STREAMING also applies to that turn (Claude
-      // Code's shift+tab): the runtime mutates the executing turn's live-mode
-      // ref, so the agent adopts the new mode at its next tool decision.
-      // `applied: false` (the turn settled while the request flew) is benign —
-      // the next send pins the mode anyway — but a transport failure is
-      // surfaced, with the honest "your next message still gets it" note.
-      setTurnMode(mode);
-      if (turnRunning && path && selectedSessionKey && mode !== turnMode) {
-        const modeLabels: Record<TurnMode, string> = {
-          execute: t("chat:modeSelector.askFirst"),
-          plan: t("chat:modeSelector.planner"),
-          auto: t("chat:modeSelector.autopilot"),
-        };
-        tauriChat.setLiveTurnMode(path, selectedSessionKey, mode).catch(() => {
-          addToast({
-            title: t("chat:modeSelector.liveApplyFailedTitle", {
-              mode: modeLabels[mode],
-            }),
-            description: t("chat:modeSelector.liveApplyFailedBody"),
-            variant: "error",
-          });
-        });
-      }
-    },
-    [path, selectedSessionKey, addToast, t, turnRunning, turnMode],
-  );
-
   // In personal (Teams) mode, a fresh-composer model pick updates the user's
   // default. A pick inside an open mission follows the activity-pin path,
   // including provider-switch consent, and can never write agent config.
@@ -1174,7 +1186,7 @@ export function useAgentChatPanel({
 
   // ── File-tool rendering (per-agent path) ──────────────────────────────
   const { isSpecialTool, renderToolResult, renderTurnSummary } =
-    useFileToolRenderer(path ?? "");
+    useFileToolRenderer(path ?? "", selectedSessionKey);
 
   // ── Skills + selected-skill state ─────────────────────────────────────
   const { data: allSkills } = useSkills(path ?? undefined);
@@ -1198,7 +1210,6 @@ export function useAgentChatPanel({
   const [activeSkill, setActiveSkill] = useState<SkillSummary | null>(null);
   // Drop selected Skill when the agent / session changes so it doesn't
   // leak across contexts.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: path and selectedSessionKey are intentional change-triggers that reset activeSkill when the agent or session switches; they are reactive values derived from props and must remain in the dep list.
   useEffect(() => {
     setActiveSkill(null);
   }, [path, selectedSessionKey]);
@@ -1279,6 +1290,7 @@ export function useAgentChatPanel({
       // answers) are not, and in a shared thread only your own messages are
       // yours to rewrite.
       if (msg.source) return false;
+      if (hasCitations(msg.content)) return false;
       if (decodeSkillMessage(msg.content)) return false;
       if (decodeAttachmentMessage(msg.content)) return false;
       if (decodeInteractionAnswersMessage(msg.content)) return false;
@@ -1291,6 +1303,7 @@ export function useAgentChatPanel({
   // the raw content IS what the bubble shows — marker-encoded sends render a
   // card, and copying their wire encoding would paste gibberish.
   const canCopyMessage = useCallback((msg: ChatMessage) => {
+    if (hasCitations(msg.content)) return false;
     if (decodeSkillMessage(msg.content)) return false;
     if (decodeAttachmentMessage(msg.content)) return false;
     if (decodeInteractionAnswersMessage(msg.content)) return false;
@@ -1336,7 +1349,11 @@ export function useAgentChatPanel({
         // Mid-conversation: optimistic feed push + send, mirrors the
         // text-send pipeline.
         const scopeId = sessionKey;
-        const attachmentPaths = await tauriAttachments.save(scopeId, files);
+        const attachmentPaths = await tauriAttachments.save(
+          path,
+          scopeId,
+          files,
+        );
         const prompt = withAttachmentPaths(claudePrompt, attachmentPaths);
         const encodedWithAttachments = encodeSkillMessage(
           skill,
@@ -1382,6 +1399,7 @@ export function useAgentChatPanel({
             mentions,
             buildPrompt: async (activityId) => {
               const paths = await tauriAttachments.save(
+                path,
                 `activity-${activityId}`,
                 files,
               );
@@ -1593,7 +1611,6 @@ export function useAgentChatPanel({
   const [abandonedInteractionKey, setAbandonedInteractionKey] = useState<
     string | null
   >(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: selectedSessionKey is the intentional change-trigger that clears all four suppression states when the open conversation switches, so a dismissed or abandoned card never suppresses a new chat's card. The effect body deliberately reads none of it.
   useEffect(() => {
     setDismissedPlanReady(null);
     setDismissedSuggestReusable(null);
@@ -1638,7 +1655,9 @@ export function useAgentChatPanel({
   // turn started elsewhere (another device, a member, a routine) already
   // retired this card and this window had not caught up (HOUSTON-APP-5EY).
   // Then: no clear (it would race that turn's settle write), un-abandon the key
-  // so the resync decides what shows, and say so in authored copy.
+  // so the resync decides what shows, and say so in authored copy. The same
+  // holds for `not_interaction_owner`: on a shared agent the card belongs to
+  // the member whose message raised it, so it stays for them.
   const dismissActiveInteraction = useCallback(() => {
     if (!path || !selectedSessionKey || !interactionKey) return;
     setAbandonedInteractionKey(interactionKey);
@@ -1651,6 +1670,13 @@ export function useAgentChatPanel({
       if (outcome && !outcome.ok) {
         setAbandonedInteractionKey(null);
         resyncInteraction();
+        if (outcome.refusal === "not_interaction_owner") {
+          showExpectedStateToast(
+            t("chat:errors.interactionNotYoursTitle"),
+            t("chat:errors.interactionNotYoursBody"),
+          );
+          return;
+        }
         showExpectedStateToast(
           t("chat:errors.interactionBusyTitle"),
           t("chat:errors.interactionBusyBody"),
@@ -1973,12 +1999,17 @@ export function useAgentChatPanel({
   const onComposerSubmit = useCallback<
     NonNullable<AIBoardProps["onComposerSubmit"]>
   >(
-    (ctx) => {
+    async (ctx) => {
       if (activeInteraction && interactionKey !== abandonedInteractionKey)
         setAbandonedInteractionKey(interactionKey);
-      return handleSkillComposerSubmit(ctx);
+      return submitWithCitations(
+        ctx,
+        citationComposer.prepare,
+        handleSkillComposerSubmit,
+      );
     },
     [
+      citationComposer.prepare,
       handleSkillComposerSubmit,
       activeInteraction,
       interactionKey,
@@ -1989,6 +2020,16 @@ export function useAgentChatPanel({
   // ── Built JSX bundles ─────────────────────────────────────────────────
   const renderUserMessage = useCallback(
     (msg: { content: string }) => {
+      const cited = decodeCitedMessage(msg.content);
+      if (cited && path)
+        return (
+          <CitedUserMessage
+            cited={cited}
+            attachmentLabels={attachmentLabels}
+            agentPath={path}
+            draftKey={selectedSessionKey}
+          />
+        );
       const invocation = decodeSkillMessage(msg.content);
       if (invocation) {
         return (
@@ -2013,7 +2054,7 @@ export function useAgentChatPanel({
       }
       return undefined;
     },
-    [attachmentLabels],
+    [attachmentLabels, path, selectedSessionKey],
   );
   // What an UNLABELED provider-error card may be attributed to: evidence
   // only, never the composer's "anthropic" last resort — a guessed label sends
@@ -2098,6 +2139,8 @@ export function useAgentChatPanel({
         );
       }
       if (isProviderAuthMessage(msg.content)) return null;
+      if (msg.notice === "files_not_saved")
+        return <FilesNotSavedNote data={msg.noticeData} />;
       // Typed system lines (restart, busy, setup) render by kind.
       if (msg.notice) return <SystemNote text={t(NOTICE_COPY[msg.notice])} />;
       return undefined;
@@ -2205,9 +2248,11 @@ export function useAgentChatPanel({
   // for callers who receive it (owner / agent-managers).
   const composerHeader = useMemo<AIBoardProps["composerHeader"]>(() => {
     if (!agent) return undefined;
-    if (!activeSkill && !planComposer.hint) return undefined;
+    if (!activeSkill && !planComposer.hint && !citationComposer.header)
+      return undefined;
     return (
       <div className="flex flex-col gap-1.5">
+        {citationComposer.header}
         {activeSkill && (
           <SelectedSkillChip
             skill={activeSkill}
@@ -2217,7 +2262,7 @@ export function useAgentChatPanel({
         {planComposer.hint}
       </div>
     );
-  }, [agent, activeSkill, planComposer.hint]);
+  }, [agent, activeSkill, planComposer.hint, citationComposer.header]);
 
   const chatEmptyState = useMemo<AIBoardProps["chatEmptyState"]>(() => {
     if (!agent) return undefined;
@@ -2413,7 +2458,8 @@ export function useAgentChatPanel({
     composerOverride,
     composerOverrideMode,
     offersComposerOverride,
-    canSendEmpty: activeSkill != null,
+    // A message can be just comments on a file.
+    canSendEmpty: activeSkill != null || citationComposer.count > 0,
     onComposerSubmit,
     footer,
     attachMenu,
@@ -2429,6 +2475,7 @@ export function useAgentChatPanel({
     canCopyMessage,
     copyMessageLabel: t("chat:copyMessage.copy"),
     renderLink,
+    openHref,
     isSpecialTool,
     renderToolResult,
     processLabels,
@@ -2458,3 +2505,7 @@ export function useAgentChatPanel({
     dictation,
   };
 }
+
+/** Whether a sent message carried file comments (rendered as pills, so its
+ *  raw text is neither what the bubble shows nor something to edit). */
+const hasCitations = (content: string) => decodeCitedMessage(content) !== null;

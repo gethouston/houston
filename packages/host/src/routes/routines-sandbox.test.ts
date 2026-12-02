@@ -1,5 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { loadRoutines, saveActivities, saveRoutines } from "@houston/domain";
+import {
+  loadRoutines,
+  saveActivities,
+  saveConfig,
+  saveRoutines,
+} from "@houston/domain";
 import type {
   Activity,
   HoustonEvent,
@@ -14,19 +19,13 @@ import { MemoryWorkspaceStore } from "../store/memory";
 import { MemoryVfs } from "../vfs";
 import { CONVERSATION_ID_HEADER } from "./learnings-sandbox";
 import { type LiveTurnPin, liveTurns } from "./live-turn";
+import { createRoutineChecked } from "./routine-write";
 import { handleSandboxRoutines } from "./routines-sandbox";
 
 /**
- * The agent's `save_routine` write route. Under test here: WHICH PROVIDER a
- * routine the agent creates ends up running on (PRODUCT-1842).
- *
- * The agent never names a provider (its tool schema has none), so every routine
- * it saved was unpinned and fired on the runtime's last-used provider - a local
- * model the user had picked once and never connected, while the chat that
- * authored the routine ran on Claude. A new routine now inherits the pair the
- * authoring turn was sent with (recorded on the live turn by the host, never
- * taken from the runtime's own word); an explicit pin and an update are left
- * alone, and a save with no recorded turn stays unpinned as before.
+ * Chat-created routines inherit the authoring provider, with cheaper defaults
+ * for unattended Anthropic and Codex runs. Explicit models and updates retain
+ * the user's choice; unpinned chats fall back to the agent configuration.
  */
 
 const paths = new LocalPaths();
@@ -149,42 +148,48 @@ const TRIGGER = {
 test.each([
   ["schedule", BASE],
   ["event trigger", { ...BASE, schedule: undefined, trigger: TRIGGER }],
-])("a delegated gateway turn cannot create a %s routine", async (_kind, body) => {
-  const r = await save(body, {
-    gatewayFronted: true,
-    triggersEnabled: true,
-    actingAs: actingToken("delegator"),
-  });
-  expect(r).toMatchObject({
-    status: 409,
-    body: { code: "mission_depth", error: REFUSAL },
-  });
-  expect(await onDisk()).toEqual([]);
-  expect(events).toEqual([]);
-});
+])(
+  "a delegated gateway turn cannot create a %s routine",
+  async (_kind, body) => {
+    const r = await save(body, {
+      gatewayFronted: true,
+      triggersEnabled: true,
+      actingAs: actingToken("delegator"),
+    });
+    expect(r).toMatchObject({
+      status: 409,
+      body: { code: "mission_depth", error: REFUSAL },
+    });
+    expect(await onDisk()).toEqual([]);
+    expect(events).toEqual([]);
+  },
+);
 
 test.each([
   ["schedule", { prompt: "Changed" }],
   ["event trigger", { schedule: null, trigger: TRIGGER }],
-])("a delegated gateway turn cannot update a %s routine", async (_kind, update) => {
-  const created = await save(BASE);
-  const original = await onDisk();
-  events = [];
-  const r = await save(
-    { id: (created.body as Routine).id, ...update },
-    {
-      gatewayFronted: true,
-      triggersEnabled: true,
-      actingAs: actingToken("delegator"),
-    },
-  );
-  expect(r).toMatchObject({
-    status: 409,
-    body: { code: "mission_depth", error: REFUSAL },
-  });
-  expect(await onDisk()).toEqual(original);
-  expect(events).toEqual([]);
-});
+])(
+  "a delegated gateway turn cannot update a %s routine",
+  async (_kind, update) => {
+    const created = await save(BASE);
+    const original = await onDisk();
+    events = [];
+    const r = await save(
+      { id: (created.body as Routine).id, ...update },
+      {
+        gatewayFronted: true,
+        triggersEnabled: true,
+        actingAs: actingToken("delegator"),
+      },
+    );
+    expect(r).toMatchObject({
+      status: 409,
+      body: { code: "mission_depth", error: REFUSAL },
+    });
+    expect(await onDisk()).toEqual(original);
+    expect(events).toEqual([]);
+  },
+);
 
 test("a local delegated mission cannot create or update a routine", async () => {
   const created = await save(BASE);
@@ -271,15 +276,15 @@ beforeEach(async () => {
   root = paths.agentRoot(ws, agent);
 });
 
-test("a new routine runs on the pair the authoring chat runs on", async () => {
+test("a new Anthropic routine uses Sonnet instead of its authoring Opus model", async () => {
   const r = await save(BASE, {
-    pin: { provider: "anthropic", model: "claude-sonnet-5", effort: "medium" },
+    pin: { provider: "anthropic", model: "claude-opus-5-5", effort: "medium" },
   });
   expect(r.status).toBe(201);
   const [routine] = await onDisk();
   expect(routine).toMatchObject({
     provider: "anthropic",
-    model: "claude-sonnet-5",
+    model: "claude-sonnet-5-5",
     effort: "medium",
   });
   expect(events).toEqual([{ type: "RoutinesChanged", agentPath: agent.id }]);
@@ -290,23 +295,23 @@ test("the stamped provider is stored in pi's canonical dialect", async () => {
   await save(BASE, { pin: { provider: "openai", model: "gpt-5.5" } });
   expect((await onDisk())[0]).toMatchObject({
     provider: "openai-codex",
-    model: "gpt-5.5",
+    model: "gpt-6.1-terra",
   });
 });
 
 test("a provider the agent named explicitly is kept", async () => {
   await save(
-    { ...BASE, provider: "google", model: "gemini-3.5-pro" },
+    { ...BASE, provider: "google", model: "gemini-3.8-flash" },
     { pin: { provider: "anthropic", model: "claude-sonnet-5" } },
   );
   expect((await onDisk())[0]).toMatchObject({
     provider: "google",
-    model: "gemini-3.5-pro",
+    model: "gemini-3.8-flash",
     effort: null,
   });
 });
 
-test("a send that pinned no provider leaves the routine unpinned", async () => {
+test("a send with no pin or configured provider leaves the routine unpinned", async () => {
   await save(BASE);
   expect((await onDisk())[0]).toMatchObject({
     provider: null,
@@ -395,4 +400,278 @@ test("limits the runtime puts in the save body itself are ignored", async () => 
   expect(r.status).toBe(201);
   expect(await onDisk()).toHaveLength(1);
   expect((await onDisk())[0]).not.toHaveProperty("limits");
+});
+
+test.each([
+  ["medium", "low"],
+  ["high", "low"],
+  ["xhigh", "max"],
+  ["max", "max"],
+  ["low", "low"],
+])(
+  "a Codex routine uses Terra with valid effort instead of Astra's %s",
+  async (effort, expected) => {
+    await save(BASE, {
+      pin: { provider: "openai-codex", model: "gpt-6-astra", effort },
+    });
+    expect((await onDisk())[0]).toMatchObject({
+      provider: "openai-codex",
+      model: "gpt-6.1-terra",
+      effort: expected,
+    });
+  },
+);
+
+test("another provider keeps its authoring model and effort", async () => {
+  await save(BASE, {
+    pin: { provider: "google", model: "gemini-3.5-pro", effort: "high" },
+  });
+  expect((await onDisk())[0]).toMatchObject({
+    provider: "google",
+    model: "gemini-3.5-pro",
+    effort: "high",
+  });
+});
+
+test("an explicit model overrides the new routine default", async () => {
+  await save(
+    { ...BASE, model: "claude-opus-5-5" },
+    {
+      pin: { provider: "anthropic", model: "claude-opus-5-5", effort: "high" },
+    },
+  );
+  expect((await onDisk())[0]).toMatchObject({
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "high",
+  });
+});
+
+test("chat model and effort edits change only the passed fields", async () => {
+  const pin = {
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "high",
+  };
+  const created = await save(
+    { ...BASE, model: "claude-opus-5-5", effort: "max" },
+    { pin },
+  );
+  expect(created.status).toBe(201);
+  const id = (created.body as Routine).id;
+  expect((await onDisk())[0]).toMatchObject({
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "max",
+  });
+  expect((await save({ id, model: "claude-sonnet-5-5" }, { pin })).status).toBe(
+    200,
+  );
+  expect((await onDisk())[0]).toMatchObject({
+    model: "claude-sonnet-5-5",
+    effort: "max",
+  });
+  expect((await save({ id, effort: "low" }, { pin })).status).toBe(200);
+  expect((await save({ id, prompt: "Only unread" }, { pin })).status).toBe(200);
+  expect((await onDisk())[0]).toMatchObject({
+    model: "claude-sonnet-5-5",
+    effort: "low",
+  });
+});
+
+test("chat refuses a model outside its provider on create and update", async () => {
+  const pin = { provider: "anthropic", model: "claude-opus-5-5" };
+  const refused = await save({ ...BASE, model: "gpt-6.1-terra" }, { pin });
+  expect(refused.status).toBe(400);
+  expect(await onDisk()).toEqual([]);
+  const created = await save(BASE, { pin });
+  const id = (created.body as Routine).id;
+  const original = await onDisk();
+  expect((await save({ id, model: "made-up-model" }, { pin })).status).toBe(
+    400,
+  );
+  expect(await onDisk()).toEqual(original);
+});
+
+test("updating an existing Opus routine never changes its model", async () => {
+  await save({
+    ...BASE,
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "high",
+  });
+  const [original] = await onDisk();
+  await save(
+    { id: original?.id, prompt: "Only unread emails." },
+    {
+      pin: { provider: "openai-codex", model: "gpt-6-astra", effort: "xhigh" },
+    },
+  );
+  expect((await onDisk())[0]).toMatchObject({
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "high",
+    prompt: "Only unread emails.",
+  });
+});
+
+test.each([
+  [
+    "anthropic",
+    "claude-opus-5-5",
+    "medium",
+    "anthropic",
+    "claude-sonnet-5-5",
+    "medium",
+  ],
+  [
+    "openai-codex",
+    "gpt-6-astra",
+    "high",
+    "openai-codex",
+    "gpt-6.1-terra",
+    "low",
+  ],
+  [
+    "openai-codex",
+    "gpt-6-astra",
+    "xhigh",
+    "openai-codex",
+    "gpt-6.1-terra",
+    "max",
+  ],
+  [
+    "claude",
+    "claude-opus-5-5",
+    "high",
+    "anthropic",
+    "claude-sonnet-5-5",
+    "high",
+  ],
+  ["openai", "gpt-6-astra", "medium", "openai-codex", "gpt-6.1-terra", "low"],
+  ["google", "gemini-3.5-pro", "high", "google", "gemini-3.5-pro", "high"],
+  ["qwen", "qwen3.7-max", "high", "qwen", "qwen3.7-max", "high"],
+  ["xai", "grok-4", "high", "xai", "grok-4", "high"],
+  [
+    "groq",
+    "llama-3.3-70b-versatile",
+    "high",
+    "groq",
+    "llama-3.3-70b-versatile",
+    "high",
+  ],
+])(
+  "an unpinned chat uses configured %s/%s at %s for routine creation",
+  async (
+    provider,
+    model,
+    effort,
+    expectedProvider,
+    expectedModel,
+    expectedEffort,
+  ) => {
+    await saveConfig(vfs, root, { provider, model, effort });
+    const result = await save(BASE);
+    expect(result.status).toBe(201);
+    expect((await onDisk())[0]).toMatchObject({
+      provider: expectedProvider,
+      model: expectedModel,
+      effort: expectedEffort,
+    });
+    expect(events).toEqual([{ type: "RoutinesChanged", agentPath: agent.id }]);
+  },
+);
+
+test.each(["qwen", "xai", "groq"])(
+  "a turn pinned to %s can create a routine",
+  async (provider) => {
+    expect((await save(BASE, { pin: { provider } })).status).toBe(201);
+    expect((await onDisk())[0]?.provider).toBe(provider);
+  },
+);
+
+test("an explicit typo provider is refused without saving or emitting", async () => {
+  const response = await save({ ...BASE, provider: "anthorpic" });
+  expect(response).toMatchObject({
+    status: 400,
+    body: { error: "unknown provider: anthorpic" },
+  });
+  expect(await onDisk()).toEqual([]);
+  expect(events).toEqual([]);
+});
+
+test.each([
+  ["anthropic", "claude-opus-5-5"],
+  ["openai-codex", "gpt-6-astra"],
+])(
+  "an explicit model wins over the configured %s routine default",
+  async (provider, model) => {
+    await saveConfig(vfs, root, { provider, model, effort: "high" });
+    expect((await save({ ...BASE, model })).status).toBe(201);
+    expect((await onDisk())[0]).toMatchObject({
+      provider,
+      model,
+      effort: "high",
+    });
+  },
+);
+
+test("an explicit provider or turn pin takes precedence over the configured agent", async () => {
+  await saveConfig(vfs, root, {
+    provider: "google",
+    model: "gemini-3.5-pro",
+    effort: "high",
+  });
+  await save(BASE, {
+    pin: { provider: "anthropic", model: "claude-opus-5-5", effort: "medium" },
+  });
+  await save({ ...BASE, provider: "openai-codex" });
+  expect(await onDisk()).toMatchObject([
+    { provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium" },
+    { provider: "openai-codex", model: "gpt-6.1-terra", effort: "low" },
+  ]);
+});
+
+test("configured defaults never re-pin an existing routine on update", async () => {
+  await save({
+    ...BASE,
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "high",
+  });
+  await save(BASE);
+  const originals = await onDisk();
+  await saveConfig(vfs, root, {
+    provider: "openai-codex",
+    model: "gpt-6-astra",
+    effort: "xhigh",
+  });
+  for (const original of originals) {
+    expect(
+      (await save({ id: original.id, prompt: "Only unread" })).status,
+    ).toBe(200);
+  }
+  expect(await onDisk()).toMatchObject(
+    originals.map(({ provider, model, effort }) => ({
+      provider,
+      model,
+      effort,
+      prompt: "Only unread",
+    })),
+  );
+});
+
+test("UI creation without a provider stays unpinned despite the configured agent", async () => {
+  await saveConfig(vfs, root, {
+    provider: "anthropic",
+    model: "claude-opus-5-5",
+    effort: "high",
+  });
+  const result = await createRoutineChecked(vfs, root, ws.id, BASE, {
+    triggersEnabled: false,
+    nowIso: "2026-01-01T00:00:00Z",
+  });
+  expect(result).toMatchObject({
+    routine: { provider: null, model: null, effort: null },
+  });
 });

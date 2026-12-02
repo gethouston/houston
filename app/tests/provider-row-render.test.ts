@@ -1,5 +1,5 @@
 import { doesNotMatch, match } from "node:assert";
-import { it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { createInstance } from "i18next";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,8 +13,8 @@ import type {
 } from "../src/lib/ai-hub/catalog-types.ts";
 import type { ProviderInfo } from "../src/lib/providers.ts";
 import aiHub from "../src/locales/es/ai-hub.json" with { type: "json" };
+import { snapshotGlobals } from "./support/restore-globals.ts";
 
-Object.assign(globalThis, { React });
 const { createElement } = React;
 
 const provider: ProviderInfo = {
@@ -68,33 +68,41 @@ const catalog: HubCatalog = {
   offerCount: 18,
 };
 
-it("both provider browse layouts show model counts without a trailing separator", async () => {
-  const i18n = createInstance();
-  await i18n.init({ lng: "es", resources: { es: { aiHub } } });
-  const views = [
-    createElement(ProvidersPane, {
-      providers: [provider],
-      connections,
-      catalog,
-      onOpen: () => {},
-    }),
-    createElement(ProviderRow, {
-      provider,
-      modelCount: 18,
-      description: "",
-      connection: "disconnected",
-      connecting: false,
-      signingOut: false,
-      onConnect: () => {},
-      onCancel: () => {},
-      onSignOut: () => {},
-    }),
-  ];
-  for (const view of views) {
-    const html = renderToStaticMarkup(
-      createElement(I18nextProvider, { i18n }, view),
-    );
-    match(html, /18 modelos/);
-    doesNotMatch(html, / · /);
-  }
+describe("provider browse rows", () => {
+  let restoreGlobals: () => void;
+  before(() => {
+    restoreGlobals = snapshotGlobals(["React"]);
+    Object.assign(globalThis, { React });
+  });
+  after(() => restoreGlobals());
+  it("both provider browse layouts show model counts without a trailing separator", async () => {
+    const i18n = createInstance();
+    await i18n.init({ lng: "es", resources: { es: { aiHub } } });
+    const views = [
+      createElement(ProvidersPane, {
+        providers: [provider],
+        connections,
+        catalog,
+        onOpen: () => {},
+      }),
+      createElement(ProviderRow, {
+        provider,
+        modelCount: 18,
+        description: "",
+        connection: "disconnected",
+        connecting: false,
+        signingOut: false,
+        onConnect: () => {},
+        onCancel: () => {},
+        onSignOut: () => {},
+      }),
+    ];
+    for (const view of views) {
+      const html = renderToStaticMarkup(
+        createElement(I18nextProvider, { i18n }, view),
+      );
+      match(html, /18 modelos/);
+      doesNotMatch(html, / · /);
+    }
+  });
 });

@@ -51,6 +51,10 @@
       "types": "./src/model-display-names.ts",
       "import": "./src/model-display-names.ts"
     },
+    "./provider-model-display": {
+      "types": "./src/provider-model-display.ts",
+      "import": "./src/provider-model-display.ts"
+    },
     "./model-humanized-name": {
       "types": "./src/model-humanized-name.ts",
       "import": "./src/model-humanized-name.ts"
@@ -59,13 +63,29 @@
       "types": "./src/provider-default-models.ts",
       "import": "./src/provider-default-models.ts"
     },
+    "./provider-valid-models": {
+      "types": "./src/provider-valid-models.ts",
+      "import": "./src/provider-valid-models.ts"
+    },
     "./provider-visibility": {
       "types": "./src/provider-visibility.ts",
       "import": "./src/provider-visibility.ts"
     },
+    "./minimax-retired": {
+      "types": "./src/minimax-retired.ts",
+      "import": "./src/minimax-retired.ts"
+    },
     "./model-aliases": {
       "types": "./src/model-aliases.ts",
       "import": "./src/model-aliases.ts"
+    },
+    "./model-aliases-gateways": {
+      "types": "./src/model-aliases-gateways.ts",
+      "import": "./src/model-aliases-gateways.ts"
+    },
+    "./canonical-model-id": {
+      "types": "./src/canonical-model-id.ts",
+      "import": "./src/canonical-model-id.ts"
     },
     "./agent-color-ids": {
       "types": "./src/agent-color-ids.ts",

@@ -2,6 +2,7 @@ import { AUTO_CONTINUE_MARKER, encodeHeartbeat } from "@houston/protocol";
 import type { ChatMessage } from "@houston/runtime-client";
 import { describe, expect, it } from "vitest";
 import { historyToFeed } from "./history";
+import { SANDBOX_LOST_MESSAGE } from "./turn-notices";
 
 describe("historyToFeed", () => {
   it("replays structured mission receipts from persisted tool calls", () => {
@@ -125,6 +126,134 @@ describe("historyToFeed", () => {
     });
     // A reload shows the user everything they said, on both sides of the line.
     expect(feed.filter((f) => f.feed_type === "user_message")).toHaveLength(3);
+  });
+
+  describe("a compaction summary", () => {
+    const SUMMARY =
+      "You are the Permit coordinator AI Employee. The workspace is /Users/x/workspaces/Personal/Permit coordinator.";
+    const shown = (feed: ReturnType<typeof historyToFeed>) =>
+      JSON.stringify(feed.filter((f) => f.feed_type !== "context_compacted"));
+
+    it("shows only the divider, then the turn's own reply", () => {
+      const feed = historyToFeed([
+        {
+          role: "user",
+          content: "Which is best for a rainy day?",
+          ts: 1,
+          turnId: "t2",
+        },
+        {
+          role: "assistant",
+          content: SUMMARY,
+          ts: 2,
+          turnId: "t2",
+          compaction: { trigger: "proactive", pre_tokens: 22_133 },
+          compactionSummary: true,
+        },
+        {
+          role: "assistant",
+          content: "The process workshop is the best rainy-day pick.",
+          ts: 3,
+          turnId: "t2",
+          usage: { context_tokens: 20_909, output_tokens: 2, cached_tokens: 0 },
+        },
+      ]);
+      expect(
+        feed.filter((f) => f.feed_type === "context_compacted"),
+      ).toHaveLength(1);
+      expect(shown(feed)).not.toContain("Permit coordinator AI Employee");
+      expect(shown(feed)).toContain(
+        "The process workshop is the best rainy-day pick.",
+      );
+    });
+
+    it("hides a summary stored before summaries were flagged", () => {
+      // Cloud chats keep these on disk and no boot migration reaches them.
+      const feed = historyToFeed([
+        {
+          role: "assistant",
+          content: SUMMARY,
+          ts: 2,
+          turnId: "t2",
+          compaction: { trigger: "proactive", pre_tokens: 22_133 },
+        },
+        {
+          role: "assistant",
+          content: "The process workshop is the best rainy-day pick.",
+          ts: 3,
+          turnId: "t2",
+          usage: { context_tokens: 20_909, output_tokens: 2, cached_tokens: 0 },
+        },
+      ]);
+      expect(shown(feed)).not.toContain("Permit coordinator AI Employee");
+      expect(shown(feed)).toContain(
+        "The process workshop is the best rainy-day pick.",
+      );
+    });
+
+    it("hides an unflagged summary no turn claimed", () => {
+      const feed = historyToFeed([
+        {
+          role: "assistant",
+          content: SUMMARY,
+          ts: 2,
+          compaction: { trigger: "native" },
+        },
+      ]);
+      expect(shown(feed)).not.toContain("Permit coordinator AI Employee");
+    });
+
+    it("still shows a stopped cloud reply that carries the turn's compaction", () => {
+      // The sandbox path stores a stopped Claude reply with the claimed
+      // compaction and no usage; it is the turn's last record, so it shows.
+      const feed = historyToFeed([
+        {
+          role: "assistant",
+          content: "Here are the first two ideas before you stopped me.",
+          ts: 3,
+          turnId: "t2",
+          compaction: { trigger: "proactive", pre_tokens: 22_133 },
+        },
+      ]);
+      expect(shown(feed)).toContain(
+        "Here are the first two ideas before you stopped me.",
+      );
+    });
+
+    it("leaves /compact with only its divider", () => {
+      const feed = historyToFeed([
+        {
+          role: "assistant",
+          content: SUMMARY,
+          ts: 2,
+          turnId: "t3",
+          compaction: { trigger: "manual", pre_tokens: 900 },
+          compactionSummary: true,
+        },
+      ]);
+      expect(
+        feed.find((f) => f.feed_type === "context_compacted")?.data,
+      ).toEqual({
+        trigger: "manual",
+        pre_tokens: 900,
+      });
+      expect(shown(feed)).not.toContain("Permit coordinator AI Employee");
+    });
+
+    it("still shows a reply that compacted before it answered", () => {
+      // pi records a proactive compaction on the turn's own reply.
+      const feed = historyToFeed([
+        {
+          role: "assistant",
+          content: "Here are two more lunch ideas.",
+          ts: 2,
+          turnId: "t2",
+          compaction: { trigger: "proactive", pre_tokens: 14_810 },
+          usage: { context_tokens: 9_000, output_tokens: 40, cached_tokens: 0 },
+        },
+      ]);
+      expect(shown(feed)).toContain("Here are two more lunch ideas.");
+    });
   });
 
   it("replays a manual compaction with its trigger intact", () => {
@@ -401,6 +530,41 @@ describe("historyToFeed", () => {
         turnId: "t-1",
       },
     ]);
+  });
+
+  it("replays the lost-sandbox line for a pooled turn whose sandbox died", () => {
+    const feed = historyToFeed([
+      { role: "user", content: "export it", ts: 1, turnId: "t-1" },
+      {
+        role: "assistant",
+        content: "",
+        ts: 2,
+        turnId: "t-1",
+        interrupted: { cause: "sandbox_lost" },
+      },
+    ]);
+    expect(feed.at(-1)).toEqual({
+      feed_type: "system_message",
+      data: SANDBOX_LOST_MESSAGE,
+      notice: "sandbox_lost",
+      ts: 2,
+      turnId: "t-1",
+    });
+    expect(SANDBOX_LOST_MESSAGE).not.toMatch(/continue/i);
+  });
+
+  it("replays an unknown interruption cause as the restart line", () => {
+    const feed = historyToFeed([
+      { role: "user", content: "export it", ts: 1, turnId: "t-1" },
+      {
+        role: "assistant",
+        content: "",
+        ts: 2,
+        turnId: "t-1",
+        interrupted: JSON.parse('{"cause":"drain_deadline"}'),
+      },
+    ]);
+    expect(feed.at(-1)).toMatchObject({ notice: "engine_restart" });
   });
 
   it("omits the stop line for a turn that ran to completion (no regression)", () => {

@@ -7,6 +7,7 @@ import {
   startHydrate,
 } from "@houston/runtime-client/object-sync";
 import { turnArchiveLoader } from "./turn-archive-fetch";
+import { createDeferredGate } from "./turn-deferred-gate";
 import { watchDeferredFiles } from "./turn-deferred-watch";
 import { startLazyTurnFilesystem } from "./turn-filesystem-lazy";
 import type {
@@ -97,11 +98,14 @@ export async function startTurnFilesystem(
     };
   }
   let layout: TurnLayout | undefined;
+  const gate = opts.defer ? createDeferredGate(storeRoot) : undefined;
   try {
     const started = await startHydrate(opts.store, opts.prefix, storeRoot, {
+      ...gate?.hooks,
       ...(maxBytes !== undefined ? { maxBytes } : {}),
       excludes,
       keepMergeBase: true,
+      ...(opts.listing ? { listing: opts.listing } : {}),
       ...(opts.filter ? { filter: opts.filter } : {}),
       ...(opts.capListed ? { capListed: true } : {}),
       ...(opts.defer ? { defer: opts.defer } : {}),
@@ -140,7 +144,12 @@ export async function startTurnFilesystem(
     }
     if (opts.timings) opts.timings.t_startup_files = performance.now();
     const watched = opts.defer
-      ? watchDeferredFiles(started.deferred, started.abort, opts.timings)
+      ? watchDeferredFiles(
+          started.deferred,
+          started.abort,
+          opts.timings,
+          gate && { gate, started },
+        )
       : undefined;
     const workspaceReady = watched?.workspaceReady;
     const filesystem: TurnFilesystem = {
@@ -150,6 +159,7 @@ export async function startTurnFilesystem(
       vfs: new FsVfs(storeRoot),
       listedObjects: started.listed.rels.length,
       skippedObjects: started.skippedObjects,
+      startupLoad: { objects: 0, bytes: 0 },
       generationAware: started.listed.generationAware,
       immediateWrites: new Set(),
       ...(watched ? watched : {}),
@@ -163,7 +173,7 @@ export async function startTurnFilesystem(
       }),
     };
     const hydrated = started.done.then(
-      () => filesystem,
+      () => Object.assign(filesystem, { startupLoad: started.startupLoad() }),
       (error: unknown) => {
         throw turnHydrationError(error);
       },

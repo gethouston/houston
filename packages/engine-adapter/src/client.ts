@@ -38,6 +38,7 @@ import { ChatControlsMixin } from "./client/chat-controls-mixin";
 import { ChatHistoryMixin } from "./client/chat-history-mixin";
 import { ChatPrewarmMixin } from "./client/chat-prewarm-mixin";
 import { ChatSendMixin } from "./client/chat-send-mixin";
+import { CitationsMixin } from "./client/citations-mixin";
 import { ConfigPrefsMixin } from "./client/config-prefs-mixin";
 import type { HoustonClientOptions } from "./client/context";
 import { CustomIntegrationsMixin } from "./client/custom-integrations-mixin";
@@ -51,6 +52,7 @@ import type { BaseCtor } from "./client/mixin";
 import { OrgsMixin } from "./client/orgs-mixin";
 import { PlanMixin } from "./client/plan-mixin";
 import { PortableMixin } from "./client/portable-mixin";
+import { ProjectFileUploadsMixin } from "./client/project-file-uploads-mixin";
 import { ProjectFilesMixin } from "./client/project-files-mixin";
 import { ProviderCredentialsMixin } from "./client/provider-credentials-mixin";
 import { ProviderLoginMixin } from "./client/provider-login-mixin";
@@ -100,6 +102,8 @@ export const MIXINS = [
   RoutinesMixin,
   SharedSkillsMixin,
   ProjectFilesMixin,
+  ProjectFileUploadsMixin,
+  CitationsMixin,
   AgentFilesMixin,
   ActivitiesMixin,
   ConfigPrefsMixin,
@@ -113,9 +117,7 @@ export const MIXINS = [
 
 /** The classic union→intersection fold. */
 type UnionToIntersection<U> = (
-  U extends unknown
-    ? (x: U) => void
-    : never
+  U extends unknown ? (x: U) => void : never
 ) extends (x: infer I) => void
   ? I
   : never;
@@ -137,8 +139,6 @@ type ComposedClient = UnionToIntersection<
 const Composed = MIXINS.reduce<BaseCtor>(
   (Base, mixin) => mixin(Base),
   HoustonClientBase,
-) as new (
-  opts: HoustonClientOptions,
-) => ComposedClient;
+) as new (opts: HoustonClientOptions) => ComposedClient;
 
 export class HoustonClient extends Composed {}

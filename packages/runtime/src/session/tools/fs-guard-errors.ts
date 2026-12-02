@@ -74,23 +74,41 @@ export class RoutineWriteDeniedError extends ProtectedWriteDeniedError {
 export class SharedSkillReadOnlyError extends ProtectedWriteDeniedError {
   constructor() {
     super(
-      "Shared skills belong to the whole team and cannot be changed from this conversation. Use the skill as it is.",
+      "Shared skills cannot be changed from this conversation. Use the skill as it is. If it needs a change, tell the person it can be edited on the Skills page, where a team's owners and admins edit shared skills.",
     );
     this.name = "SharedSkillReadOnlyError";
   }
 }
 
-/**
- * A write into a folder the runtime may only read: the attachments people send
- * the coordinator. They are the person's own material, kept as it arrived, and
- * a prompt injection riding one attachment must not be able to rewrite the
- * next, so the model is told to use them as they are.
- */
-export class AttachmentReadOnlyError extends ProtectedWriteDeniedError {
+export class AgentSettingsWriteDeniedError extends ProtectedWriteDeniedError {
   constructor() {
     super(
-      "What people send you is kept exactly as it arrived and cannot be changed or replaced. Read it as it is, and save anything worth keeping to your memory instead.",
+      "Your settings, such as your name and the AI model you work with, cannot be changed from this conversation. If they need a change, tell the person they can change them in your settings in the app.",
     );
-    this.name = "AttachmentReadOnlyError";
+    this.name = "AgentSettingsWriteDeniedError";
+  }
+}
+
+export class UnsavedWriteError extends ProtectedWriteDeniedError {
+  constructor(path: string) {
+    super(
+      `Houston manages this file itself, so a change made from this conversation would not be kept: ${path}. To keep notes or state of your own, write them to a file or folder of your own, for example .houston/state.json or .houston/state/.`,
+    );
+    this.name = "UnsavedWriteError";
+  }
+}
+
+/**
+ * A write into a folder the runtime may only read: the attachments people send
+ * the coordinator, and the full text of its own oversized tool results. Both
+ * are kept as they arrived, and a prompt injection riding one file must not be
+ * able to rewrite the next, so the model is told to use them as they are.
+ */
+export class ReadOnlyFolderError extends ProtectedWriteDeniedError {
+  constructor() {
+    super(
+      "This folder is kept exactly as it arrived: what people send you, and the full text of your earlier tool results. Nothing in it can be changed or replaced. Read it as it is, and save anything worth keeping to your memory instead.",
+    );
+    this.name = "ReadOnlyFolderError";
   }
 }

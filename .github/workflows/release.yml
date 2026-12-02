@@ -678,10 +678,14 @@ jobs:
             exit 1
           fi
           echo "Claude Agent SDK version pinned by packages/runtime: $SDK_VER"
+          # The pin was reviewed when it landed. Without the age override, the
+          # 7-day hold in pnpm-workspace.yaml fails a release in the week after an
+          # SDK bump, since `pnpm add` re-checks age even for a locked version.
           pnpm add -w \
             "@anthropic-ai/claude-agent-sdk-darwin-arm64@$SDK_VER" \
             "@anthropic-ai/claude-agent-sdk-darwin-x64@$SDK_VER" \
-            --force
+            --force \
+            --config.minimum-release-age=0
           # `pnpm add -w` rewrites the root package.json + pnpm-lock.yaml, both
           # of which are host-sidecar freshness-guard inputs (build.rs
           # SIDECAR_INPUT_PATHS). The edit only needs to land the two platform
@@ -1189,7 +1193,9 @@ jobs:
 
           mv "$REBUILT" "${ARTIFACT_TAR}"
           rm -f "${ARTIFACT_SIG}"
-          app/node_modules/.bin/tauri signer sign "${ARTIFACT_TAR}"
+          # --app-version binds the signature to the release, as `tauri build`
+          # does for the bundles it signs itself.
+          app/node_modules/.bin/tauri signer sign --app-version "$(jq -r .version app/package.json)" "${ARTIFACT_TAR}"
           node scripts/ci/verify-updater-signature.mjs \
             "${ARTIFACT_TAR}" "${ARTIFACT_SIG}" app/src-tauri/tauri.conf.json
 
@@ -1984,7 +1990,7 @@ jobs:
 
       # Keep tauri's OWN updater-artifact emission off — not because Linux is
       # unsigned (it isn't, anymore), but because the signature tauri would
-      # emit here covers the WRONG bytes: the "Restore Bun host sidecar" step
+      # emit here covers the WRONG bytes: the "Restore Bun binaries" step
       # below rebuilds the AppImage after packaging, so the updater `.sig` is
       # minted manually AFTER the repair (see "Updater-sign the repaired
       # AppImage"). Without this flip `tauri build` also dies when
@@ -2061,10 +2067,11 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
 
       # linuxdeploy adds a RUNPATH to every dynamic ELF with patchelf. Bun's
-      # standalone executable has an appended JS payload, and that mutation
-      # makes the packaged host segfault before its listening banner. Rebuild
-      # the AppImage from its extracted tree with the pristine sidecar restored.
-      - name: Restore Bun host sidecar after AppImage packaging
+      # standalone executables carry an appended JS payload, and that mutation
+      # makes both the packaged host and the bundled `claude` segfault on
+      # start. Rebuild the AppImage from its extracted tree with both pristine
+      # binaries restored.
+      - name: Restore Bun binaries after AppImage packaging
         run: |
           set -euo pipefail
           BUNDLE="target/x86_64-unknown-linux-gnu/release/bundle/appimage"
@@ -2072,7 +2079,8 @@ jobs:
           test -f "$APPIMAGE" || { echo "::error::AppImage missing before sidecar repair"; exit 1; }
           scripts/ci/repair-linux-appimage-sidecar.sh \
             "$APPIMAGE" \
-            target/host-sidecar/houston-host-x86_64-unknown-linux-gnu
+            target/host-sidecar/houston-host-x86_64-unknown-linux-gnu \
+            target/host-sidecar/claude-x86_64-unknown-linux-gnu
 
       - name: Locate Linux artifact
         id: artifacts-linux
@@ -2106,7 +2114,7 @@ jobs:
         run: |
           set -euo pipefail
           APPIMAGE="${ARTIFACT_APPIMAGE}"
-          (cd app && pnpm tauri signer sign "$GITHUB_WORKSPACE/$APPIMAGE")
+          (cd app && pnpm tauri signer sign --app-version "$(jq -r .version package.json)" "$GITHUB_WORKSPACE/$APPIMAGE")
           test -s "$APPIMAGE.sig" \
             || { echo "::error::updater signature missing for $APPIMAGE"; exit 1; }
           echo "  sig: $APPIMAGE.sig"

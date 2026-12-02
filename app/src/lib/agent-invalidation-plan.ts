@@ -52,6 +52,7 @@ export function planInvalidation(
       break;
     case "FilesChanged":
       plan.invalidate.push(queryKeys.files(ev.data.agent_path));
+      plan.invalidate.push(queryKeys.filePreviewPdfs(ev.data.agent_path));
       break;
     case "ConfigChanged":
       plan.invalidate.push(queryKeys.config(ev.data.agent_path));
@@ -104,6 +105,11 @@ export function planInvalidation(
     // One briefing document per person, whatever space is open.
     case "HeartbeatChanged":
       plan.invalidate.push(queryKeys.heartbeat());
+      break;
+    // No open-workspace check: locale and next-step suggestions are the
+    // person's in every space, and refetching a per-space key is harmless.
+    case "PreferencesChanged":
+      plan.invalidate.push(queryKeys.preferences());
       break;
     // SessionStatus triggers activity invalidation (agent finished → status).
     case "SessionStatus":

@@ -48,25 +48,38 @@ export {
   type AgentsModule,
   type AgentsViewModel,
   type AgentsWrites,
+  firstDayAccountBlocked,
   firstDayRefusal,
   type InstalledConfig,
   isAgentNameReserved,
   isAgentNameTaken,
   isFirstDayNoProvider,
   isFirstDayNotPending,
+  isFirstDayProviderUnavailable,
   type WireAgent,
 } from "./modules/agents";
 // ===== Files module contract ===========================================
 export {
+  type BlobUpload,
   FilesCommand,
   type FilesCommandType,
   FilesHttpError,
   type FilesModule,
   type FileUpload,
+  isOutsideWorkspaceRefusal,
   isUploadInterruptedError,
   type ProjectFile,
+  type ResumableUploadOptions,
+  type UploadBatchOptions,
+  type UploadEntry,
+  type UploadInput,
   UploadInterruptedError,
+  type UploadOptions,
+  type UploadProgress,
+  UploadRefusalError,
   type UploadRoute,
+  UploadSessionsUnavailableError,
+  UploadTransferError,
 } from "./modules/files";
 // ===== Integrations module contract ====================================
 export {

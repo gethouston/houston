@@ -17,8 +17,8 @@
     "test:e2e:webkit": "playwright test --config playwright.webkit.config.ts --fail-on-flaky-tests",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
-    "test:visual": "tsx e2e/support/run-locked.ts playwright test --project visual --fail-on-flaky-tests --workers=2",
-    "test:visual:update": "tsx e2e/support/run-locked.ts playwright test --project visual --update-snapshots --workers=2",
+    "test:visual": "tsx e2e/support/run-locked.ts playwright test --project visual --fail-on-flaky-tests --workers=3",
+    "test:visual:update": "tsx e2e/support/run-locked.ts playwright test --project visual --update-snapshots --workers=3",
     "fake-host": "pnpm --filter @houston/fake-host start",
     "check-shims": "node ../../scripts/check-desktop-native.mjs"
   },
@@ -30,6 +30,7 @@
     "@houston-ai/core": "workspace:*",
     "@houston-ai/events": "workspace:*",
     "@houston-ai/layout": "workspace:*",
+    "@houston-ai/pdf": "workspace:*",
     "@houston-ai/review": "workspace:*",
     "@houston-ai/routines": "workspace:*",
     "@houston-ai/skills": "workspace:*",
@@ -61,7 +62,7 @@
   },
   "devDependencies": {
     "@houston/fake-host": "workspace:*",
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.64.0",
     "@tailwindcss/vite": "4.3.2",
     "@types/node": "22.20.0",
     "@types/react": "19.2.17",
@@ -71,7 +72,7 @@
     "tailwindcss": "4.3.2",
     "tsx": "4.23.0",
     "typescript": "6.0.3",
-    "vite": "6.4.4",
+    "vite": "6.4.5",
     "vitest": "4.1.12"
   }
 }

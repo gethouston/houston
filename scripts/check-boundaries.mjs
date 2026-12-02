@@ -171,6 +171,7 @@ const ENGINE_CLIENT_OWNERS = new Set([
   "app/src/lib/conversation-import-facade.ts",
   "app/src/lib/delegation-facade.ts",
   "app/src/lib/agents-facade.ts",
+  "app/src/lib/citations-facade.ts",
   "app/src/lib/conversations-facade.ts",
   "app/src/lib/composer-prewarm-facade.ts",
   "app/src/lib/browser-live-facade.ts",
@@ -230,7 +231,7 @@ function walk(dir) {
       // exactly like a *.test.ts file. Convention: *-harness, *.test-helper,
       // *.fixture, *.mock. Documented in BOUNDARY.md.
       !/[.-](harness|test-helper|fixture|mock)\.[jt]sx?$/.test(entry) &&
-      !/\.d\.ts$/.test(entry)
+      !entry.endsWith(".d.ts")
     ) {
       out.push(full);
     }
