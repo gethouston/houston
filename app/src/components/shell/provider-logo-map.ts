@@ -18,7 +18,8 @@ import { BRAND_ALIASES } from "../../lib/providers/brand-aliases.ts";
  * via its per-provider logo endpoint (models.dev/logos/<id>.svg) — we ship NO
  * hand-approximated glyphs, since an inexact mark reads as a wrong logo.
  * Off-endpoint sourcing, same rule: `meta` carries models.dev's `llama` art,
- * `qwen` its `alibaba` art, and `opencode` the official O mark from
+ * `qwen` its `alibaba` art, `radius` its official favicon from radius.earendil.com,
+ * and `opencode` the official O mark from
  * opencode.ai/brand — real marks under different ids, never approximations. An
  * id with no real mark anywhere falls back to the polished monogram.
  *
@@ -27,6 +28,8 @@ import { BRAND_ALIASES } from "../../lib/providers/brand-aliases.ts";
  * `lib/providers/brand-aliases.ts`, the table the NAME path reads too.
  */
 export type BrandKey =
+  | "baseten"
+  | "radius"
   | "anthropic"
   | "cohere"
   | "meta"
@@ -59,6 +62,8 @@ export type BrandKey =
   | "azure-openai-responses";
 
 export const BRAND_KEYS: ReadonlySet<BrandKey> = new Set([
+  "baseten",
+  "radius",
   "anthropic",
   "cohere",
   "meta",

@@ -558,3 +558,40 @@ describe("buildProcessHeader", () => {
     });
   });
 });
+
+it("uses localized tool and repeat copy in the collapsed header", () => {
+  const header = buildProcessHeader({
+    isActive: true,
+    segments: [seg([{ name: "edit" }, { name: "edit" }])],
+    labels: {
+      toolLabels: { edit: "Editando archivo" },
+      repeatLabel: (label, count) => `${label} (${count} veces)`,
+    },
+  });
+  deepStrictEqual(header, {
+    kind: "tool",
+    label: "Editando archivo (2 veces)",
+    toolName: "edit",
+  });
+});
+
+it("localizes classified browser and Python activity", () => {
+  for (const command of ["curl https://example.com", "python task.py"]) {
+    const header = buildProcessHeader({
+      isActive: true,
+      segments: [seg([{ name: "bash", input: { command } }])],
+      labels: {
+        activityLabel: (activity) =>
+          activity.kind === "web"
+            ? "Navegando por la web"
+            : "Ejecutando Python",
+      },
+    });
+    if (header.kind !== "activity")
+      throw new Error("Expected an activity label");
+    strictEqual(
+      header.label,
+      command.startsWith("curl") ? "Navegando por la web" : "Ejecutando Python",
+    );
+  }
+});

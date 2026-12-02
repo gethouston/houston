@@ -182,3 +182,19 @@ describe("hasQuestionStep", () => {
     );
   });
 });
+
+it("the first-day question's Skip resumes with localized skip copy", () => {
+  const message = interactionReplyMessage({
+    steps: [
+      { kind: "question", id: "q1", question: "Which one first?", options: [] },
+    ],
+    answers: [],
+    outcomes: createInteractionOutcomes(),
+    hasQuestionSteps: true,
+    t,
+  });
+  deepStrictEqual(bodyLines(message), [
+    "chat:interaction.skippedQuestionsLine",
+  ]);
+  strictEqual(message.includes('"lines":[]'), false);
+});

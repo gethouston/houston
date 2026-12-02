@@ -53,6 +53,9 @@ describe("providerDescription", () => {
 
   it("covers every provider id the Providers tab surfaces", () => {
     const ids = [
+      "baseten",
+      "meta",
+      "radius",
       "anthropic",
       "openai",
       "google",

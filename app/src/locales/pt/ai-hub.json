@@ -134,6 +134,15 @@
     },
     "xiaomi": {
       "description": "Modelos MiMo da Xiaomi: rápidos, acessíveis e feitos para o trabalho com funcionários de IA."
+    },
+    "baseten": {
+      "description": "Modelos abertos hospedados na Baseten."
+    },
+    "meta": {
+      "description": "Modelos da Meta."
+    },
+    "radius": {
+      "description": "Vários modelos com uma conta do Radius."
     }
   },
   "toast": {},
@@ -158,5 +167,40 @@
     "reconnect": "Entre novamente para ver o uso desta conta.",
     "error": "Não foi possível carregar o uso. Tente de novo em instantes.",
     "staleReading": "Não foi possível atualizar o uso. Mostrando a leitura de {{when}}."
+  },
+  "providerRows": {
+    "openai": "Sua assinatura do ChatGPT",
+    "anthropic": "Sua assinatura do Claude",
+    "github-copilot": "Sua assinatura do GitHub Copilot",
+    "opencode": "Pague pelo uso",
+    "opencode-go": "US$ 10 por mês",
+    "openrouter": "Modelos grátis, depois pague pelo uso",
+    "deepseek": "Pague pelo uso na sua conta de DeepSeek",
+    "google": "Plano gratuito na sua conta do Google",
+    "amazon-bedrock": "Pague pelo uso na sua conta de AWS",
+    "minimax": "Assinatura do Coding Plan com a chave de API do plano ou pague pelo uso",
+    "groq": "Plano gratuito, depois pague pelo uso",
+    "cerebras": "Plano gratuito, depois pague pelo uso",
+    "huggingface": "Créditos mensais grátis, depois pague pelo uso",
+    "mistral": "Plano gratuito, depois pague pelo uso",
+    "xai": "Pague pelo uso na sua conta de xAI",
+    "zai": "Pague pelo uso na sua conta de Z.ai",
+    "nvidia": "Créditos grátis, depois pague pelo uso",
+    "qwen": "Cota grátis, depois pague pelo uso",
+    "qwen-token-plan": "Requer um plano de tokens para equipes comprado",
+    "qwen-token-plan-individual": "Requer um plano de tokens individual comprado",
+    "google-vertex": "Pague pelo uso na sua conta de Google Cloud",
+    "fireworks": "Pague pelo uso",
+    "together": "Pague pelo uso",
+    "moonshotai": "Pague pelo uso",
+    "zai-coding-cn": "Seu plano do GLM Coding",
+    "azure-openai-responses": "Pague pelo uso na sua conta de Azure",
+    "vercel-ai-gateway": "Pague pelo uso na sua conta de Vercel",
+    "xiaomi": "Pague pelo uso",
+    "openai-compatible": "Modelos locais com Ollama, LM Studio ou vLLM.",
+    "zai-coding": "Assinatura de programação GLM da Z.ai.",
+    "baseten": "Modelos abertos hospedados na Baseten.",
+    "meta": "Modelos da Meta.",
+    "radius": "Vários modelos com uma conta do Radius."
   }
 }

@@ -1,5 +1,4 @@
-import type { ChatInteractionAnswer } from "@houston-ai/chat";
-import { encodeAutoContinueMessage } from "./auto-continue-message.ts";
+import { encodeAutoContinue as encodeAutoContinueMessage } from "@houston/protocol/auto-continue";
 
 /**
  * The single message an interaction sequence sends when its LAST step
@@ -50,7 +49,8 @@ import { encodeAutoContinueMessage } from "./auto-continue-message.ts";
  * `t(...)` results.
  */
 export function composeInteractionReply(args: {
-  answers: ChatInteractionAnswer[];
+  answers: { question: string; answer: string }[];
+  skippedQuestionsLine: string;
   connectedNames: string[];
   /** Apps whose connect step the user skipped, in skip order. */
   skippedConnectNames: string[];
@@ -147,6 +147,8 @@ export function composeInteractionReply(args: {
     return encodeAutoContinueMessage(args.credentialedFollowup);
 
   const lines = args.answers.map((a) => `${a.question}: ${a.answer}`);
+  if (args.hasQuestionSteps && args.answers.length === 0)
+    lines.push(args.skippedQuestionsLine);
   if (args.signedIn) lines.push(args.signedInLine);
   if (args.signinSkipped) lines.push(args.skippedSigninLine);
   if (args.signinDeclineText != null)

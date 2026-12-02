@@ -1,9 +1,9 @@
+import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import type {
   ChatInteractionAnswer,
   ChatInteractionStep,
 } from "@houston-ai/chat";
 import type { useTranslation } from "react-i18next";
-import { encodeInteractionAnswersMessage } from "../lib/interaction-answers-marker.ts";
 import {
   type ConnectOutcome,
   type CredentialOutcome,
@@ -152,6 +152,7 @@ export function interactionReplyMessage(args: {
       t("chat:interaction.handsOnSkippedLine", { screen }),
     handsOnRedirectLine: (screen, text) =>
       t("chat:interaction.handsOnRedirectLine", { screen, text }),
+    skippedQuestionsLine: t("chat:interaction.skippedQuestionsLine"),
     signedInLine: t("chat:interaction.signedInLine"),
     skippedSigninLine: t("chat:interaction.skippedSigninLine"),
     signinRedirectLine: (text) =>

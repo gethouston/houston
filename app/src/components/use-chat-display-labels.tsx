@@ -30,6 +30,23 @@ export function useChatDisplayLabels(agentId?: string): Pick<
       active: t("process.active"),
       complete: t("process.complete"),
       resolveActionBrand,
+      toolLabels: Object.fromEntries([
+        ...Object.entries(t("process.tools", { returnObjects: true })).flatMap(
+          ([name, labels]) => [
+            [name, labels.active],
+            [`${name}.done`, labels.done],
+          ],
+        ),
+        ["processing", t("process.processing")],
+      ]),
+      repeatLabel: (label: string, count: number) =>
+        t("process.repeated", { label, count }),
+      activityLabel: (
+        activity: { kind: "python" } | { kind: "web"; host?: string },
+      ) =>
+        activity.kind === "python"
+          ? t("process.python")
+          : [t("process.browsing"), activity.host].filter(Boolean).join(" · "),
     }),
     [t, resolveActionBrand],
   );

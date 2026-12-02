@@ -134,6 +134,15 @@
     },
     "xiaomi": {
       "description": "MiMo models from Xiaomi: fast, low-cost, built for AI Employees."
+    },
+    "baseten": {
+      "description": "Open models hosted on Baseten."
+    },
+    "meta": {
+      "description": "Models from Meta."
+    },
+    "radius": {
+      "description": "Many models through one Radius account."
     }
   },
   "toast": {},
@@ -158,5 +167,40 @@
     "reconnect": "Sign in again to see this account's usage.",
     "error": "Couldn't load usage right now. Try again in a moment.",
     "staleReading": "Couldn't refresh usage. Showing the reading from {{when}}."
+  },
+  "providerRows": {
+    "openai": "Your ChatGPT subscription",
+    "anthropic": "Your Claude subscription",
+    "github-copilot": "Your GitHub Copilot subscription",
+    "opencode": "Pay as you go",
+    "opencode-go": "$10 / month",
+    "openrouter": "Free models, then pay as you go",
+    "deepseek": "Pay-as-you-go on your DeepSeek account",
+    "google": "Free tier on your Google account",
+    "amazon-bedrock": "Pay-as-you-go on your AWS account",
+    "minimax": "Coding Plan subscription (paste that plan's API key) or pay-as-you-go",
+    "groq": "Free tier, then pay as you go",
+    "cerebras": "Free tier, then pay as you go",
+    "huggingface": "Free monthly credits, then pay as you go",
+    "mistral": "Free tier, then pay as you go",
+    "xai": "Pay-as-you-go on your xAI account",
+    "zai": "Pay-as-you-go on your Z.ai account",
+    "nvidia": "Free credits, then pay as you go",
+    "qwen": "Free quota, then pay as you go",
+    "qwen-token-plan": "Requires a purchased team token plan",
+    "qwen-token-plan-individual": "Requires a purchased personal token plan",
+    "google-vertex": "Pay-as-you-go on your Google Cloud account",
+    "fireworks": "Pay as you go",
+    "together": "Pay as you go",
+    "moonshotai": "Pay as you go",
+    "zai-coding-cn": "Your GLM Coding plan",
+    "azure-openai-responses": "Pay-as-you-go on your Azure account",
+    "vercel-ai-gateway": "Pay-as-you-go on your Vercel account",
+    "xiaomi": "Pay as you go",
+    "openai-compatible": "Local models via Ollama, LM Studio, or vLLM.",
+    "zai-coding": "GLM coding subscription from Z.ai.",
+    "baseten": "Open models hosted on Baseten.",
+    "meta": "Models from Meta.",
+    "radius": "Many models through one Radius account."
   }
 }

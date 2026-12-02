@@ -85,6 +85,7 @@ export function ChatProcessBlock({
             active={isActive}
             brand={header.brand}
             count={header.count}
+            repeatLabel={labels?.repeatLabel}
           />
         ) : header.kind === "activity" ? (
           <ChatStatusLine
@@ -144,7 +145,7 @@ export function ChatProcessBlock({
                     <ToolsAndCards
                       tools={segment.tools}
                       isStreaming={segmentActive}
-                      toolLabels={toolLabels}
+                      toolLabels={toolLabels ?? labels?.toolLabels}
                       isSpecialTool={isSpecialTool}
                       renderToolResult={renderToolResult}
                     />

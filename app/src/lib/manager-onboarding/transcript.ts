@@ -1,9 +1,10 @@
 // `.ts` extensions so the node test runner can import this module directly.
+
+import { encodeInteractionAnswers } from "@houston/sdk/turns/interaction-answers";
 import type {
   ConversationImportMessage,
   ConversationImportRequest,
 } from "@houston/wire-types";
-import { encodeInteractionAnswers } from "../interaction-answers-marker.ts";
 import { encodeTeamCard } from "./onboarding-card-markers.ts";
 import type { ScriptLine } from "./script-types.ts";
 

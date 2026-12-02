@@ -58,7 +58,10 @@ export function ProviderSwitchDialog({
   );
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        closeLabel={t("common:actions.close")}
+      >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{body}</DialogDescription>
         <RowCard

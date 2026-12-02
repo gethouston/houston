@@ -13,13 +13,13 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { ProviderConnections } from "../../hooks/use-provider-connections.ts";
 import type { HubCatalog } from "../../lib/ai-hub/catalog-types.ts";
-import { providerDescription } from "../../lib/provider-overrides.ts";
 import type { ProviderInfo } from "../../lib/providers.ts";
 import { BrandMark } from "../provider-browser/brand-mark.tsx";
 import {
   providerDescriptionKey,
   providerModels,
 } from "../provider-browser/provider-grouping.ts";
+import { providerRowDescription } from "../provider-browser/provider-row-copy.ts";
 import { LocalModelStatusPill } from "../shell/local-model-status.tsx";
 import { SpecChip } from "../spec-chip.tsx";
 import { LiveStatus } from "./hub-badges.tsx";
@@ -63,7 +63,7 @@ export function ProviderModal({
   // id resolves to.
   const description = t(
     `providers.${providerDescriptionKey(provider.id)}.description`,
-    { defaultValue: providerDescription(provider.id) },
+    { defaultValue: providerRowDescription(t, provider.id) },
   );
 
   // Local model: the bridge state + a disconnect that tears the tunnel down.

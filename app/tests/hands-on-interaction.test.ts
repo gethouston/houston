@@ -2,6 +2,7 @@ import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { HandsOnSurface, PendingInteraction } from "@houston/protocol";
+import { composeInteractionReply } from "@houston/sdk/turns/interaction-reply";
 import {
   deriveActiveInteraction,
   interactionNotificationBodyKey,
@@ -16,7 +17,6 @@ import {
   resolveHandsOnAgent,
 } from "../src/lib/hands-on-screens.ts";
 import { finalHandsOnNames } from "../src/lib/interaction-outcomes.ts";
-import { composeInteractionReply } from "../src/lib/interaction-reply.ts";
 import { resolvePlanReadyOverride } from "../src/lib/plan-ready.ts";
 import type { SurfaceGates } from "../src/lib/surface-gates-model.ts";
 

@@ -3,6 +3,12 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
+## v143 - 2026-12-02
+
+Tool activity labels, completed verbs, browser activity and repeat counts use the
+app locale. Unknown tools show a generic localized step label. Question skips
+send a readable receipt through the SDK; historical empty receipts render nothing.
+
 ## v142 - 2026-10-23
 
 A new promo-ended modal (`promo-ended-modal`) tells the billing owner whose

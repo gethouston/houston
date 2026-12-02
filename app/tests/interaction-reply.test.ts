@@ -1,18 +1,18 @@
 import { deepStrictEqual, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
+import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
+import { composeInteractionReply } from "@houston/sdk/turns/interaction-reply";
 import type { ChatInteractionAnswer } from "@houston-ai/chat";
 // Imported from source (not the barrel) so node's --experimental-strip-types
 // runner needn't resolve the package's extensionless .tsx re-exports.
 import { decodeInteractionAnswersMessage } from "../../ui/chat/src/interaction-answers-message.ts";
 import { isAutoContinueMessage } from "../src/lib/auto-continue-message.ts";
-import { encodeInteractionAnswersMessage } from "../src/lib/interaction-answers-marker.ts";
 import {
   type ConnectOutcome,
   type CredentialOutcome,
   finalConnectNames,
   finalCredentialNames,
 } from "../src/lib/interaction-outcomes.ts";
-import { composeInteractionReply } from "../src/lib/interaction-reply.ts";
 
 const answers: ChatInteractionAnswer[] = [
   { stepId: "q1", question: "To whom?", answer: "john@example.com" },
@@ -44,6 +44,8 @@ const base = {
   signinRedirectLine: (text: string) =>
     `I didn't sign in. Instead, do this: ${text}`,
   credentialedLine: (name: string) => `Added the ${name} key.`,
+  skippedQuestionsLine:
+    "Skipped these questions. Please continue without asking them again.",
   signedInLine: "Signed in to Houston.",
   skippedSigninLine: "Skipped signing in.",
   signedInFollowup: "I've signed in. Please continue.",
@@ -552,4 +554,24 @@ describe("encodeInteractionAnswersMessage", () => {
       { answer: "Skipped adding the Acme key." },
     ]);
   });
+});
+
+it("a skipped first-day question sends a readable skip receipt and instruction", () => {
+  const encoded = encodeInteractionAnswersMessage({
+    ...base,
+    hasQuestionSteps: true,
+  });
+  deepStrictEqual(decodeInteractionAnswersMessage(encoded), {
+    lines: [{ answer: base.skippedQuestionsLine }],
+  });
+  strictEqual(encoded.endsWith(base.skippedQuestionsLine), true);
+});
+
+it("a historical empty receipt is recognized instead of rendering raw markup", () => {
+  deepStrictEqual(
+    decodeInteractionAnswersMessage(
+      '<!--houston:interaction-answers {"lines":[]}-->',
+    ),
+    { lines: [] },
+  );
 });

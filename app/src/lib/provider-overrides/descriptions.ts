@@ -13,6 +13,9 @@ import { REGIONAL_SUFFIX } from "./pi-catalog-filters.ts";
  */
 export const DESCRIPTION_BY_ID: Readonly<Record<string, string>> = {
   "openai-compatible": "Local models via Ollama, LM Studio, or vLLM.",
+  baseten: "Open models hosted on Baseten.",
+  meta: "Models from Meta.",
+  radius: "Many models through one Radius account.",
   groq: "Ultra-low-latency inference on custom LPU hardware.",
   mistral: "European open-weight and frontier models.",
   xai: "Grok models from xAI.",

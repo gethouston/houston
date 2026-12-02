@@ -29,7 +29,7 @@
     "continue": "Continuar",
     "cancel": "Cancelar",
     "customize": {
-      "headline": "Dale un nombre a tu AI Employee",
+      "headline": "Dale un nombre a tu empleado de IA",
       "changeIndustry": "Cambiar industria: {{answer}}",
       "changeRole": "Cambiar rol: {{answer}}"
     },

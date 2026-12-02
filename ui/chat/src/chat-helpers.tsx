@@ -88,7 +88,9 @@ export function ToolsAndCards({
       })}
       {allDone && (
         <div className="text-sm text-ink-muted">
-          <Shimmer duration={1.5}>Processing...</Shimmer>
+          <Shimmer duration={1.5}>
+            {toolLabels?.processing ?? "Processing..."}
+          </Shimmer>
         </div>
       )}
     </div>

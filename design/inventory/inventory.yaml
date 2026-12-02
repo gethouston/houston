@@ -36,7 +36,7 @@
 #   a11y     roles / labels / focus expectations the surface must honor
 #   since    inventory version this component first appeared in
 
-version: 142
+version: 143
 
 components:
   - id: agent-delegation-settings
@@ -302,7 +302,8 @@ components:
     variants: [default-auto-collapse, bash-collapsed-by-default]
     behavior: >-
       Auto-opens while running, auto-collapses shortly after the result; Bash
-      stays collapsed. Label derives from tool name + input via tool-labels.
+      stays collapsed. Active and completed labels come from the app locale,
+      including browser activity, repeat counts and the generic unknown-tool label.
     a11y: toggle button with tool action as label; error state announced.
     since: 1
 
@@ -843,7 +844,7 @@ components:
     title: Interaction answers message
     purpose: The structured user-message bubble a completed question sequence sends; shows each question with its answer instead of a flat "question - answer" text blob.
     anatomy: [bubble-frame, question-line, answer-line, pair-divider]
-    states: [default, single-pair]
+    states: [default, single-pair, skipped, empty-receipt]
     variants: [questions-only, mixed-with-confirmations]
     behavior: >-
       A completed interaction card encodes its answers as a marker-prefixed
@@ -854,8 +855,10 @@ components:
       user's answer directly below, successive pairs separated by a hairline
       divider for an even rhythm (a lone pair renders as a compact receipt
       with no divider); confirmation lines with no question (a connected app,
-      a sign-in) render as a lone value line. Skipped questions emit no line.
-      Malformed or empty payloads fall through to the plain-text bubble;
+      a sign-in) render as a lone value line. A sequence with all questions skipped
+      sends a localized skip receipt and asks the model to continue without
+      repeating the questions. Historical empty receipts render nothing.
+      Malformed payloads fall through to the plain-text bubble;
       connect/signin-only sequences stay hidden auto-continue messages and
       never render this bubble. Deliberately quieter than the interaction
       card, matching the user-bubble family.

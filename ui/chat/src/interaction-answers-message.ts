@@ -43,7 +43,7 @@ export interface InteractionAnswersPayload {
  * Returns `null` when the message is plain text or the marker JSON is
  * malformed. Individual malformed entries (missing/non-string `answer`) are
  * dropped rather than failing the whole decode; if no valid entries remain the
- * whole decode returns `null` so the caller falls through to plain text.
+ * whole decode returns `null`. An explicitly empty receipt represents a skip.
  */
 export function decodeInteractionAnswersMessage(
   body: string,
@@ -65,7 +65,7 @@ export function decodeInteractionAnswersMessage(
           : { answer: entry.answer },
       );
     }
-    if (lines.length === 0) return null;
+    if (lines.length === 0 && payload.lines.length > 0) return null;
     return { lines };
   } catch {
     return null;

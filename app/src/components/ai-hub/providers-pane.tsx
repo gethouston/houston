@@ -8,10 +8,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { ProviderConnections } from "../../hooks/use-provider-connections";
 import type { HubCatalog } from "../../lib/ai-hub/catalog-types";
-import {
-  providerCostLine,
-  providerDescription,
-} from "../../lib/provider-overrides";
 import type { ProviderInfo } from "../../lib/providers";
 import { BrandMark } from "../provider-browser/brand-mark";
 import {
@@ -20,6 +16,7 @@ import {
 } from "../provider-browser/provider-browser-sections";
 import { orderFeaturedFirst } from "../provider-browser/provider-filtering";
 import { providerModels } from "../provider-browser/provider-grouping";
+import { providerRowDescription } from "../provider-browser/provider-row-copy";
 
 /**
  * The hub's Available provider surface: a two-column grid of flat
@@ -67,18 +64,18 @@ export function ProvidersPane({
           {filtered.map((provider) => {
             const connecting = connections.busy[provider.id] === "connecting";
             const modelCount = providerModels(catalog, provider).length;
-            const cost =
-              providerCostLine(provider.id) ?? providerDescription(provider.id);
+            const cost = providerRowDescription(t, provider.id);
             return (
               <CatalogRow
                 key={provider.id}
                 icon={<BrandMark providerId={provider.id} size="lg" />}
                 title={provider.name}
-                description={
-                  modelCount > 0
-                    ? `${t("card.models", { count: modelCount })} · ${cost}`
-                    : cost
-                }
+                description={[
+                  modelCount > 0 ? t("card.models", { count: modelCount }) : "",
+                  cost,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 onClick={() => onOpen(provider)}
                 action={
                   connecting ? (

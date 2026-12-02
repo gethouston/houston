@@ -164,7 +164,7 @@ export function ChatMessages({
             selectedLabel={conversationMap?.labels?.selected}
             senderNameClass={senderNameClass}
             showAuthorLabels={showAuthorLabels}
-            toolLabels={toolLabels}
+            toolLabels={toolLabels ?? processLabels?.toolLabels}
             transformContent={transformContent}
             turnEndSummaries={turnEndSummaries}
           />

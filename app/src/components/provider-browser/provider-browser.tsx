@@ -124,7 +124,7 @@ export function ProviderBrowser({
   const groups = groupProviders(displayed, connections.connectionState);
   const owned = providerOwnedSide(groups);
   const available = groups.available;
-  const row = makeProviderRow({ connections, catalog });
+  const row = makeProviderRow({ connections, catalog, t });
 
   return (
     <div className={cn("flex flex-col", className)}>

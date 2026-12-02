@@ -4,9 +4,7 @@
  * can also drive the process-block header, and so it can be unit-tested under
  * `node:test` without a DOM.
  *
- * These labels are intentionally English: `ui/` stays i18n-agnostic, and the
- * app does not pass `toolLabels`, so tool verbs read in English in every
- * locale (matching how the in-pane tool rows have always rendered).
+ * English defaults serve standalone consumers; the app supplies localized verbs.
  */
 
 // Two dialects share these maps: the Claude tool names (PascalCase) and the
@@ -14,6 +12,7 @@
 // Both run through the same engine, so both must resolve to the same verbs —
 // an unmapped name leaks a raw "bash" row into the mission log (HOU-717).
 const ACTIVE_LABELS: Record<string, string> = {
+  browser: "Browsing the web",
   Read: "Reading file",
   Write: "Writing file",
   Edit: "Editing file",
@@ -54,6 +53,7 @@ const ACTIVE_LABELS: Record<string, string> = {
 };
 
 const DONE_LABELS: Record<string, string> = {
+  browser: "Browsed the web",
   Read: "Read file",
   Write: "Wrote file",
   Edit: "Edited file",
@@ -109,8 +109,8 @@ export function isOfferTool(name: string): boolean {
 
 /**
  * Human label for a tool call. `done` picks past vs. present tense; `custom`
- * (the consumer's optional `toolLabels`) overrides by short name. Falls back to
- * the de-underscored short name for unknown tools.
+ * overrides by short name, with `.done` keys for completed steps. Unknown tools
+ * use the generic localized default instead of exposing an internal id.
  */
 export function getToolActionLabel(
   name: string,
@@ -118,7 +118,13 @@ export function getToolActionLabel(
   custom?: Record<string, string>,
 ): string {
   const short = toolShortName(name);
-  if (custom?.[short]) return custom[short];
+  const localized =
+    custom?.[`${short.toLowerCase()}${done ? ".done" : ""}`] ?? custom?.[short];
+  if (localized) return localized;
   const map = done ? DONE_LABELS : ACTIVE_LABELS;
-  return map[short] || short.replace(/_/g, " ");
+  return (
+    custom?.[done ? "default.done" : "default"] ??
+    map[short] ??
+    (done ? "Step completed" : "Working")
+  );
 }

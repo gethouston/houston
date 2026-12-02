@@ -1,7 +1,7 @@
 import { deepStrictEqual } from "node:assert";
 import { describe, it } from "node:test";
+import { encodeInteractionAnswersMessage } from "@houston/sdk/turns/interaction-answers";
 import type { ChatInteractionAnswer } from "@houston-ai/chat";
-import { encodeInteractionAnswersMessage } from "../src/lib/interaction-answers-marker.ts";
 import {
   type ApprovalCardStep,
   approvalsFromAnswers,
@@ -143,6 +143,7 @@ describe("a composed reply that answered an approval card", () => {
     skippedConnectLine: (n: string) => n,
     credentialedLine: (n: string) => n,
     skippedCredentialLine: (n: string) => n,
+    skippedQuestionsLine: "Skipped questions.",
     signedInLine: "",
     skippedSigninLine: "",
     signedInFollowup: "",

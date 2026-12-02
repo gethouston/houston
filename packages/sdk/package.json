@@ -130,6 +130,14 @@
     "./notice-ends-turn": {
       "types": "./src/modules/turns/notice-ends-turn.ts",
       "import": "./src/modules/turns/notice-ends-turn.ts"
+    },
+    "./turns/interaction-answers": {
+      "types": "./src/modules/turns/interaction-answers-marker.ts",
+      "import": "./src/modules/turns/interaction-answers-marker.ts"
+    },
+    "./turns/interaction-reply": {
+      "types": "./src/modules/turns/interaction-reply.ts",
+      "import": "./src/modules/turns/interaction-reply.ts"
     }
   },
   "files": [
