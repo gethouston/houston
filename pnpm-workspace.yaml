@@ -28,6 +28,9 @@ ignoredOptionalDependencies:
 # Drop the pi entry after 2026-12-04, once pi 1.7.0 is seven days old.
 minimumReleaseAgeExclude:
   - "@earendil-works/*"
+  # Drop these entries after 2026-12-05, once the releases are seven days old.
+  - "cross-spawn@7.1.0"
+  - "tar@8.0.2"
 
 # Security override (uuid <11.1.1 advisory): gaxios 6 and teeny-request 9
 # (both pulled by @google-cloud/storage, which has no gaxios-7-based release
@@ -56,19 +59,20 @@ overrides:
   "postcss@<8.5.23": "^8.5.31"
   "brace-expansion@>=2 <2.1.7": "2.1.7"
   # glob 9/10/13 parents use glob/globSync/sync; these remain in glob 14.
-  # glob 14 bundles its own minimatch: 14.0.3 is the first with minimatch >=11.0.1 inside.
-  # minimatch 11 dropped makeRe, Minimatch#regexp, AST and matchOne; no current parent uses them.
-  # Drop once rimraf, typeorm and the ESM wrapper require glob >=14.0.3.
-  "glob@>=9 <14.0.3": "14.0.3"
-  "minimatch@>=7 <11.0.1": "11.0.3"
+  # glob 14 bundles its own minimatch; the minimatch pin covers its other parents.
+  # minimatch 11 dropped makeRe, Minimatch#regexp, AST, matchOne and partsMatch; no current parent uses them.
+  # Drop once rimraf, typeorm and the ESM wrapper require glob >=14.0.6.
+  "glob@>=9 <14.0.6": "14.0.6"
+  "minimatch@>=7 <11.0.8": "11.0.8"
+  "cross-spawn@>=7 <7.1.0": "7.1.0"
   "@sentry/cli>undici": "6.29.1"
   "jsdom>undici": "7.30.1"
   "@executor-js/fumadb>zod": "4.6.7"
   "@executor-js/plugin-mcp>zod": "4.6.7"
   "sharp@<0.35.5": "0.35.5"
   # @capacitor/assets lists @capacitor/cli 5.7.8, whose template extraction expects tar 6's default
-  # export; assets never calls it, and the `cap` binary we run is cli 8, already on tar 7.
-  "tar@<7.5.22": "7.5.22"
+  # export; assets never calls it. CLI 8 awaits extract({ file, cwd }), also supported by tar 8.0.2.
+  "tar@<8.0.2": "8.0.2"
   "uuid@<11.1.1": "11.1.1"
   "@grpc/grpc-js@<1.13.6": "^1.14.6"
   "fflate@<0.4.9": "0.4.9"
