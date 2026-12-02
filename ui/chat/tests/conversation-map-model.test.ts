@@ -224,3 +224,18 @@ describe("searchConversationMoments", () => {
     );
   });
 });
+
+it("historical empty receipts never become blank user moments", () => {
+  const empty = message({
+    from: "user",
+    content: '<!--houston:interaction-answers {"lines":[]}-->',
+  });
+  deepEqual(deriveMoments([empty]), []);
+  deepEqual(
+    deriveConversationMoments([
+      { kind: "message", message: empty, sourceIndex: 0 },
+    ]),
+    [],
+  );
+  equal(hasConversationMoments([empty]), false);
+});

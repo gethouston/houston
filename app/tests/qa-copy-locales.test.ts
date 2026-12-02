@@ -75,7 +75,12 @@ for (const [locale, expected] of [
       expected[5],
     );
     strictEqual(
-      getToolActionLabel("unknown_internal_id", false, labels),
+      getToolActionLabel(
+        "unknown_internal_id",
+        false,
+        labels,
+        chat("process.defaultActive"),
+      ),
       expected[6],
     );
     strictEqual(

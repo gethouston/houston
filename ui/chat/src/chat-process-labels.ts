@@ -24,6 +24,9 @@ export interface ChatActionBrand {
 }
 
 export interface ChatProcessLabels {
+  processing?: string;
+  defaultActive?: string;
+  defaultDone?: string;
   toolLabels?: Record<string, string>;
   repeatLabel?: (label: string, count: number) => string;
   activityLabel?: (activity: CommandActivity) => string;

@@ -1,4 +1,5 @@
 import { isAutoContinue as isAutoContinueMessage } from "@houston/protocol/auto-continue";
+import { skippedQuestionNames } from "./interaction-question-skips";
 import { composeInteractionReply } from "./interaction-reply";
 
 interface InteractionAnswerLine {
@@ -34,8 +35,9 @@ export function encodeInteractionAnswersMessage(
     question: a.question,
     answer: a.answer,
   }));
-  if (args.hasQuestionSteps && args.answers.length === 0)
-    lines.push({ answer: args.skippedQuestionsLine });
+  const skipped = skippedQuestionNames(args);
+  if (skipped.length > 0)
+    lines.push({ answer: args.skippedQuestionsLine(skipped) });
   if (args.signedIn) lines.push({ answer: args.signedInLine });
   if (args.signinSkipped) lines.push({ answer: args.skippedSigninLine });
   if (args.signinDeclineText != null)

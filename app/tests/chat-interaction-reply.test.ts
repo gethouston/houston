@@ -1,6 +1,13 @@
 import { deepStrictEqual, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import type { ChatInteractionAnswer } from "@houston-ai/chat";
+import { decodeInteractionAnswersMessage } from "@houston/wire-types/interaction-answers";
+import {
+  answerWithText,
+  initialStepperState,
+  setDraft,
+  skipStep,
+} from "../../ui/chat/src/interaction-card-logic.ts";
 import {
   createInteractionOutcomes,
   hasQuestionStep,
@@ -194,7 +201,40 @@ it("the first-day question's Skip resumes with localized skip copy", () => {
     t,
   });
   deepStrictEqual(bodyLines(message), [
-    "chat:interaction.skippedQuestionsLine",
+    "chat:interaction.skippedQuestionsLine(questions=Which one first?)",
   ]);
   strictEqual(message.includes('"lines":[]'), false);
+});
+
+it("partial skips survive the stepper through to SDK composition", () => {
+  const steps: NonPlanReadyStep[] = [
+    { kind: "question", id: "q1", question: "Which project?" },
+    { kind: "question", id: "q2", question: "When?" },
+    { kind: "question", id: "q3", question: "May the files be deleted?" },
+  ];
+  const mapped = steps.filter((step) => step.kind === "question");
+  let state = answerWithText(
+    setDraft(initialStepperState(), "q1", "Invoices"),
+    mapped,
+  ).state;
+  state = skipStep(state, mapped).state;
+  const { completed = [] } = skipStep(state, mapped);
+  const message = interactionReplyMessage({
+    steps,
+    answers: completed,
+    outcomes: createInteractionOutcomes(),
+    hasQuestionSteps: true,
+    t,
+  });
+  deepStrictEqual(bodyLines(message), [
+    "Which project?: Invoices",
+    "chat:interaction.skippedQuestionsLine(questions=When?; May the files be deleted?)",
+  ]);
+  deepStrictEqual(decodeInteractionAnswersMessage(message)?.lines, [
+    { question: "Which project?", answer: "Invoices" },
+    {
+      answer:
+        "chat:interaction.skippedQuestionsLine(questions=When?; May the files be deleted?)",
+    },
+  ]);
 });

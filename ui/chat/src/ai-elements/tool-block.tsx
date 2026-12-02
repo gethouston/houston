@@ -24,6 +24,7 @@ import {
 } from "@houston-ai/core";
 import { ChevronDownIcon } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import type { ChatProcessLabels } from "../chat-process-labels";
 import type { ToolEntry } from "../feed-to-messages";
 import {
   getToolDetail,
@@ -44,10 +45,11 @@ export interface ToolBlockProps {
   /** True when this is the currently executing tool. */
   isActive: boolean;
   toolLabels?: Record<string, string>;
+  processLabels?: ChatProcessLabels;
 }
 
 export const ToolBlock = memo(
-  ({ tool, isActive, toolLabels }: ToolBlockProps) => {
+  ({ tool, isActive, toolLabels, processLabels }: ToolBlockProps) => {
     // Bash output is shell stdout — opt out of the auto-open-while-active
     // behavior so the chat stays clean. The user can still click to expand.
     // (Two dialects: Claude's "Bash", pi's "bash".)
@@ -103,11 +105,18 @@ export const ToolBlock = memo(
           <Icon className="size-4 mt-0.5 shrink-0" />
           {isActive ? (
             <Shimmer duration={1}>
-              {`${getToolActionLabel(tool.name, false, toolLabels)}...`}
+              {`${getToolActionLabel(tool.name, false, toolLabels, processLabels?.defaultActive)}...`}
             </Shimmer>
           ) : (
             <p className="min-w-0 truncate">
-              {getToolActionLabel(tool.name, isDone, toolLabels)}
+              {getToolActionLabel(
+                tool.name,
+                isDone,
+                toolLabels,
+                isDone
+                  ? processLabels?.defaultDone
+                  : processLabels?.defaultActive,
+              )}
               {detail && <span className="text-ink-muted/50"> — {detail}</span>}
             </p>
           )}

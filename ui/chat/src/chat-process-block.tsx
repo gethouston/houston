@@ -146,6 +146,7 @@ export function ChatProcessBlock({
                       tools={segment.tools}
                       isStreaming={segmentActive}
                       toolLabels={toolLabels ?? labels?.toolLabels}
+                      processLabels={labels}
                       isSpecialTool={isSpecialTool}
                       renderToolResult={renderToolResult}
                     />

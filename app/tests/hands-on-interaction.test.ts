@@ -83,6 +83,8 @@ test("an errand reconsidered after a skip reports the FINAL answer only", () => 
 const reply = (over: Partial<Parameters<typeof composeInteractionReply>[0]>) =>
   composeInteractionReply({
     answers: [],
+    questionSteps: [],
+    skippedQuestionsLine: () => "Skipped questions.",
     connectedNames: [],
     skippedConnectNames: [],
     credentialedNames: [],

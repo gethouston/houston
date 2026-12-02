@@ -13,7 +13,7 @@
 
 surface: web
 enforced: true
-inventoryVersion: 158
+inventoryVersion: 159
 
 components:
   manager-avatar:

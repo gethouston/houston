@@ -12,6 +12,17 @@
 // Both run through the same engine, so both must resolve to the same verbs —
 // an unmapped name leaks a raw "bash" row into the mission log (HOU-717).
 const ACTIVE_LABELS: Record<string, string> = {
+  save_learning: "Saving what was learned",
+  read_agent: "Reviewing an employee",
+  list_agents: "Checking your team",
+  request_provider_connection: "Asking to connect an AI provider",
+  request_hands_on: "Asking you to finish a step",
+  houston_fallback: "Finding another way",
+  houston_recall: "Recalling context",
+  houston_describe: "Checking action details",
+  houston_capabilities: "Checking available actions",
+  houston_call: "Updating Houston",
+  custom_integration_remove: "Removing a custom app",
   browser: "Browsing the web",
   Read: "Reading file",
   Write: "Writing file",
@@ -53,6 +64,17 @@ const ACTIVE_LABELS: Record<string, string> = {
 };
 
 const DONE_LABELS: Record<string, string> = {
+  save_learning: "Saved what was learned",
+  read_agent: "Reviewed an employee",
+  list_agents: "Checked your team",
+  request_provider_connection: "Asked to connect an AI provider",
+  request_hands_on: "Asked you to finish a step",
+  houston_fallback: "Found another way",
+  houston_recall: "Recalled context",
+  houston_describe: "Checked action details",
+  houston_capabilities: "Checked available actions",
+  houston_call: "Updated Houston",
+  custom_integration_remove: "Removed a custom app",
   browser: "Browsed the web",
   Read: "Read file",
   Write: "Wrote file",
@@ -116,15 +138,12 @@ export function getToolActionLabel(
   name: string,
   done: boolean,
   custom?: Record<string, string>,
+  fallback?: string,
 ): string {
   const short = toolShortName(name);
   const localized =
     custom?.[`${short.toLowerCase()}${done ? ".done" : ""}`] ?? custom?.[short];
   if (localized) return localized;
   const map = done ? DONE_LABELS : ACTIVE_LABELS;
-  return (
-    custom?.[done ? "default.done" : "default"] ??
-    map[short] ??
-    (done ? "Step completed" : "Working")
-  );
+  return map[short] ?? fallback ?? (done ? "Step completed" : "Working");
 }

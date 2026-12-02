@@ -36,7 +36,7 @@
 #   a11y     roles / labels / focus expectations the surface must honor
 #   since    inventory version this component first appeared in
 
-version: 158
+version: 159
 
 components:
   - id: agent-delegation-settings
@@ -305,7 +305,8 @@ components:
     behavior: >-
       Auto-opens while running, auto-collapses shortly after the result; Bash
       stays collapsed. Active and completed labels come from the app locale,
-      including browser activity, repeat counts and the generic unknown-tool label.
+      including browser activity, repeat counts and every registered product tool.
+      Processing and unknown-tool defaults are separate localized process labels.
     a11y: toggle button with tool action as label; error state announced.
     since: 1
 
@@ -883,9 +884,10 @@ components:
       user's answer directly below, successive pairs separated by a hairline
       divider for an even rhythm (a lone pair renders as a compact receipt
       with no divider); confirmation lines with no question (a connected app,
-      a sign-in) render as a lone value line. A sequence with all questions skipped
-      sends a localized skip receipt and asks the model to continue without
-      repeating the questions. Historical empty receipts render nothing.
+      a sign-in) render as a lone value line. Any skipped questions are named in
+      a localized line that asks the model not to repeat them and grants no
+      permission. Historical empty receipts produce no feed row, sender name,
+      spacing, or conversation-map entry.
       Malformed payloads fall through to the plain-text bubble;
       connect/signin-only sequences stay hidden auto-continue messages and
       never render this bubble. Deliberately quieter than the interaction

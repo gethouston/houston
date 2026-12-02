@@ -22,6 +22,7 @@ const answers: ChatInteractionAnswer[] = [
 /** The i18n line factories plus empty accumulators; tests spread overrides. */
 const base = {
   answers: [] as ChatInteractionAnswer[],
+  questionSteps: [] as { id: string; question: string }[],
   connectedNames: [] as string[],
   skippedConnectNames: [] as string[],
   credentialedNames: [] as string[],
@@ -44,8 +45,8 @@ const base = {
   signinRedirectLine: (text: string) =>
     `I didn't sign in. Instead, do this: ${text}`,
   credentialedLine: (name: string) => `Added the ${name} key.`,
-  skippedQuestionsLine:
-    "Skipped these questions. Please continue without asking them again.",
+  skippedQuestionsLine: (questions: string[]) =>
+    `Skipped without answering: ${questions.join("; ")}. Not approved.`,
   signedInLine: "Signed in to Houston.",
   skippedSigninLine: "Skipped signing in.",
   signedInFollowup: "I've signed in. Please continue.",
@@ -560,11 +561,15 @@ it("a skipped first-day question sends a readable skip receipt and instruction",
   const encoded = encodeInteractionAnswersMessage({
     ...base,
     hasQuestionSteps: true,
+    questionSteps: [{ id: "q1", question: "Which one first?" }],
   });
   deepStrictEqual(decodeInteractionAnswersMessage(encoded), {
-    lines: [{ answer: base.skippedQuestionsLine }],
+    lines: [{ answer: base.skippedQuestionsLine(["Which one first?"]) }],
   });
-  strictEqual(encoded.endsWith(base.skippedQuestionsLine), true);
+  strictEqual(
+    encoded.endsWith(base.skippedQuestionsLine(["Which one first?"])),
+    true,
+  );
 });
 
 it("a historical empty receipt is recognized instead of rendering raw markup", () => {

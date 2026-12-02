@@ -129,7 +129,7 @@
     "collapse": "Contraer interacción",
     "expand": "Expandir interacción",
     "esc": "Esc",
-    "skippedQuestionsLine": "Omití estas preguntas. Continúa sin volver a hacerlas."
+    "skippedQuestionsLine": "Omití estas preguntas sin responder: {{questions}}. No vuelvas a preguntarlas y considera que no autoricé nada de lo que pedían permiso para hacer."
   },
   "planReady": {
     "title": "Plan listo",
@@ -449,16 +449,58 @@
         "active": "Actualizando el tablero",
         "done": "Tablero actualizado"
       },
-      "default": {
-        "active": "Trabajando",
-        "done": "Paso completado"
+      "custom_integration_remove": {
+        "active": "Quitando una app personalizada",
+        "done": "App personalizada quitada"
+      },
+      "houston_call": {
+        "active": "Actualizando Houston",
+        "done": "Houston actualizado"
+      },
+      "houston_capabilities": {
+        "active": "Consultando acciones disponibles",
+        "done": "Acciones disponibles consultadas"
+      },
+      "houston_describe": {
+        "active": "Consultando detalles de una acción",
+        "done": "Detalles de la acción consultados"
+      },
+      "houston_recall": {
+        "active": "Recuperando contexto",
+        "done": "Contexto recuperado"
+      },
+      "houston_fallback": {
+        "active": "Buscando otra opción",
+        "done": "Otra opción encontrada"
+      },
+      "request_hands_on": {
+        "active": "Pidiéndote que completes un paso",
+        "done": "Paso solicitado"
+      },
+      "request_provider_connection": {
+        "active": "Pidiendo conectar un proveedor de IA",
+        "done": "Conexión con un proveedor de IA solicitada"
+      },
+      "list_agents": {
+        "active": "Consultando tu equipo",
+        "done": "Equipo consultado"
+      },
+      "read_agent": {
+        "active": "Revisando un empleado",
+        "done": "Empleado revisado"
+      },
+      "save_learning": {
+        "active": "Guardando lo aprendido",
+        "done": "Aprendizaje guardado"
       }
     },
     "repeated_one": "{{label}}",
     "repeated_other": "{{label}} x{{count}}",
     "browsing": "Navegando por la web",
     "python": "Python · Ejecutando código",
-    "processing": "Procesando..."
+    "processing": "Procesando...",
+    "defaultActive": "Trabajando",
+    "defaultDone": "Paso completado"
   },
   "summary": {
     "updatesMade": "Actualizaciones hechas",

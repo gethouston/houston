@@ -7,6 +7,7 @@ import {
   normalizeConversationSearchQuery,
 } from "./conversation-map-search.ts";
 import type { ChatMessage } from "./feed-to-messages";
+import { isEmptyInteractionAnswersMessage } from "./interaction-answers-message";
 import { messagePreviewText } from "./message-preview.ts";
 
 export type ConversationMomentType =
@@ -109,7 +110,8 @@ export function searchConversationMoments(
 
 function momentTypeFor(message: ChatMessage): ConversationMomentType | null {
   if (message.providerError) return "error";
-  if (message.from === "user" && message.content) return "user";
+  if (message.from === "user" && message.content)
+    return isEmptyInteractionAnswersMessage(message.content) ? null : "user";
   if (message.from === "assistant" && message.fileChanges.length > 0)
     return "artifact";
   if (message.from === "assistant" && message.content) return "assistant";

@@ -1,4 +1,5 @@
 import type { ChatMessage, ToolEntry } from "./feed-to-messages";
+import { isEmptyInteractionAnswersMessage } from "./interaction-answers-message";
 import { isOfferTool } from "./tool-labels.ts";
 
 type ChatStatus = "ready" | "streaming" | "submitted";
@@ -106,6 +107,11 @@ export function getChatDisplayItems(
 
   for (let sourceIndex = 0; sourceIndex < messages.length; sourceIndex++) {
     const message = messages[sourceIndex];
+    if (
+      message.from === "user" &&
+      isEmptyInteractionAnswersMessage(message.content)
+    )
+      continue;
     if (message.from !== "assistant") {
       flushProcess(false, false);
       items.push({ kind: "message", message, sourceIndex });

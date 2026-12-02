@@ -1,6 +1,7 @@
 import { strictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import { getChatDisplayItems } from "../src/chat-process-groups.ts";
+import { senderRunStarts } from "../src/chat-sender-runs.ts";
 import type { ChatMessage } from "../src/feed-to-messages.ts";
 
 function assistant(key: string, over: Partial<ChatMessage>): ChatMessage {
@@ -178,4 +179,28 @@ describe("offers-only process blocks", () => {
     const item = processItem([user, work, offer], "ready");
     strictEqual(item?.kind === "process" && item.offersOnly, false);
   });
+});
+
+it("empty historical receipts produce no row or sender-run boundary", () => {
+  const empty = {
+    ...user,
+    content: '<!--houston:interaction-answers {"lines":[]}-->',
+    author: { userId: "user_a", name: "Member" },
+  };
+  const items = getChatDisplayItems(
+    [
+      assistant("a1", { content: "Before" }),
+      empty,
+      assistant("a2", { content: "After" }),
+    ],
+    "ready",
+  );
+  strictEqual(items.length, 2);
+  strictEqual(
+    items.some(
+      (item) => item.kind === "message" && item.message.from === "user",
+    ),
+    false,
+  );
+  strictEqual(senderRunStarts(items).has("a2"), false);
 });

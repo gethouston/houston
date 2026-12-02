@@ -14,6 +14,7 @@
 
 import { isAutoContinue } from "@houston/protocol";
 import type { ChatMessage } from "@houston/runtime-client";
+import { isEmptyInteractionAnswersMessage } from "@houston/wire-types/interaction-answers";
 import { assistantHistory } from "./history-assistant";
 import type { EngineNoticeKind } from "./turn-errors";
 import type { FilesNotSavedData } from "./turn-unsaved-notice";
@@ -98,7 +99,11 @@ export function historyToFeed(
       // input only, so it never becomes a bubble on any surface. Folded away
       // HERE, in the shared behaviour layer, because every SDK binder would
       // otherwise render the raw marker text.
-      if (isAutoContinue(m.content)) continue;
+      if (
+        isAutoContinue(m.content) ||
+        isEmptyInteractionAnswersMessage(m.content)
+      )
+        continue;
       out.push({
         feed_type: "user_message",
         // Render displayText when the stored prompt carried text the user should

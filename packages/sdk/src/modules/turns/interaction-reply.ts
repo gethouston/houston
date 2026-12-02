@@ -1,4 +1,5 @@
 import { encodeAutoContinue as encodeAutoContinueMessage } from "@houston/protocol/auto-continue";
+import { skippedQuestionNames } from "./interaction-question-skips";
 
 /**
  * The single message an interaction sequence sends when its LAST step
@@ -7,7 +8,9 @@ import { encodeAutoContinue as encodeAutoContinueMessage } from "@houston/protoc
  * would tear the interaction card down before the remaining steps could be
  * walked, so the whole sequence resumes the agent with exactly this one send.
  *
- * The body is `"<question>: <answer>"` per answered question, then
+ * The body is `"<question>: <answer>"` per answered question, followed by a
+ * localized skipped-questions line naming every unanswered question and stating
+ * that skipping grants no permission, then
  * `"Signed in to Houston."` if a sign-in step completed (or "Skipped signing
  * in." if the user skipped it), then `"Connected <app>."` per connection that
  * landed and `"Skipped connecting <app>."` per connect step the user skipped —
@@ -49,8 +52,9 @@ import { encodeAutoContinue as encodeAutoContinueMessage } from "@houston/protoc
  * `t(...)` results.
  */
 export function composeInteractionReply(args: {
-  answers: { question: string; answer: string }[];
-  skippedQuestionsLine: string;
+  answers: { stepId: string; question: string; answer: string }[];
+  questionSteps: { id: string; question: string }[];
+  skippedQuestionsLine: (questions: string[]) => string;
   connectedNames: string[];
   /** Apps whose connect step the user skipped, in skip order. */
   skippedConnectNames: string[];
@@ -147,8 +151,8 @@ export function composeInteractionReply(args: {
     return encodeAutoContinueMessage(args.credentialedFollowup);
 
   const lines = args.answers.map((a) => `${a.question}: ${a.answer}`);
-  if (args.hasQuestionSteps && args.answers.length === 0)
-    lines.push(args.skippedQuestionsLine);
+  const skipped = skippedQuestionNames(args);
+  if (skipped.length > 0) lines.push(args.skippedQuestionsLine(skipped));
   if (args.signedIn) lines.push(args.signedInLine);
   if (args.signinSkipped) lines.push(args.skippedSigninLine);
   if (args.signinDeclineText != null)

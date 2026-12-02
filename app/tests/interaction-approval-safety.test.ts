@@ -100,3 +100,9 @@ test("a restored card cannot approve what the user never saw", () => {
 
   deepStrictEqual(approvalsFromAnswers(second, completed), []);
 });
+
+test("skipping a host approval sends no approval receipt", () => {
+  const { completed = [] } = skipStep(initialStepperState(), [card]);
+  deepStrictEqual(completed, []);
+  deepStrictEqual(approvalsFromAnswers([card], completed), []);
+});

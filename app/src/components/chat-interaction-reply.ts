@@ -106,6 +106,7 @@ export function interactionReplyMessage(args: {
     outcomes.credentialModes.get(name) === "oauth";
   return encodeInteractionAnswersMessage({
     answers,
+    questionSteps: steps.filter((step) => step.kind === "question"),
     connectedNames,
     skippedConnectNames,
     credentialedNames,
@@ -152,7 +153,10 @@ export function interactionReplyMessage(args: {
       t("chat:interaction.handsOnSkippedLine", { screen }),
     handsOnRedirectLine: (screen, text) =>
       t("chat:interaction.handsOnRedirectLine", { screen, text }),
-    skippedQuestionsLine: t("chat:interaction.skippedQuestionsLine"),
+    skippedQuestionsLine: (questions) =>
+      t("chat:interaction.skippedQuestionsLine", {
+        questions: questions.join("; "),
+      }),
     signedInLine: t("chat:interaction.signedInLine"),
     skippedSigninLine: t("chat:interaction.skippedSigninLine"),
     signinRedirectLine: (text) =>
