@@ -8,11 +8,10 @@
  * dialect and the `openai-codex → openai` rename (`./dialect.ts`), what pi-ai
  * content stays hidden (`./pi-catalog-filters.ts`), the local
  * OpenAI-compatible provider pi has no concept of (`./local-provider.ts`), the
- * connect/hub id lists (`./connect-surfaces.ts`) and the one-line row copy
- * (`./descriptions.ts`).
+ * connect/hub id lists (`./connect-surfaces.ts`). Localized row copy lives in
+ * `aiHub:providerRows`.
  */
 export * from "./provider-overrides/connect-surfaces.ts";
-export * from "./provider-overrides/descriptions.ts";
 export * from "./provider-overrides/dialect.ts";
 export * from "./provider-overrides/local-provider.ts";
 export * from "./provider-overrides/overrides.ts";

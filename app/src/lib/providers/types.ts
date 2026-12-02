@@ -79,7 +79,6 @@ export interface ProviderInfo {
   name: string;
   subtitle: string;
   installUrl: string;
-  cost: string;
   /** What the picker offers. */
   models: readonly ModelOption[];
   /**

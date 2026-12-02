@@ -61,7 +61,6 @@ function buildSeed(): ProviderInfo[] {
       name: override.name ?? id,
       subtitle: override.subtitle ?? "",
       installUrl: override.installUrl ?? "",
-      cost: override.cost ?? "",
       models: [],
       defaultModel: defaultModelFor(id, []),
       auth: override.auth ?? "apiKey",

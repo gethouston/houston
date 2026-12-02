@@ -2,11 +2,9 @@ import { ok, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import {
   API_KEY_ENDPOINT_PROVIDERS,
-  DESCRIPTION_BY_ID,
   DROP_PI_PROVIDERS,
   FEATURED_PROVIDER_IDS,
   PROVIDER_OVERRIDES,
-  providerDescription,
 } from "../src/lib/provider-overrides.ts";
 
 describe("FEATURED_PROVIDER_IDS", () => {
@@ -17,80 +15,7 @@ describe("FEATURED_PROVIDER_IDS", () => {
   });
 });
 
-describe("providerDescription", () => {
-  it("prefers a curated override's description", () => {
-    strictEqual(providerDescription("openrouter"), "Any model from one key.");
-    strictEqual(
-      providerDescription("openai"),
-      PROVIDER_OVERRIDES.openai.description,
-    );
-  });
-
-  it("falls back to DESCRIPTION_BY_ID for uncurated pi providers", () => {
-    strictEqual(
-      providerDescription("groq"),
-      "Ultra-low-latency inference on custom LPU hardware.",
-    );
-    strictEqual(providerDescription("xai"), "Grok models from xAI.");
-    strictEqual(DESCRIPTION_BY_ID.groq, providerDescription("groq"));
-  });
-
-  it("resolves a regional *-cn variant to its parent's description", () => {
-    // Parent lives in the overrides (minimax) and in the map (moonshotai).
-    strictEqual(
-      providerDescription("minimax-cn"),
-      PROVIDER_OVERRIDES.minimax.description,
-    );
-    strictEqual(
-      providerDescription("moonshotai-cn"),
-      DESCRIPTION_BY_ID.moonshotai,
-    );
-    strictEqual(
-      providerDescription("zai-coding-cn"),
-      DESCRIPTION_BY_ID["zai-coding"],
-    );
-  });
-
-  it("covers every provider id the Providers tab surfaces", () => {
-    const ids = [
-      "baseten",
-      "meta",
-      "radius",
-      "anthropic",
-      "openai",
-      "google",
-      "github-copilot",
-      "openrouter",
-      "opencode",
-      "opencode-go",
-      "deepseek",
-      "amazon-bedrock",
-      "minimax",
-      "groq",
-      "mistral",
-      "xai",
-      "cerebras",
-      "fireworks",
-      "together",
-      "nvidia",
-      "huggingface",
-      "moonshotai",
-      "zai",
-      "vercel-ai-gateway",
-      "azure-openai-responses",
-      "google-vertex",
-      "openai-compatible",
-      "zai-coding-cn",
-      "xiaomi",
-    ];
-    for (const id of ids) {
-      const desc = providerDescription(id);
-      ok(desc.length > 0, `missing description for ${id}`);
-      ok(desc.length <= 60, `description too long for ${id}: ${desc.length}`);
-      ok(!desc.includes("—"), `em dash in description for ${id}`);
-    }
-  });
-
+describe("provider catalog metadata", () => {
   it("retired providers are dropped from the catalog, not merely uncurated", () => {
     // 2026-07 provider QA: these cards are gone from every connect/pick
     // surface. The drop is presentation-only (legacy conversations still run),
@@ -125,10 +50,6 @@ describe("providerDescription", () => {
     ok(!DROP_PI_PROVIDERS.has("azure-openai-responses"));
     ok(API_KEY_ENDPOINT_PROVIDERS.has("azure-openai-responses"));
     ok(PROVIDER_OVERRIDES["azure-openai-responses"]?.apiKeyUrl);
-  });
-
-  it("returns an empty string for a provider we have never described", () => {
-    strictEqual(providerDescription("brand-new-lab"), "");
   });
 });
 

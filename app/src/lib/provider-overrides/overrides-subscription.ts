@@ -7,8 +7,6 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
   openai: {
     name: "OpenAI",
     subtitle: "Codex",
-    description: "GPT and Codex via your ChatGPT subscription.",
-    cost: "Your ChatGPT subscription",
     installUrl: "https://github.com/openai/codex",
     auth: "oauth",
     models: {
@@ -51,8 +49,6 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
   anthropic: {
     name: "Anthropic",
     subtitle: "Claude Code",
-    description: "Claude models via your Claude subscription.",
-    cost: "Your Claude subscription",
     installUrl: "https://docs.anthropic.com/en/docs/claude-code/overview",
     auth: "oauth",
     // Rows in picker order: the picker ranks curated rows by this key order.
@@ -78,8 +74,6 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
     // ids use the DOTTED form (claude-sonnet-4.6).
     name: "GitHub Copilot",
     subtitle: "Personal or your company's plan",
-    description: "Claude, GPT, and Gemini on one Copilot plan.",
-    cost: "Your GitHub Copilot subscription",
     installUrl: "https://github.com/features/copilot",
     auth: "oauth",
     copilotConnect: true,

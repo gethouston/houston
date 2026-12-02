@@ -11,7 +11,6 @@ export const LOCAL_PROVIDER: ProviderInfo = {
   name: "Local model",
   subtitle: "Ollama, LM Studio, vLLM…",
   installUrl: "https://ollama.com",
-  cost: "Runs on your computer, free",
   auth: "openaiCompatible",
   models: [],
   defaultModel: "",

@@ -23,7 +23,6 @@ import type {
   HubCatalog,
 } from "../src/lib/ai-hub/catalog-types.ts";
 import type { ProviderConnectionState } from "../src/lib/provider-connection.ts";
-import { providerCostLine } from "../src/lib/provider-overrides.ts";
 import type { ProviderInfo } from "../src/lib/providers.ts";
 
 function provider(id: string, extra: Partial<ProviderInfo> = {}): ProviderInfo {
@@ -450,19 +449,6 @@ describe("filterByQuickFilter", () => {
     if (!local) throw new Error("local fixture missing");
     strictEqual(filterByQuickFilter([local], "subscription").length, 0);
     strictEqual(filterByQuickFilter([local], "payg").length, 0);
-  });
-});
-
-describe("providerCostLine", () => {
-  it("returns the curated cost prose for a provider that has one", () => {
-    strictEqual(providerCostLine("anthropic"), "Your Claude subscription");
-    strictEqual(providerCostLine("opencode"), "Pay as you go");
-    strictEqual(providerCostLine("google"), "Free tier on your Google account");
-  });
-
-  it("returns undefined for an uncurated id or the local provider", () => {
-    strictEqual(providerCostLine("brand-new-lab"), undefined);
-    strictEqual(providerCostLine("openai-compatible"), undefined);
   });
 });
 

@@ -20,7 +20,6 @@ function card(id: string, gatewayIds?: readonly string[]): ProviderInfo {
     name: id,
     subtitle: "",
     installUrl: "",
-    cost: "",
     models: [],
     defaultModel: "",
     ...(gatewayIds ? { gatewayIds } : {}),

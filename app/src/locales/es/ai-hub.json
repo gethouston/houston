@@ -178,7 +178,7 @@
     "deepseek": "Pago por uso en tu cuenta de DeepSeek",
     "google": "Nivel gratuito en tu cuenta de Google",
     "amazon-bedrock": "Pago por uso en tu cuenta de AWS",
-    "minimax": "Suscripción a Coding Plan con su clave API o pago por uso",
+    "minimax": "Tu suscripción a M Plan con la clave API del plan o pago por uso",
     "groq": "Nivel gratuito, luego pago por uso",
     "cerebras": "Nivel gratuito, luego pago por uso",
     "huggingface": "Créditos mensuales gratis, luego pago por uso",
@@ -201,6 +201,12 @@
     "zai-coding": "Suscripción de programación GLM de Z.ai.",
     "baseten": "Modelos abiertos alojados en Baseten.",
     "meta": "Modelos de Meta.",
-    "radius": "Varios modelos con una cuenta de Radius."
+    "radius": "Varios modelos con una cuenta de Radius.",
+    "deepseek-cn": "Modelos de DeepSeek mediante la API de China.",
+    "minimax-cn": "Modelos de MiniMax mediante la API de China.",
+    "moonshotai-cn": "Modelos Kimi mediante la API de Moonshot AI en China.",
+    "typesafe": "Modelos mediante TypeSafe.",
+    "qwen-token-plan-cn": "Requiere un plan de tokens de equipo comprado",
+    "qwen-token-plan-individual-cn": "Requiere un plan de tokens personal comprado"
   }
 }

@@ -178,7 +178,7 @@
     "deepseek": "Pay-as-you-go on your DeepSeek account",
     "google": "Free tier on your Google account",
     "amazon-bedrock": "Pay-as-you-go on your AWS account",
-    "minimax": "Coding Plan subscription (paste that plan's API key) or pay-as-you-go",
+    "minimax": "M Plan subscription (paste that plan's API key) or pay-as-you-go",
     "groq": "Free tier, then pay as you go",
     "cerebras": "Free tier, then pay as you go",
     "huggingface": "Free monthly credits, then pay as you go",
@@ -201,6 +201,12 @@
     "zai-coding": "GLM coding subscription from Z.ai.",
     "baseten": "Open models hosted on Baseten.",
     "meta": "Models from Meta.",
-    "radius": "Many models through one Radius account."
+    "radius": "Many models through one Radius account.",
+    "deepseek-cn": "DeepSeek models via the China API.",
+    "minimax-cn": "MiniMax models via the China API.",
+    "moonshotai-cn": "Kimi models via the Moonshot AI China API.",
+    "typesafe": "Models through TypeSafe.",
+    "qwen-token-plan-cn": "Requires a purchased team token plan",
+    "qwen-token-plan-individual-cn": "Requires a purchased personal token plan"
   }
 }

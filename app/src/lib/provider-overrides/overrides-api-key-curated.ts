@@ -8,8 +8,6 @@ export const CURATED_API_KEY_OVERRIDES: Record<string, ProviderOverride> = {
   deepseek: {
     name: "DeepSeek",
     subtitle: "Official DeepSeek API",
-    description: "Frontier reasoning at low cost, from DeepSeek.",
-    cost: "Pay-as-you-go on your DeepSeek account",
     installUrl: "https://platform.deepseek.com",
     apiKeyUrl: "https://platform.deepseek.com/api_keys",
     models: {
@@ -24,8 +22,6 @@ export const CURATED_API_KEY_OVERRIDES: Record<string, ProviderOverride> = {
   google: {
     name: "Google Gemini",
     subtitle: "Free key from AI Studio",
-    description: "Gemini models, free key from AI Studio.",
-    cost: "Free tier on your Google account",
     installUrl: "https://ai.google.dev",
     apiKeyUrl: "https://aistudio.google.com/apikey",
     // Effort rows for 3.7/3.8 derive to low/medium/high, and Neon's to
@@ -66,8 +62,6 @@ export const CURATED_API_KEY_OVERRIDES: Record<string, ProviderOverride> = {
   "amazon-bedrock": {
     name: "Amazon Bedrock",
     subtitle: "Use Bedrock with your AWS account",
-    description: "Claude and Nova on your own AWS account.",
-    cost: "Pay-as-you-go on your AWS account",
     installUrl: "https://aws.amazon.com/bedrock/",
     apiKeyUrl: "https://console.aws.amazon.com/bedrock/home#/api-keys",
     models: {
@@ -88,10 +82,6 @@ export const CURATED_API_KEY_OVERRIDES: Record<string, ProviderOverride> = {
   minimax: {
     name: "MiniMax",
     subtitle: "Global API",
-    description: "Fast, affordable models for agent work.",
-    // The M Plan key is separate from a pay-as-you-go key and they are NOT
-    // interchangeable (HOU-1160) — the card must say which one to paste.
-    cost: "M Plan subscription (paste that plan's API key) or pay-as-you-go",
     installUrl: "https://platform.minimax.io",
     apiKeyUrl:
       "https://platform.minimax.io/user-center/basic-information/interface-key",

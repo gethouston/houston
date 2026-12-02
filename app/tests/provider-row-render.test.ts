@@ -22,7 +22,6 @@ const provider: ProviderInfo = {
   name: "Future Lab",
   subtitle: "",
   installUrl: "",
-  cost: "",
   models: [],
   defaultModel: "",
   auth: "apiKey",

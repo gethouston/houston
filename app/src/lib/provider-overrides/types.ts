@@ -27,16 +27,6 @@ export interface ProviderOverride {
   /** Brand label (pi's `name` is a titleized id or an OAuth subscription string). */
   name?: string;
   subtitle?: string;
-  /**
-   * One-line provider description for the Providers LIST row (what the provider
-   * is / its niche), rendered muted after the bold live model count. Kept short
-   * (~60 chars) so it fits the compact row. Plain English, rendered directly
-   * (the overrides layer is i18n-agnostic, matching `subtitle`) — NOT the longer
-   * marketing copy the provider modal reads from `aiHub:providers.*.description`.
-   * Every provider id resolves to one via `providerDescription`.
-   */
-  description?: string;
-  cost?: string;
   installUrl?: string;
   /** For api-key providers: the dashboard URL where the user creates/copies the key. */
   apiKeyUrl?: string;
