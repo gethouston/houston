@@ -14,6 +14,7 @@ import {
 import { afterEach, expect, test, vi } from "vitest";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
 import { awaitDeferredNeed, WHOLE_TREE_WAIT_MS } from "./turn-deferred-files";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import {
   syncTurnFilesystem,
   TURN_DEFERRED_MAX_BYTES,
@@ -74,7 +75,7 @@ function claimedTurn(
     ...(maxBytes !== undefined ? { maxBytes } : {}),
     ...(deferredMaxBytes !== undefined ? { deferredMaxBytes } : {}),
     timings: {},
-  });
+  }).then(loadingAllFiles);
 }
 
 test("the person's files have a budget of their own, larger than the startup cap", () => {

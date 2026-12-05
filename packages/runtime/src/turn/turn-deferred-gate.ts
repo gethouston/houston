@@ -1,10 +1,12 @@
-import { realpathSync, statSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import type { FileSnapshot } from "../session/file-changes";
-import { deferredWorkspaceFile } from "./turn-deferred-rule";
+import { type RelWait, relWait } from "./turn-deferred-rel-wait";
+import { deferredWorkspaceFile, mayHoldDeferred } from "./turn-deferred-rule";
 import {
   deferredUnavailable,
   type FileState,
+  fileState,
   untilSettled,
 } from "./turn-deferred-wait";
 import { captureWorkspaceSnapshot } from "./turn-session-success";
@@ -16,36 +18,24 @@ export type DeferredOutcome =
   | { state: "landed" }
   | { state: "failed"; error: unknown };
 
-interface RelWait {
-  promise: Promise<void>;
-  resolve: () => void;
-  reject: (error: unknown) => void;
-}
-
-function relWait(): RelWait {
-  let resolve: () => void = () => undefined;
-  let reject: (error: unknown) => void = () => undefined;
-  const promise = new Promise<void>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
-
-function mayHoldDeferred(rel: string): boolean {
-  if (rel === "") return true;
-  const segments = rel.split("/");
-  if (segments[0] !== "workspaces") return false;
-  return segments.length <= 4 || deferredWorkspaceFile(rel);
-}
-
 export type DeferredGate = ReturnType<typeof createDeferredGate>;
 
-export function createDeferredGate(storeRoot: string) {
+/**
+ * `onDemand`: the deferred files download only when a tool asks for them
+ * (HydrateOptions.deferOnDemand). A path or a folder lands what it names; a
+ * whole-tree tool (`waitForAll`) starts the rest.
+ */
+export function createDeferredGate(
+  storeRoot: string,
+  opts: { onDemand?: boolean } = {},
+) {
+  const onDemand = opts.onDemand === true;
   const roots = [...new Set([storeRoot, realpathSync(storeRoot)])];
   let known: ReadonlySet<string> | undefined;
   let outcome: DeferredOutcome = { state: "loading" };
   let prioritize: (rels: readonly string[]) => void = () => undefined;
+  let loadDeferred: () => void = () => undefined;
+  let bulk = false;
   const settledRels = new Set<string>();
   const settledAbsent = new Set<string>();
   let manifest: ReadonlyMap<string, unknown> | undefined;
@@ -55,20 +45,7 @@ export function createDeferredGate(storeRoot: string) {
   let knownChange = relWait();
 
   const record = (rel: string) => {
-    if (recorded.has(rel)) return;
-    try {
-      const stat = statSync(join(storeRoot, rel), { throwIfNoEntry: false });
-      recorded.set(
-        rel,
-        stat ? { size: stat.size, mtimeMs: stat.mtimeMs } : null,
-      );
-    } catch (error) {
-      recorded.set(rel, null);
-      console.warn(
-        `[turn] deferred_file_stat_failed rel=${rel}`,
-        error instanceof Error ? error.message : String(error),
-      );
-    }
+    if (!recorded.has(rel)) recorded.set(rel, fileState(storeRoot, rel));
   };
   const recordAll = () => {
     for (const rel of known ?? [])
@@ -88,6 +65,11 @@ export function createDeferredGate(storeRoot: string) {
         !settledRels.has(candidate) &&
         (rel === "" || candidate === rel || candidate.startsWith(`${rel}/`)),
     );
+  const demandAll = () => {
+    if (bulk) return;
+    bulk = true;
+    loadDeferred();
+  };
   const waitFor = (rel: string) => {
     let wait = waits.get(rel);
     if (!wait) {
@@ -107,7 +89,8 @@ export function createDeferredGate(storeRoot: string) {
     if (targets.length === 0) return;
     if (outcome.state === "failed")
       throw deferredUnavailable(targets, outcome.error);
-    prioritize(targets.slice(0, PRIORITIZE_MAX));
+    // Eager: the bulk download brings the rest. On demand nothing else would.
+    prioritize(onDemand ? targets : targets.slice(0, PRIORITIZE_MAX));
     try {
       await Promise.all(targets.map(waitFor));
     } catch (error) {
@@ -131,14 +114,17 @@ export function createDeferredGate(storeRoot: string) {
         wait.resolve();
       },
     },
+    onDemand,
     observe(
       ready: Promise<void>,
       started: {
         prioritize: (rels: readonly string[]) => void;
+        loadDeferred?: () => void;
         manifest: ReadonlyMap<string, unknown>;
       },
     ) {
       prioritize = started.prioritize;
+      if (started.loadDeferred) loadDeferred = started.loadDeferred;
       manifest = started.manifest;
       const settle = (next: DeferredOutcome) => {
         outcome = next;
@@ -171,8 +157,10 @@ export function createDeferredGate(storeRoot: string) {
       signal: AbortSignal | undefined,
       deadlineMs: number,
     ): Promise<DeferredOutcome> {
-      if (outcome.state === "loading")
+      if (outcome.state === "loading") {
+        demandAll();
         await untilSettled(change.promise, signal, deadlineMs);
+      }
       if (outcome.state === "failed" && !known)
         throw deferredUnavailable(undefined, outcome.error);
       return outcome;
@@ -190,8 +178,18 @@ export function createDeferredGate(storeRoot: string) {
         return start;
       });
     },
+    /** Start the whole set, as a whole-tree tool does (`waitForAll`). */
+    demandAll,
+    /** The whole set is downloading: a file may land under a walk. */
+    bulkLoading(): boolean {
+      return bulk && outcome.state === "loading";
+    },
+    /** Listed deferred files the turn does not own: never landed, or landed
+     *  after `owned` was taken. A failed set, or an on-demand one still
+     *  pending, leaves them out of a sync so their absence deletes nothing. */
     unsynced(rel: string, owned: ReadonlyMap<string, unknown>): boolean {
-      if (outcome.state !== "failed") return false;
+      if (outcome.state === "landed") return false;
+      if (outcome.state === "loading" && !onDemand) return false;
       return known
         ? known.has(rel) && !owned.has(rel) && !settledAbsent.has(rel)
         : deferredWorkspaceFile(rel);

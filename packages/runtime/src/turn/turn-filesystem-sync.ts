@@ -39,6 +39,9 @@ export async function syncTurnFilesystem(opts: {
   narrow?: (rel: string) => boolean;
   /** Filled as each upload lands (see `SyncBackOptions.landed`). */
   landed?: HydrateManifest;
+  /** An on-demand deferred set that has not settled (a mid-turn checkpoint):
+   *  sync now, without the listed files the manifest does not own. */
+  deferredPending?: true;
 }): Promise<{
   uploaded: string[];
   deleted: string[];
@@ -53,8 +56,8 @@ export async function syncTurnFilesystem(opts: {
 }> {
   // A deferred upload landing mid-walk would read as a file the turn wrote.
   // One that never landed is in no manifest, so its absence deletes nothing.
-  let deferredFailed = false;
-  if (opts.filesystem.workspaceReady) {
+  let deferredFailed = opts.deferredPending === true;
+  if (opts.filesystem.workspaceReady && !deferredFailed) {
     try {
       await opts.filesystem.workspaceReady;
     } catch (error) {

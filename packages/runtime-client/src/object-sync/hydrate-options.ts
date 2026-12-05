@@ -34,6 +34,9 @@ export interface StartedHydration {
   /** Resolves after `done` and every `opts.defer` object has landed. */
   deferred: Promise<void>;
   prioritize: (rels: readonly string[]) => void;
+  /** `deferOnDemand` only: download every deferred object not landed yet.
+   *  Idempotent; a no-op otherwise. */
+  loadDeferred: () => void;
   /** Stop admitting downloads and cancel adapters that support AbortSignal.
    *  `reason` becomes the rejection of whatever has not landed yet. */
   abort: (reason?: unknown) => void;
@@ -93,6 +96,13 @@ export interface HydrateOptions {
    * `deferred`, or its rejection goes unhandled.
    */
   defer?: (rel: string) => boolean;
+  /**
+   * Deferred objects download only when asked for: `prioritize` lands the
+   * named ones, `loadDeferred` the rest. Until one of them asks, nothing
+   * deferred is read, and `deferred` settles only through `loadDeferred` or
+   * `abort`. For a caller that may never need most of its deferred objects.
+   */
+  deferOnDemand?: boolean;
   /**
    * Deferred objects only: their own byte budget, apart from `maxBytes`
    * (default: `maxBytes`). Over it from the listing, `deferred` rejects with
