@@ -14,6 +14,7 @@ import {
 } from "@houston/runtime-client/object-sync";
 import { afterEach, expect, test } from "vitest";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import { syncTurnFilesystem } from "./turn-filesystem";
 
 const PREFIX = "ws/w1/agent-1";
@@ -108,7 +109,7 @@ async function claimedTurn(store: ObjectStore) {
       conversationId: "c1",
     },
     timings: {},
-  });
+  }).then(loadingAllFiles);
 }
 
 test("a claimed turn on a large store reaches its prompt with only the startup set", async () => {

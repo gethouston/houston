@@ -16,6 +16,7 @@ import {
 import { expect, test, vi } from "vitest";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
 import { DeferredFilesAbandonedError } from "./turn-deferred-watch";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import { syncTurnFilesystem } from "./turn-filesystem";
 
 const PREFIX = "ws/w1/agent-1";
@@ -70,7 +71,7 @@ function prepare(store: ObjectStore, timings: Record<string, number> = {}) {
     root: mkdtempSync(join(tmpdir(), "deferred-scope-root-")),
     turn: { claim: CLAIM, conversationId: "c1" },
     timings,
-  });
+  }).then(loadingAllFiles);
 }
 
 /** A read that never answers until its signal aborts: a stalled store. */

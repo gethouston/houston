@@ -1,7 +1,24 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import type { FileSnapshot } from "../session/file-changes";
 import { TurnSetupError } from "./turn-layout";
 
 export type FileState = NonNullable<ReturnType<FileSnapshot["get"]>>;
+
+/** A deferred file's state on disk for the "before" snapshot; null when it
+ *  is absent or cannot be read. */
+export function fileState(storeRoot: string, rel: string): FileState | null {
+  try {
+    const stat = statSync(join(storeRoot, rel), { throwIfNoEntry: false });
+    return stat ? { size: stat.size, mtimeMs: stat.mtimeMs } : null;
+  } catch (error) {
+    console.warn(
+      `[turn] deferred_file_stat_failed rel=${rel}`,
+      error instanceof Error ? error.message : String(error),
+    );
+    return null;
+  }
+}
 
 const LISTED_MAX = 5;
 

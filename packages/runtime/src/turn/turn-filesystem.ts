@@ -58,6 +58,8 @@ export async function startTurnFilesystem(
   opts: TurnFilesystemOptions & {
     /** Eager trees only: keep these out of `hydrated` (`workspaceReady`). */
     defer?: HydrateOptions["defer"];
+    /** Deferred files land only when a tool asks (HydrateOptions). */
+    deferOnDemand?: boolean;
     /** Claimed turns default to TURN_DEFERRED_MAX_BYTES. */
     deferredMaxBytes?: number;
     deferredReadTimeoutMs?: number;
@@ -98,7 +100,10 @@ export async function startTurnFilesystem(
     };
   }
   let layout: TurnLayout | undefined;
-  const gate = opts.defer ? createDeferredGate(storeRoot) : undefined;
+  const onDemand = opts.defer !== undefined && opts.deferOnDemand === true;
+  const gate = opts.defer
+    ? createDeferredGate(storeRoot, { onDemand })
+    : undefined;
   try {
     const started = await startHydrate(opts.store, opts.prefix, storeRoot, {
       ...gate?.hooks,
@@ -109,6 +114,7 @@ export async function startTurnFilesystem(
       ...(opts.filter ? { filter: opts.filter } : {}),
       ...(opts.capListed ? { capListed: true } : {}),
       ...(opts.defer ? { defer: opts.defer } : {}),
+      ...(onDemand ? { deferOnDemand: true } : {}),
       ...(opts.defer && deferredMaxBytes !== undefined
         ? { deferredMaxBytes }
         : {}),

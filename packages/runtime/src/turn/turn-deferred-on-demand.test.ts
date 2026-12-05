@@ -13,6 +13,7 @@ import {
 } from "@houston/runtime-client/object-sync";
 import { expect, test } from "vitest";
 import type { PiBackendDeps } from "../backends/pi/backend";
+import { startTurnCheckpoints } from "./turn-checkpoint";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
 import { gateTurnTools } from "./turn-deferred-files";
 import { syncTurnFilesystem } from "./turn-filesystem";
@@ -96,7 +97,7 @@ async function claimedTurn() {
       conversationId: "c1",
       claimed: true,
     });
-  return { fs, preparation, agent, ownFiles, call, sync };
+  return { fs, preparation, agent, inner, ownFiles, call, sync };
 }
 
 test("a claimed turn downloads only the agent files its tools name", async () => {
@@ -148,4 +149,32 @@ test("a shell command loads every agent file before it runs", async () => {
   expect(synced.uploaded).toEqual([]);
   expect(synced.deleted).toEqual([]);
   expect(await turn.preparation.settled).toMatchObject({ ok: true });
+});
+
+test("a checkpoint saves the turn's edits while its other files stay unloaded", async () => {
+  const turn = await claimedTurn();
+  await turn.call("read", { path: "uploads/notes.md" });
+  writeFileSync(join(turn.fs.workspaceDir, "uploads", "notes.md"), "edited");
+  let saved: (rels: readonly string[]) => void = () => undefined;
+  const landed = new Promise<readonly string[]>((resolve) => {
+    saved = resolve;
+  });
+  const checkpoints = startTurnCheckpoints({
+    store: turn.inner,
+    prefix,
+    filesystem: turn.fs,
+    conversationId: "c1",
+    heartbeat: { fenced: false },
+    landed: { add: (rels) => saved(rels) },
+    intervalMs: 1,
+  });
+  checkpoints.observe({ type: "tool_start", data: { name: "Edit" } } as never);
+  checkpoints.observe({ type: "tool_end", data: { name: "Edit" } } as never);
+  expect(await landed).toEqual([`${agentRel}/uploads/notes.md`]);
+  await checkpoints.stop();
+  expect(readFileSync(join(turn.agent, "uploads", "notes.md"), "utf8")).toBe(
+    "edited",
+  );
+  expect(existsSync(join(turn.agent, "uploads", "photo.png"))).toBe(true);
+  expect(turn.ownFiles()).toEqual(["uploads/notes.md"]);
 });

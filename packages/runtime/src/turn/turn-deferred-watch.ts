@@ -60,7 +60,21 @@ export function watchDeferredFiles(
       throw turnHydrationError(error);
     },
   );
-  gate?.gate.observe(workspaceReady, gate.started);
+  if (gate) {
+    const { loadDeferred } = gate.started;
+    gate.gate.observe(
+      workspaceReady,
+      loadDeferred
+        ? {
+            ...gate.started,
+            loadDeferred: () => {
+              if (timings) timings.t_files_demanded ??= performance.now();
+              loadDeferred();
+            },
+          }
+        : gate.started,
+    );
+  }
   return {
     workspaceReady,
     ...(gate ? { deferredGate: gate.gate } : {}),

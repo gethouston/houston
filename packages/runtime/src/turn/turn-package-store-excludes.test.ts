@@ -14,6 +14,7 @@ import {
   startTurnRequestFilesystem,
 } from "./turn-claimed-hydration";
 import { deferredWorkspaceFile } from "./turn-deferred-rule";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import { startTurnFilesystem, syncTurnFilesystem } from "./turn-filesystem";
 
 const MiB = 1024 * 1024;
@@ -129,7 +130,7 @@ test("a pooled turn hydrates the listed store without its package store", async 
     root: mkdtempSync(join(tmpdir(), "pkg-root-")),
     turn: CLAIM,
     timings: {},
-  });
+  }).then(loadingAllFiles);
   const fs = await preparation.hydrated;
   await fs.workspaceReady;
   expect(await preparation.settled).toMatchObject({ ok: true });

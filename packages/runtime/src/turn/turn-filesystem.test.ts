@@ -15,6 +15,7 @@ import { expect, test } from "vitest";
 import { createSessionsStore } from "../backends/claude/sessions-store";
 import { resumeSessionManager } from "../backends/pi/session-files";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import {
   claimedTurnIncludes,
   prepareTurnFilesystem,
@@ -175,7 +176,7 @@ test("a claimed turn neither hydrates nor deletes the shared Claude login", asyn
       conversationId: "c1",
     },
     timings: {},
-  });
+  }).then(loadingAllFiles);
   const fs = await preparation.hydrated;
 
   expect([...fs.manifest.keys()]).not.toEqual(

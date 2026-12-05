@@ -14,6 +14,7 @@ import {
   snapshotWhenReady,
 } from "./turn-deferred-files";
 import { createDeferredGate } from "./turn-deferred-gate";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import { syncTurnFilesystem } from "./turn-filesystem";
 
 type TurnTool = PiBackendDeps["customTools"][number];
@@ -122,7 +123,7 @@ test("a claimed turn is hydrated before its files land, and syncs after them", a
       conversationId: "c1",
     },
     timings: {},
-  });
+  }).then(loadingAllFiles);
   const fs = await preparation.hydrated;
   const photo = join(fs.workspaceDir, "uploads", "photo.png");
   expect(existsSync(join(fs.workspaceDir, "CLAUDE.md"))).toBe(true);
@@ -211,7 +212,8 @@ test("in a claimed turn a tool waits only for the deferred file it names", async
   await photo;
   expect(ran).toEqual(["search", "read", "read"]);
   expect(existsSync(join(fs.workspaceDir, "uploads", "photo.png"))).toBe(true);
-  await fs.workspaceReady;
+  fs.abandonDeferred?.();
+  expect(await preparation.settled).toMatchObject({ ok: false });
 });
 
 test("without deferred objects the snapshot and the tools run at once", async () => {
@@ -284,7 +286,7 @@ test("a failed deferral syncs no upload that landed outside the manifest", async
       conversationId: "c1",
     },
     timings: {},
-  });
+  }).then(loadingAllFiles);
   const fs = await preparation.hydrated;
   await expect(fs.workspaceReady).rejects.toThrow(/store unreachable/);
   // As if the landed file finished its rename after the failure latch.

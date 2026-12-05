@@ -9,6 +9,7 @@ import { expect, test } from "vitest";
 import { fakePoolStore, POOL_STORE_URL } from "./pool-store.test-support";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
 import { DeferredFilesAbandonedError } from "./turn-deferred-watch";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import { syncTurnFilesystem } from "./turn-filesystem";
 import { resolveTurnStore } from "./turn-store";
 
@@ -87,7 +88,7 @@ async function claimedTurn(opts: { stall?: boolean; prefetch?: boolean } = {}) {
     root: mkdtempSync(join(tmpdir(), "scoped-turn-")),
     turn,
     timings: {},
-  });
+  }).then(loadingAllFiles);
   const filesystem = await preparation.hydrated;
   if (!opts.stall) await filesystem.workspaceReady;
   const sync = () =>
