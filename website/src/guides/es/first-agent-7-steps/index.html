@@ -1,0 +1,574 @@
+---
+lang: es
+title: "Guía: Crea tu primer agente en 7 pasos | Houston"
+description: "Guía práctica de Houston: del dolor de tu semana a un agente de IA funcionando, en 7 pasos y sin programar. Elige el problema, diséñalo con MUUDS, escribe su identidad, conecta herramientas, enséñale habilidades, dale memoria y suéltalo de a poco."
+ogTitle: "Crea tu primer agente en 7 pasos"
+ogDescription: "Del dolor de tu semana a un agente funcionando. 7 pasos, sin programar."
+ogType: "article"
+alternates:
+  en: "/guides/first-agent-7-steps/"
+  es: "/guides/es/first-agent-7-steps/"
+---
+{% extends "subpage.njk" %}
+{% block subpageStyles %}
+<link rel="stylesheet" href="/guides/assets/first-agent-7-steps/shared/guide.css">
+{% endblock %}
+{% block subpageContent %}
+
+<div class="guide-shell">
+  <div class="guide-toolbar">
+    <div class="lang-toggle">
+      <a href="/guides/first-agent-7-steps/">English</a>
+      <a class="is-active" href="/guides/es/first-agent-7-steps/" aria-current="page">Español</a>
+    </div>
+    <a class="pdfbtn" href="/guides/downloads/houston-first-agent-7-steps-guide-es.pdf" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Descargar PDF
+    </a>
+  </div>
+</div>
+
+<div class="gprog" id="gprog"></div>
+<div class="glayout" id="top">
+<aside class="gside" aria-label="Pasos de la guía">
+  <p class="gs-head">Pasos de la guía</p>
+  <ul>
+    <li><button type="button" class="gs-item" data-hash="intro"><span class="gs-num"><span>•</span></span><span class="gs-t">Bienvenida<span class="gs-m">Lo que vas a construir</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="anatomia"><span class="gs-num"><span>0</span></span><span class="gs-t">Qué es un agente<span class="gs-m">~5 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso1"><span class="gs-num"><span>1</span></span><span class="gs-t">Elige el problema<span class="gs-m">~15 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso2"><span class="gs-num"><span>2</span></span><span class="gs-t">Diséñalo con MUUDS<span class="gs-m">~10 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso3"><span class="gs-num"><span>3</span></span><span class="gs-t">Escribe su identidad<span class="gs-m">~15 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso4"><span class="gs-num"><span>4</span></span><span class="gs-t">Conecta sus herramientas<span class="gs-m">~10 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso5"><span class="gs-num"><span>5</span></span><span class="gs-t">Enséñale su habilidad<span class="gs-m">~20 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso6"><span class="gs-num"><span>6</span></span><span class="gs-t">Dale memoria y cerebro<span class="gs-m">~5 min</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="paso7"><span class="gs-num"><span>7</span></span><span class="gs-t">Pruébalo y suéltalo<span class="gs-m">~15 min</span></span></button></li>
+    <li class="gs-div" role="separator"></li>
+    <li><button type="button" class="gs-item" data-hash="errores"><span class="gs-num"><span>!</span></span><span class="gs-t">Errores comunes<span class="gs-m">Los seis que más vemos</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="tu-semana"><span class="gs-num"><span>+</span></span><span class="gs-t">Tu plan para esta semana<span class="gs-m">Menos de 2 horas</span></span></button></li>
+    <li><button type="button" class="gs-item" data-hash="checklist"><span class="gs-num"><span>✓</span></span><span class="gs-t">Checklist<span class="gs-m">Cierre</span></span></button></li>
+  </ul>
+  <div class="gs-foot"><button type="button" class="gs-toggle" id="gs-toggle">Ver la guía completa</button></div>
+</aside>
+<div class="gmain">
+
+  <!-- HERO -->
+  <header class="hero" id="intro" data-pane="0">
+    <span class="eyebrow"><span class="dot"></span>Guía práctica · De 0 a 1</span>
+    <h1>Crea tu primer agente<br><span class="accent">en 7 pasos</span></h1>
+    <p class="lede">Una guía táctica para pasar del dolor de tu semana a un agente de IA funcionando, sin programar. Siete pasos, siempre en el mismo orden, con un ejemplo real de principio a fin.</p>
+    <div class="meta">
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8ab4ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+        <span><b>~90 min</b> a tu ritmo</span>
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z" stroke-linejoin="round"/></svg>
+        <span>Para <b>cualquier equipo</b>, con un ejemplo comercial</span>
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Sin conocimientos técnicos</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- WHAT YOU WILL BUILD -->
+  <section id="que-vas-a-construir" data-pane="0">
+    <span class="kicker">Lo que vas a construir</span>
+    <h2>Un <span class="accent">asistente comercial</span> que prepara tus reuniones</h2>
+    <p class="sub">Un agente que hace varias tareas, con una habilidad por cada una. En esta guía construimos la primera.</p>
+    <p>La primera habilidad: <b>preparar cada reunión con un brief de una página</b>. Una hora antes de cada reunión de descubrimiento, el agente revisa tu calendario, el CRM, LinkedIn, la web y tus correos, y te deja en el chat quién es la persona, qué hace la empresa, qué ha pasado con ustedes y tres preguntas para hacer.</p>
+    <p>Usamos este ejemplo porque es fácil de seguir, pero el método sirve para cualquier tarea: cambia el problema y los siete pasos son los mismos.</p>
+    <div class="call note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#b6bec9" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Antes de empezar</span><p>Piensa desde ya en la tarea que más tiempo te quita cada semana. Esa puede ser la primera habilidad de tu agente. Para construirlo necesitas <a class="inline" href="https://gethouston.ai" target="_blank" rel="noopener noreferrer">Houston</a> instalado en tu computador.</p></div>
+    </div>
+  </section>
+
+  <!-- WHAT IS AN AGENT -->
+  <section id="anatomia" data-pane="1">
+    <span class="kicker">Antes de empezar</span>
+    <h2>Qué es realmente un agente</h2>
+    <p class="sub">Un chatbot responde. Un agente, un empleado virtual, hace el trabajo que haría una persona.</p>
+    <div class="cards c3">
+      <div class="card">
+        <span class="cn">Nivel 1 · Preguntas</span>
+        <h3>Chatbot</h3>
+        <p>Responde preguntas. Reactivo y sin memoria. Útil cuando ya sabes qué preguntar.</p>
+        <div class="ex"><b>Ejemplo</b>"¿Cuál es nuestra política de devoluciones?"</div>
+      </div>
+      <div class="card">
+        <span class="cn">Nivel 2 · Te asiste</span>
+        <h3>Copiloto</h3>
+        <p>Sugiere los siguientes pasos mientras tú sigues al volante. Tú decides qué sale.</p>
+        <div class="ex"><b>Ejemplo</b>"Aquí está un borrador de correo basado en los datos."</div>
+      </div>
+      <div class="card">
+        <span class="cn">Nivel 3 · Delegas</span>
+        <h3>Agente</h3>
+        <p>Razona, decide y ejecuta acciones en tus sistemas. Tú gestionas resultados, no pasos.</p>
+        <div class="ex"><b>Ejemplo</b>"Saca los datos, redacta el correo, lo envía a la persona correcta y registra la acción."</div>
+      </div>
+    </div>
+    <p>La mayoría usa la IA en el nivel 1: le pregunta cosas, pero no le entrega el trabajo. Esta guía es para llegar al nivel 3.</p>
+
+    <h3 class="subh">Todo agente está hecho de cinco piezas</h3>
+    <div class="cards">
+      <div class="card">
+        <span class="cn">Identidad · Quién es</span>
+        <p>Rol, voz y barreras operativas. Define de qué es responsable el agente y cómo te representa.</p>
+        <div class="ex"><b>Ejemplo</b>"Tú eres nuestro SDR. Tono: el de la marca. No puedes enviar correos externos sin aprobación."</div>
+      </div>
+      <div class="card">
+        <span class="cn">Habilidades · Qué sabe hacer</span>
+        <p>Procedimientos que el agente ejecuta. Se construyen una vez y se reutilizan entre agentes y equipos.</p>
+        <div class="ex"><b>Ejemplo</b>"Secuencia de prospección. Calificación de leads. Escalamiento por Slack."</div>
+      </div>
+      <div class="card">
+        <span class="cn">Herramientas · Qué usa</span>
+        <p>Los sistemas externos de los que el agente lee y en los que escribe. Las apps que tu equipo ya usa todos los días.</p>
+      </div>
+      <div class="card">
+        <span class="cn">Memoria · Qué recuerda</span>
+        <p>Contexto que dura entre sesiones: decisiones previas, terminología, preferencias y relaciones.</p>
+        <div class="ex"><b>Ejemplo</b>"Conoce a tus mejores clientes. Sabe qué significa 'ola Q3'."</div>
+      </div>
+      <div class="card wide">
+        <span class="cn">El cerebro · El modelo de IA</span>
+        <p>La quinta pieza: el modelo que razona y decide. Con Houston eliges el mejor para cada tarea, entre OpenAI, Anthropic, Gemini y más de 400 modelos.</p>
+      </div>
+    </div>
+    <p>Los siete pasos de esta guía arman estas cinco piezas en orden.</p>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="ruta" class="roadmap">
+    <span class="kicker">La ruta completa</span>
+    <h2>Siete pasos. Siempre en este orden.</h2>
+    <p class="sub">Cada paso deja algo listo para el siguiente. Si te saltas uno, el agente lo nota.</p>
+    <div class="road">
+      <a href="#paso1"><span class="n">1</span><span><span class="t">Elige el problema</span><br><span class="d">Sale de aquí: una tarea frecuente, repetitiva, de bajo riesgo y medible.</span></span><span class="time">~15 min</span></a>
+      <a href="#paso2"><span class="n">2</span><span><span class="t">Diséñalo con MUUDS</span><br><span class="d">Sale de aquí: un canvas de una página con el caso completo.</span></span><span class="time">~10 min</span></a>
+      <a href="#paso3"><span class="n">3</span><span><span class="t">Escribe su identidad</span><br><span class="d">Sale de aquí: las instrucciones del agente, con cinco ingredientes.</span></span><span class="time">~15 min</span></a>
+      <a href="#paso4"><span class="n">4</span><span><span class="t">Conecta sus herramientas</span><br><span class="d">Sale de aquí: solo las apps que la tarea necesita.</span></span><span class="time">~10 min</span></a>
+      <a href="#paso5"><span class="n">5</span><span><span class="t">Enséñale su habilidad</span><br><span class="d">Sale de aquí: una habilidad por tarea, guardada una sola vez.</span></span><span class="time">~20 min</span></a>
+      <a href="#paso6"><span class="n">6</span><span><span class="t">Dale memoria y cerebro</span><br><span class="d">Sale de aquí: tres hechos sobre ti y el modelo correcto.</span></span><span class="time">~5 min</span></a>
+      <a href="#paso7"><span class="n">7</span><span><span class="t">Pruébalo y suéltalo</span><br><span class="d">Sale de aquí: cinco pruebas reales y un nivel de autonomía.</span></span><span class="time">~15 min</span></a>
+    </div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section id="paso1" data-pane="2" class="step">
+    <div class="step-head">
+      <div class="badge">1</div>
+      <div><div class="stepno">Paso 1 de 7</div><h2 style="margin-top:2px">Elige el problema</h2><div class="est">~15 minutos</div></div>
+    </div>
+    <p><b>Un buen agente empieza en un dolor, no en la tecnología.</b> Antes de construir, elige bien el problema. Los mejores candidatos cumplen estas cuatro condiciones:</p>
+    <div class="cards">
+      <div class="card"><h3>Frecuente</h3><p>Pasa todas las semanas, no una vez al año.</p></div>
+      <div class="card"><h3>Repetitivo</h3><p>Sigue los mismos pasos cada vez que ocurre.</p></div>
+      <div class="card"><h3>De bajo riesgo</h3><p>Un error se corrige fácil y no te cuesta un cliente.</p></div>
+      <div class="card"><h3>Medible</h3><p>Puedes decir con números si funcionó.</p></div>
+    </div>
+
+    <h3 class="subh">En la práctica: haz el inventario de tu semana</h3>
+    <ol class="steps">
+      <li><b>Lista</b> todo lo que hiciste la semana pasada. Revisa tu calendario y tus correos enviados.</li>
+      <li><b>Califica</b> cada tarea: un punto por cada condición que cumpla (frecuente, repetitiva, de bajo riesgo y medible).</li>
+      <li><b>Elige</b> la de 4 de 4 que más horas te quite. Esa es la primera habilidad. Las demás se vuelven habilidades nuevas del mismo agente.</li>
+    </ol>
+    <div class="tblwrap">
+      <table class="tbl wide">
+        <thead><tr><th>Tarea de la semana</th><th class="c">Frecuente</th><th class="c">Repetitiva</th><th class="c">Bajo riesgo</th><th class="c">Medible</th><th class="c">Nota</th><th class="c">Horas</th></tr></thead>
+        <tbody>
+          <tr class="pick"><td>Preparar reuniones de descubrimiento <span class="tag">Empieza aquí</span></td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c"><b>4/4</b></td><td class="c">5 h</td></tr>
+          <tr><td>Actualizar el CRM después de cada llamada</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c"><b>4/4</b></td><td class="c">3 h</td></tr>
+          <tr><td>Calificar los leads que llegan por la web</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">·</td><td class="c yes">✓</td><td class="c">3/4</td><td class="c">4 h</td></tr>
+          <tr><td>Hacer seguimiento a propuestas enviadas</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">·</td><td class="c yes">✓</td><td class="c">3/4</td><td class="c">2 h</td></tr>
+          <tr><td>Negociar con una cuenta clave</td><td class="c yes">✓</td><td class="c no">·</td><td class="c no">·</td><td class="c no">·</td><td class="c">1/4</td><td class="c">3 h</td></tr>
+          <tr><td>Armar el plan comercial del año</td><td class="c no">·</td><td class="c no">·</td><td class="c no">·</td><td class="c yes">✓</td><td class="c">1/4</td><td class="c">1 h</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="call tip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8ab4ff" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.4-1 2.5H9c0-1.1-.4-1.9-1-2.5A6 6 0 0 1 12 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Lo riesgoso no se descarta</span><p>Lo que tiene riesgo alto se deja para cuando el agente ya se ganó tu confianza.</p></div>
+    </div>
+    <div class="call warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2"><path d="M12 3l9 16H3z" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke-linecap="round"/></svg>
+      <div><span class="lbl">Regla de oro</span><p>Un agente nuevo no manda nada solo. Primero propone, tú revisas y apruebas.</p></div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Tienes una tarea con 4 de 4 condiciones y sabes cuántas horas te quita a la semana.</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="paso2" data-pane="3" class="step">
+    <div class="step-head">
+      <div class="badge">2</div>
+      <div><div class="stepno">Paso 2 de 7</div><h2 style="margin-top:2px">Diséñalo con MUUDS</h2><div class="est">~10 minutos</div></div>
+    </div>
+    <p><b>Antes de abrir cualquier herramienta, llena estas cinco cajas.</b> MUUDS es un canvas de una página: usuario, caso de uso, dolores, soluciones y métricas.</p>
+    <div class="cards">
+      <div class="card">
+        <span class="cn">01 · Usuario</span>
+        <h3>¿Quién trabaja con el agente cada día?</h3>
+        <div class="ex"><b>En el ejemplo</b>El ejecutivo comercial que tiene de 3 a 5 reuniones de descubrimiento por semana.</div>
+      </div>
+      <div class="card">
+        <span class="cn">02 · Caso de uso</span>
+        <h3>¿Qué tarea concreta resuelve?</h3>
+        <div class="ex"><b>En el ejemplo</b>Preparar cada reunión: quién es la persona, qué hace la empresa y qué ha pasado con nosotros.</div>
+      </div>
+      <div class="card">
+        <span class="cn">03 · Dolores</span>
+        <h3>¿Qué le duele hoy a tu usuario?</h3>
+        <div class="ex"><b>En el ejemplo</b>45 minutos saltando entre LinkedIn, la web y el CRM. Con prisa, llega a la reunión sin preparar.</div>
+      </div>
+      <div class="card">
+        <span class="cn">04 · Soluciones</span>
+        <h3>¿Cómo resuelve el agente cada dolor?</h3>
+        <div class="ex"><b>En el ejemplo</b>Un brief de una página en el chat, una hora antes de cada reunión, con 3 preguntas sugeridas.</div>
+      </div>
+      <div class="card wide">
+        <span class="cn">05 · Métricas</span>
+        <h3>¿Cómo mides que funciona?</h3>
+        <div class="ex"><b>En el ejemplo</b>Minutos de preparación por reunión. Porcentaje de reuniones con brief. Reuniones que avanzan de etapa.</div>
+      </div>
+    </div>
+    <div class="call warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2"><path d="M12 3l9 16H3z" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke-linecap="round"/></svg>
+      <div><span class="lbl">Regla</span><p>Si no cabe en una página, son varias tareas. Cada tarea será una habilidad: empieza por la más pequeña.</p></div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Usuario, caso de uso, dolores, soluciones y métricas caben en una página.</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="paso3" data-pane="4" class="step">
+    <div class="step-head">
+      <div class="badge">3</div>
+      <div><div class="stepno">Paso 3 de 7</div><h2 style="margin-top:2px">Escribe su identidad</h2><div class="est">~15 minutos</div></div>
+    </div>
+    <p><b>Cinco ingredientes. Si falta uno, el agente improvisa.</b> La identidad es lo que hace que dos agentes con el mismo modelo se sientan totalmente distintos.</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>Ingrediente</th><th>Qué escribes</th><th>En el ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><b>01 · Rol</b></td><td>Qué es y para quién trabaja. Una frase, en presente.</td><td>"Eres mi asistente comercial: reuniones, CRM y seguimiento."</td></tr>
+          <tr><td><b>02 · Comportamiento</b></td><td>Qué prioriza y qué hace por defecto cuando hay duda.</td><td>"Para cada tarea usas su habilidad. Si falta un dato, lo marcas PENDIENTE."</td></tr>
+          <tr><td><b>03 · Reglas duras</b></td><td>Lo que nunca hace, sin excepción.</td><td>"Nunca escribes a un prospecto. Nunca inventas cifras."</td></tr>
+          <tr><td><b>04 · Vocabulario</b></td><td>Las palabras de tu negocio y qué significan.</td><td>"Decisor = quien firma. Influenciador = quien recomienda."</td></tr>
+          <tr><td><b>05 · Tono</b></td><td>Cómo te habla y en qué formato te entrega.</td><td>"Directo, en viñetas, sin relleno."</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subh">El mismo agente, dos instrucciones, resultados opuestos</h3>
+    <div class="compare">
+      <div>
+        <div class="file"><span class="fn">× Malas instrucciones</span><pre># Asistente de ventas
+Eres un asistente de ventas.
+Ayúdame a preparar mis reuniones.
+Investiga a los clientes.
+Sé profesional.</pre></div>
+        <p class="verdict"><b>Por qué falla:</b> no dice de qué es responsable, cómo trabaja ni qué tiene prohibido. Cada respuesta sale distinta y a veces inventa cifras.</p>
+      </div>
+      <div>
+        <div class="file"><span class="fn">✓ Buenas instrucciones</span><pre># Asistente comercial
+## Rol
+Eres mi asistente comercial: preparas mis reuniones,
+mantienes el CRM al día y haces seguimiento a propuestas.
+## Comportamiento
+Para cada tarea usas su habilidad, sin improvisar pasos.
+Si te falta un dato, lo marcas PENDIENTE y sigues.
+## Reglas duras
+Nunca escribes ni agendas nada con el prospecto.
+Nunca inventas cifras. Cada dato lleva su fuente.
+## Vocabulario
+Cliente ideal = empresas de 20 a 200 empleados.
+Decisor = quien firma. Influenciador = quien recomienda.
+## Tono
+Directo, en viñetas. Sin relleno.</pre></div>
+      </div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Rol, comportamiento, reglas duras, vocabulario y tono están escritos en las instrucciones de tu agente.</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="paso4" data-pane="5" class="step">
+    <div class="step-head">
+      <div class="badge">4</div>
+      <div><div class="stepno">Paso 4 de 7</div><h2 style="margin-top:2px">Conecta sus herramientas</h2><div class="est">~10 minutos</div></div>
+    </div>
+    <p><b>Conecta solo lo que la tarea necesita. Ni una app más.</b> Esto es lo que pide la habilidad de preparar reuniones:</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>Paso de la tarea</th><th>Herramienta</th><th>Permiso</th></tr></thead>
+        <tbody>
+          <tr><td>Ver las reuniones del día</td><td>Google Calendar</td><td>Lectura</td></tr>
+          <tr><td>Traer el historial con la cuenta</td><td>HubSpot (o tu CRM)</td><td>Lectura</td></tr>
+          <tr><td>Investigar a la persona y la empresa</td><td>Apify (LinkedIn y web)</td><td>Lectura</td></tr>
+          <tr><td>Revisar los correos previos</td><td>Gmail</td><td>Lectura</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>El brief se entrega en el chat de Houston. No hace falta conectar nada más.</p>
+    <div class="cards c3">
+      <div class="card"><h3>Empieza en solo lectura</h3><p>El agente lee de todo y no escribe en nada. La escritura se gana con resultados.</p></div>
+      <div class="card"><h3>Menos es más</h3><p>Conecta lo que pide la habilidad de hoy. Cuando sumes una habilidad, sumas sus herramientas.</p></div>
+      <div class="card"><h3>MCP, luego CLI, luego API</h3><p>¿Existe MCP? Úsalo. ¿No? Mira si hay CLI. ¿Tampoco? Ahí sí, API. En Houston es un clic.</p></div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Están conectadas solo las apps que la tarea necesita, y en solo lectura.</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section id="paso5" data-pane="6" class="step">
+    <div class="step-head">
+      <div class="badge">5</div>
+      <div><div class="stepno">Paso 5 de 7</div><h2 style="margin-top:2px">Enséñale su habilidad</h2><div class="est">~20 minutos</div></div>
+    </div>
+    <p><b>Un agente hace varias tareas. Cada tarea es una habilidad.</b> La identidad, la memoria y el cerebro son del agente y valen para todas sus tareas. Las habilidades son una por tarea:</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>Habilidad</th><th>Qué hace</th><th>Cuándo</th></tr></thead>
+        <tbody>
+          <tr class="pick"><td><b>preparar-reunion</b></td><td>Arma el brief de una página antes de cada reunión.</td><td>Hoy</td></tr>
+          <tr><td><b>actualizar-crm</b></td><td>Registra etapa, resumen y próximos pasos después de cada llamada.</td><td>Siguiente</td></tr>
+          <tr><td><b>seguimiento-propuestas</b></td><td>Avisa qué propuestas llevan 5 días sin respuesta y redacta el seguimiento.</td><td>Después</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="call warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2"><path d="M12 3l9 16H3z" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke-linecap="round"/></svg>
+      <div><span class="lbl">Regla</span><p>Una tarea, una habilidad. El agente elige cuál usar por su descripción, así que cada una dice con claridad para qué sirve y cuándo no.</p></div>
+    </div>
+
+    <h3 class="subh">La mejor forma de crear una habilidad es trabajando, no escribiendo</h3>
+    <p>Prepara la primera reunión junto al agente y corrígelo en el camino. ¿Ya tienes el proceso escrito? Súbele el documento y arranca de ahí.</p>
+    <ol class="steps">
+      <li><b>Haz el trabajo con Houston.</b> La primera vez no delegues, acompaña. Pídele el brief de tu próxima reunión y ve corrigiendo sobre la marcha.</li>
+      <li><b>Dale feedback en el momento.</b> "Más corto." "Faltó quién decide." "Pon primero lo del CRM." Cada corrección se vuelve una regla de la habilidad: lo que corriges hoy, no lo vuelves a corregir.</li>
+      <li><b>Pídele que la guarde como habilidad.</b> Houston la escribe solo, con todo lo que aprendió de ti en esa sesión. Tú apenas la revisas y queda lista para reutilizar.
+        <div class="prompt"><span class="pl">Escríbele al final de la sesión</span><span class="txt">Conviértelo en una habilidad.</span></div>
+      </li>
+    </ol>
+
+    <h3 class="subh">Así queda escrita</h3>
+    <p>Una habilidad es un archivo con instrucciones. Así queda la de preparar reuniones:</p>
+    <div class="file"><span class="fn">preparar-reunion/SKILL.md</span><pre>---
+name: preparar-reunion
+description: Arma el brief de una página para una reunión
+  comercial. Úsala cuando diga "prepárame la reunión con..."
+  o cada mañana, para las reuniones del día.
+---
+# Brief de reunión comercial
+## Pasos
+1. Busca la reunión en el calendario: hora y asistentes.
+2. Trae del CRM: etapa, último contacto y notas.
+3. Investiga a la persona: cargo y tiempo en la empresa.
+4. Investiga la empresa: tamaño, sector, noticias de 90 días.
+5. Redacta 3 preguntas de descubrimiento.
+## Formato
+Persona | Empresa | Historial | 3 preguntas | Pendientes
+## Ejemplo
+Entrada: "Prepárame la reunión de las 3pm"
+Salida: 12 viñetas, cada dato con su fuente.
+## Cuándo NO usarla
+Reuniones internas o con clientes actuales.</pre></div>
+    <h3 class="subh">Las 4 reglas de oro de una habilidad</h3>
+    <div class="cards">
+      <div class="card"><span class="cn">1</span><h3>La descripción lo es todo</h3><p>Di qué hace y cuándo usarla, con las palabras que tú escribes.</p></div>
+      <div class="card"><span class="cn">2</span><h3>Sé breve</h3><p>El modelo ya es inteligente. Solo agrega tu proceso, tus reglas y tus datos.</p></div>
+      <div class="card"><span class="cn">3</span><h3>Un ejemplo vale más que tres párrafos</h3><p>Muestra una entrada y una salida reales.</p></div>
+      <div class="card"><span class="cn">4</span><h3>Sin prueba no hay habilidad</h3><p>Córrela sin la habilidad y con ella. Compara.</p></div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Tu primera tarea tiene su habilidad: la hiciste con el agente, la guardaste y la probaste.</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section id="paso6" data-pane="7" class="step">
+    <div class="step-head">
+      <div class="badge">6</div>
+      <div><div class="stepno">Paso 6 de 7</div><h2 style="margin-top:2px">Dale memoria y cerebro</h2><div class="est">~5 minutos</div></div>
+    </div>
+    <p><b>Tres hechos para empezar. Un modelo para cada tarea.</b></p>
+
+    <h3 class="subh">Memoria: qué recuerda</h3>
+    <p>Sin memoria, cada conversación empieza desde cero. No la llenes el primer día: empieza con 3 hechos y el resto lo aprende con el uso.</p>
+    <div class="file"><span class="fn">MEMORY.md · Asistente comercial</span><pre>1. Vendo software de nómina a empresas de 20 a
+   200 empleados en Colombia.
+2. Mis decisores suelen ser gerentes financieros
+   y de talento humano.
+3. Quiero el brief en el chat, una hora antes
+   de cada reunión.</pre></div>
+    <div class="call tip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8ab4ff" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.4-1 2.5H9c0-1.1-.4-1.9-1-2.5A6 6 0 0 1 12 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Para que algo dure</span><p>Cuando le corrijas algo que debe recordar siempre, empieza con <i>"Recuerda que..."</i></p></div>
+    </div>
+
+    <h3 class="subh">El cerebro: el modelo de IA</h3>
+    <p>Ningún modelo es el mejor en todo. Lo eliges por tarea y lo cambias cuando quieras.</p>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>Tarea</th><th>Modelo</th></tr></thead>
+        <tbody>
+          <tr><td>Investigar y redactar el brief</td><td>Un modelo de frontera: razona mejor y se equivoca menos.</td></tr>
+          <tr><td>Tareas simples y de mucho volumen</td><td>Un modelo rápido y económico.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Con una sola cuenta de OpenRouter llegas a más de 400 modelos dentro de Houston.</p>
+    <div class="call warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2"><path d="M12 3l9 16H3z" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke-linecap="round"/></svg>
+      <div><span class="lbl">Regla</span><p>Empieza con el mejor. Cuando funcione, prueba uno más barato y compara.</p></div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Tu agente tiene 3 hechos sobre ti y un modelo elegido para la tarea.</p></div>
+    </div>
+  </section>
+
+  <!-- STEP 7 -->
+  <section id="paso7" data-pane="8" class="step">
+    <div class="step-head">
+      <div class="badge">7</div>
+      <div><div class="stepno">Paso 7 de 7</div><h2 style="margin-top:2px">Pruébalo y suéltalo</h2><div class="est">~15 minutos la primera vez</div></div>
+    </div>
+    <p><b>Córrelo con 5 casos reales antes de confiar en él.</b> Cada prueba sigue el mismo ciclo:</p>
+    <ol class="steps">
+      <li>Córrelo con un caso real.</li>
+      <li>Lee la salida completa.</li>
+      <li>Ajusta una sola cosa.</li>
+      <li>Vuelve a correrlo.</li>
+    </ol>
+    <h3 class="subh">¿Falló? Busca la pieza por el síntoma</h3>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>El síntoma</th><th>La pieza</th><th>Qué ajustas</th></tr></thead>
+        <tbody>
+          <tr><td>"Habla raro o hace cosas que no debe"</td><td><b>Identidad</b></td><td>Reglas duras y tono.</td></tr>
+          <tr><td>"Se salta pasos o el formato cambia cada vez"</td><td><b>Habilidad</b></td><td>Los pasos y el ejemplo.</td></tr>
+          <tr><td>"No encuentra el dato o dice que no tiene acceso"</td><td><b>Herramientas</b></td><td>La conexión y los permisos.</td></tr>
+          <tr><td>"Te pregunta lo mismo cada vez"</td><td><b>Memoria</b></td><td>Guarda ese hecho.</td></tr>
+          <tr><td>"Razona mal o se pierde en tareas largas"</td><td><b>El cerebro</b></td><td>Sube de modelo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="call tip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8ab4ff" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.4-1 2.5H9c0-1.1-.4-1.9-1-2.5A6 6 0 0 1 12 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">No reescribas todo</span><p>Cambia una sola línea, vuelve a correrlo y mira la diferencia.</p></div>
+    </div>
+
+    <h3 class="subh">Suéltalo de a poco</h3>
+    <p>La autonomía se gana habilidad por habilidad. Sube un nivel solo cuando el anterior funcione.</p>
+    <div class="cards c3">
+      <div class="card">
+        <span class="cn">Nivel 1</span>
+        <h3>Propone</h3>
+        <p>Hace el trabajo y te lo muestra. Tú revisas y apruebas todo.</p>
+        <div class="ex"><b>En el ejemplo</b>Te entrega el brief cuando se lo pides.</div>
+        <div class="ex"><b>Sube cuando</b>5 briefs seguidos sin correcciones.</div>
+      </div>
+      <div class="card">
+        <span class="cn">Nivel 2</span>
+        <h3>Trabaja a su hora</h3>
+        <p>Corre solo y te avisa. Lo que toca a un cliente sigue pasando por ti.</p>
+        <div class="ex"><b>En el ejemplo</b>Cada mañana a las 7am deja en el chat los briefs del día.</div>
+        <div class="ex"><b>Sube cuando</b>2 semanas sin errores y la métrica del MUUDS mejorando.</div>
+      </div>
+      <div class="card">
+        <span class="cn">Nivel 3</span>
+        <h3>Opera y reporta</h3>
+        <p>Ejecuta de principio a fin dentro de sus reglas duras y te reporta.</p>
+        <div class="ex"><b>En el ejemplo</b>Prepara la reunión y después actualiza el CRM con la etapa y el resumen.</div>
+        <div class="ex"><b>Siempre</b>Lo que no se puede deshacer, lo apruebas tú.</div>
+      </div>
+    </div>
+    <div class="call note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#b6bec9" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Mide</span><p>Anota la métrica antes de empezar. Si los minutos de preparación por reunión no bajan, el agente todavía no está listo.</p></div>
+    </div>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><span class="lbl">Listo cuando</span><p>Pasó 5 casos reales y sabes en qué nivel de autonomía está.</p></div>
+    </div>
+  </section>
+
+  <!-- COMMON MISTAKES -->
+  <section id="errores" data-pane="9">
+    <span class="kicker">Antes de irte</span>
+    <h2>Los seis errores que más vemos en el primer agente</h2>
+    <div class="mistake"><h3>× Empezar por la herramienta</h3><p class="why">Terminas con un agente brillante que no resuelve nada tuyo.</p><p class="fix"><b>✓ Mejor</b>Empieza por el dolor. La tecnología se elige al final.</p></div>
+    <div class="mistake"><h3>× Una habilidad que hace de todo</h3><p class="why">Mezcla pasos de tareas distintas y no hace bien ninguna.</p><p class="fix"><b>✓ Mejor</b>Una tarea, una habilidad. El agente puede tener muchas, cada una con su paso a paso.</p></div>
+    <div class="mistake"><h3>× Instrucciones de una línea</h3><p class="why">Cada respuesta sale distinta y no sabes por qué.</p><p class="fix"><b>✓ Mejor</b>Usa los cinco ingredientes. Lo que no escribes, lo improvisa.</p></div>
+    <div class="mistake"><h3>× Conectar quince apps el primer día</h3><p class="why">Con tantas opciones, elige la herramienta equivocada.</p><p class="fix"><b>✓ Mejor</b>Tres o cuatro, en solo lectura. Suma cuando la tarea lo pida.</p></div>
+    <div class="mistake"><h3>× Darle autonomía el día uno</h3><p class="why">Un error frente a un cliente le quita la confianza a todo el equipo.</p><p class="fix"><b>✓ Mejor</b>Primero propone y tú apruebas. La autonomía se gana.</p></div>
+    <div class="mistake"><h3>× No medir</h3><p class="why">No sabes si funcionó, y nadie más lo va a adoptar.</p><p class="fix"><b>✓ Mejor</b>Anota la métrica antes de empezar. Sin el antes, no hay después.</p></div>
+  </section>
+
+  <!-- THIS WEEK -->
+  <section id="tu-semana" data-pane="10">
+    <span class="kicker">Tu tarea</span>
+    <h2>Tu plan para <span class="accent">esta semana</span></h2>
+    <p class="sub">Menos de dos horas en total. El viernes tienes tu primer agente trabajando.</p>
+    <div class="road">
+      <a href="#paso1"><span class="n">1</span><span><span class="t">Hoy</span><br><span class="d">Haz el inventario de tu semana y elige tu problema con las 4 condiciones.</span></span><span class="time">20 min</span></a>
+      <a href="#paso2"><span class="n">2</span><span><span class="t">Mañana</span><br><span class="d">Llena tu MUUDS en una página y escribe la identidad con los cinco ingredientes.</span></span><span class="time">30 min</span></a>
+      <a href="#paso5"><span class="n">3</span><span><span class="t">Esta semana</span><br><span class="d">Haz la tarea una vez con el agente, guárdala como su primera habilidad y córrela con 5 casos reales.</span></span><span class="time">1 hora</span></a>
+    </div>
+    <p>Identidad, habilidades, herramientas, memoria y el modelo: todo lo de esta guía vive en la app de Houston.</p>
+  </section>
+
+  <!-- FINAL CHECKLIST -->
+  <section id="checklist" data-pane="11">
+    <span class="kicker">Checklist</span>
+    <h2>Tu primer agente está listo cuando puedes marcar las siete</h2>
+    <div class="final">
+      <ul>
+        <li><label><input type="checkbox"><span><b>Elige el problema.</b> Tienes una tarea con 4 de 4 condiciones y sabes cuántas horas te quita.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Diséñalo con MUUDS.</b> Usuario, caso de uso, dolores, soluciones y métricas caben en una página.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Escribe su identidad.</b> Rol, comportamiento, reglas duras, vocabulario y tono están escritos.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Conecta sus herramientas.</b> Solo las apps que la tarea necesita, y en solo lectura.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Enséñale su habilidad.</b> Tu primera tarea tiene su habilidad: la hiciste con él, la guardaste y la probaste.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Dale memoria y cerebro.</b> Tiene 3 hechos sobre ti y un modelo elegido para la tarea.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Pruébalo y suéltalo.</b> Pasó 5 casos reales y sabes en qué nivel de autonomía está.</span></label></li>
+      </ul>
+    </div>
+  </section>
+<div class="gnav" id="gnav"></div>
+</div>
+</div>
+
+<div class="guide-shell">
+  <div class="guide-cta">
+    <h3>Construyamos esto juntos</h3>
+    <p>¿Tienes dudas sobre tu caso o quieres ayuda con tu primer agente? Escríbenos en la comunidad de WhatsApp de Houston LATAM y lo resolvemos contigo.</p>
+    <p class="guide-cta-links"><a href="https://chat.whatsapp.com/LDytsBEAL3OBTpoGn2X061?s=cl&amp;p=i&amp;mlu=4" target="_blank" rel="noopener noreferrer">Unirme a la comunidad Houston LATAM</a></p>
+    <button class="btn btn-white" data-dl-trigger data-dl-source="guide-first-agent-7-steps">Descargar Houston</button>
+  </div>
+</div>
+
+<script>
+window.GUIDE_CFG = {
+  key: "houston-guide-first-agent-7-steps-es",
+  guide: "First Agent in 7 Steps",
+  labels: { next: "Siguiente paso", prev: "Anterior", finish: "Terminé la guía", finished: "¡Listo! Guía completada.", full: "Ver la guía completa", step: "Ver paso a paso", copy: "Copiar", copied: "Copiado" }
+};
+</script>
+<script src="/guides/assets/first-agent-7-steps/shared/guide.js"></script>
+
+{% endblock %}
