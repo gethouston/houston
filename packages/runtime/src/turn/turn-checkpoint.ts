@@ -38,15 +38,20 @@ export function startTurnCheckpoints(input: {
   filesystem.conflictCopies ??= new Map();
   filesystem.sentHashes ??= new Map();
   const interval = input.intervalMs ?? TURN_CHECKPOINT_INTERVAL_MS;
-  let ready = filesystem.workspaceReady === undefined;
+  let settled = filesystem.workspaceReady === undefined;
   filesystem.workspaceReady?.then(
     () => {
-      ready = true;
+      settled = true;
     },
     () => {
-      ready = true;
+      settled = true;
     },
   );
+  // On demand, the set may never settle before the turn ends: checkpoint
+  // around it, except while a whole-tree download is landing files.
+  const gate = filesystem.deferredGate;
+  const ready = () =>
+    settled || (gate?.onDemand === true && !gate.bulkLoading());
   let toolsRunning = 0;
   let dirty = false;
   let stopped = false;
@@ -81,6 +86,7 @@ export function startTurnCheckpoints(input: {
         claimed: true,
         narrow,
         landed,
+        ...(settled ? {} : { deferredPending: true as const }),
       });
       if (interrupted) dirty = true;
       const unsettled = new Set(
@@ -111,7 +117,7 @@ export function startTurnCheckpoints(input: {
   };
 
   const tick = () => {
-    if (stopped || running || !dirty || !ready || toolsRunning > 0) return;
+    if (stopped || running || !dirty || !ready() || toolsRunning > 0) return;
     if (input.heartbeat?.fenced) {
       stopped = true;
       return;

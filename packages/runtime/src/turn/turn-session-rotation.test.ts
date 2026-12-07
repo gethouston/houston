@@ -9,6 +9,7 @@ import {
   sessionFile,
 } from "../backends/pi/session-rotation.test-support";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
+import { loadingAllFiles } from "./turn-deferred.test-support";
 import { syncTurnFilesystem } from "./turn-filesystem";
 import {
   ownConversationOnly,
@@ -93,7 +94,7 @@ test.each(["data", "workspaces/Workspace/Agent/.houston/runtime"])(
           },
         },
         timings: {},
-      });
+      }).then(loadingAllFiles);
     const first = await hydrateTurn();
     const filesystem = await first.hydrated;
     await filesystem.workspaceReady;

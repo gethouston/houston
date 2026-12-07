@@ -72,6 +72,8 @@ export async function startTurnRequestFilesystem(input: {
           excludes: [...CLAIMED_TURN_EXCLUDES],
           ...(listing ? { listing } : {}),
           defer: deferredWorkspaceFile,
+          // A turn's tools name the files they need; most turns need few.
+          deferOnDemand: true,
           ...(input.deferredMaxBytes !== undefined
             ? { deferredMaxBytes: input.deferredMaxBytes }
             : {}),

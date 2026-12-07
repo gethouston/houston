@@ -1,18 +1,15 @@
 import { hydrateCandidates, listWhole } from "./hydrate-candidates";
 import { startDeferredPhase } from "./hydrate-deferred";
 import {
-  downloadHydrationEntries,
-  type HydrateClaims,
-  type HydrateEntry,
   hydrateBudget,
   hydrateConcurrency,
   hydrateDownloadState,
 } from "./hydrate-download";
+import { hydrationDownloader } from "./hydrate-downloader";
 import { DEFAULT_EXCLUDES } from "./hydrate-excludes";
 import { startLater } from "./hydrate-later";
-import { HydrateLimitError, splitDeferred } from "./hydrate-limit";
+import { splitDeferred } from "./hydrate-limit";
 import type { ObjectStore } from "./object-store";
-import { withReadTimeout } from "./read-timeout";
 
 export {
   DEFAULT_EXCLUDES,
@@ -87,39 +84,19 @@ export async function startHydrate(
   const state = hydrateDownloadState(controller);
   const critical = hydrateBudget(maxBytes);
   const deferredBudget = hydrateBudget(opts.deferredMaxBytes ?? maxBytes);
-  const download = (
-    batch: HydrateEntry[],
-    later = false,
-    claims?: HydrateClaims,
-  ) =>
-    downloadHydrationEntries({
-      store:
-        later && opts.deferredReadTimeoutMs !== undefined
-          ? withReadTimeout(store, opts.deferredReadTimeoutMs, (key) =>
-              sizes.get(prefix ? key.slice(prefix.length + 1) : key),
-            )
-          : store,
-      destDir,
-      entries: batch,
-      manifest,
-      budget: later ? deferredBudget : critical,
-      concurrency: (later && opts.deferredParallel) || concurrency,
-      ...(later && opts.deferredParallel
-        ? { batchParallel: opts.deferredParallel }
-        : {}),
-      state,
-      keepMergeBase: opts.keepMergeBase === true,
-      signal: controller.signal,
-      limitError: (observedBytes) =>
-        new HydrateLimitError(
-          later ? deferredBudget.maxBytes : maxBytes,
-          observedBytes,
-        ),
-      ...(claims ? { claims } : {}),
-      ...(later && opts.onDeferredSettled
-        ? { onSettled: opts.onDeferredSettled }
-        : {}),
-    });
+  const download = hydrationDownloader({
+    store,
+    prefix,
+    destDir,
+    manifest,
+    sizes,
+    state,
+    signal: controller.signal,
+    concurrency,
+    critical,
+    deferredBudget,
+    opts,
+  });
   const filter = opts.filter;
   const priority = filter
     ? priorityCandidates.filter((entry) =>
@@ -162,6 +139,7 @@ export async function startHydrate(
     state,
     download: (entries, claims) => download(entries, true, claims),
     ...(opts.onDeferredListed ? { onListed: opts.onDeferredListed } : {}),
+    ...(opts.deferOnDemand ? { onDemand: { signal: controller.signal } } : {}),
   });
   return {
     manifest,
@@ -174,6 +152,7 @@ export async function startHydrate(
     // the caller is blocked on.
     deferred: later.length || listedLater ? done.then(deferredPhase.run) : done,
     prioritize: deferredPhase.prioritize,
+    loadDeferred: deferredPhase.loadAll,
     abort: (reason) =>
       state.fail(reason ?? new Error("hydration aborted before cleanup")),
   };
