@@ -29,9 +29,12 @@ import { PiSession } from "./session";
  * user got the Retry card for a failure that a retry would have healed.
  *
  * The pi-ai pnpm patch (patches/@earendil-works__pi-ai) adds the two tokens
- * to that pattern. These tests are the patch guard: they drive a REAL pi
- * AgentSession over the scripted faux provider through Houston's PiSession
- * seam, so a pi bump that drops the hunk fails here, not in production.
+ * to that pattern. pi 1.8.0 retries `Provider stopped with: MALFORMED_RESPONSE`
+ * itself (pi #12622), but not MALFORMED_FUNCTION_CALL, and the patch's bare
+ * MALFORMED_RESPONSE token also covers the older `Unhandled stop reason`
+ * wording. These tests are the patch guard: they drive a REAL pi AgentSession
+ * over the scripted faux provider through Houston's PiSession seam, so a pi
+ * bump that drops the hunk fails here, not in production.
  */
 
 const MALFORMED_RESPONSE = "Provider stopped with: MALFORMED_RESPONSE";

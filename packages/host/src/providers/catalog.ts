@@ -51,7 +51,7 @@ export const PROVIDERS: readonly HostProvider[] = [
     cloud: true,
     models: [
       "glm-5.3",
-      "kimi-k2.7-code",
+      "kimi-k3.1-pro",
       "minimax-m3",
       "qwen3.8-max",
       "deepseek-v4-pro",

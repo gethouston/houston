@@ -89,7 +89,7 @@ export const MODEL_DISPLAY: Partial<
   },
   "opencode-go": {
     "glm-5.3": "GLM-5.3",
-    "kimi-k2.7-code": "Kimi K2.7 Code",
+    "kimi-k3.1-pro": "Kimi K3.1 Pro",
     "minimax-m3": "MiniMax M3",
     "qwen3.8-max": "Qwen3.8 Max",
     "deepseek-v4-pro": "DeepSeek V4 Pro",
