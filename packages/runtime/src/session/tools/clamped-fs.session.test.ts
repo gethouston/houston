@@ -36,7 +36,7 @@ test("clamped tools shadow pi builtins inside a real AgentSession", async () => 
       authPath: join(agentDir, "auth.json"),
       modelsPath: join(agentDir, "models.json"),
     }),
-    model: getModel("anthropic", "claude-sonnet-4-5") as never,
+    model: getModel("anthropic", "claude-sonnet-5-5") as never,
     sessionManager: SessionManager.inMemory(),
     tools: [...CLAMPED_FILE_TOOL_NAMES],
     customTools: makeClampedFileTools(ws),

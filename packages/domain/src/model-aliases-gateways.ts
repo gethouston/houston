@@ -57,15 +57,15 @@ export const GATEWAY_MODEL_ALIASES = {
   // NVIDIA's free successor with the same 1M window. Zen's `deepseek-v4-flash`
   // gets no row: V4.1 Flash costs 4.3x more per output token.
   // pi 1.6.0 dropped GLM-5.1 and GLM-5.2; GLM-5.3 has their exact price.
-  // `glm-5` gets no row: GLM-5.3 costs 1.4x more. pi 1.6.1 dropped Kimi K2.6
-  // for K2.7 Code at the same price; K2.5 gets no row (K2.7 Code costs 1.6x).
+  // `glm-5` gets no row: GLM-5.3 costs 1.4x more. pi 1.8.0 dropped Kimi K2.7
+  // Code, the K2.6 successor. The only Kimi rows left, K3 and K3.1 Pro, cost
+  // more on every rate, so K2.6 and K2.7 Code pins get no row.
   opencode: {
     "mimo-v2.5-free": "mimo-v2.6-flash-free",
     "claude-sonnet-4": "claude-sonnet-4-6",
     "nemotron-3-ultra-free": "nemotron-3.5-super-vl-free",
     "glm-5.1": "glm-5.3",
     "glm-5.2": "glm-5.3",
-    "kimi-k2.6": "kimi-k2.7-code",
   },
   // Each row is a model pi dropped from OpenCode Go, mapped to its successor.
   // 0.99.1 dropped the glm, kimi and qwen rows, each to the same price tier.
@@ -85,10 +85,11 @@ export const GATEWAY_MODEL_ALIASES = {
   // and MiMo V2.5 for the same-price V2.6 rows. The free `longcat-2.5-free`
   // gets no row: moving a free pin onto plan usage is a choice for the user,
   // so its turn shows the switch-model card instead.
+  // 1.8.0 dropped Step 5 Preview for the same-price GA row, and Kimi K2.7
+  // Code with no same-price Kimi left, so the older K2.6 pin loses its row.
   "opencode-go": {
     "glm-5.1": "glm-5.3",
     "glm-5.2": "glm-5.3",
-    "kimi-k2.6": "kimi-k2.7-code",
     "qwen3.7-max": "qwen3.8-max",
     "space-bunny-free": "deepseek-v4.1-flash",
     "space-bunny": "deepseek-v4.1-flash",
@@ -101,5 +102,33 @@ export const GATEWAY_MODEL_ALIASES = {
     "longcat-2.0": "longcat-2.5",
     "mimo-v2.5": "mimo-v2.6-flash",
     "mimo-v2.5-pro": "mimo-v2.6-pro",
+    "step-5-preview": "step-5",
   },
+  // pi 1.8.0 dropped these rows. Each maps to the same provider's successor in
+  // the same model line, at an equal or lower price on every rate, with no
+  // smaller window, output cap or input types. A newer generation of that line
+  // qualifies (GLM-4.5 to GLM-5.3); another size or tier (Flash, Lite, Air,
+  // batch) does not, and a free pin never moves onto paid or data-sharing
+  // (`contributor`) usage.
+  baseten: {
+    "deepseek-ai/DeepSeek-V4.1-Flash": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "deepseek-ai/DeepSeek-V4.1-Flash-Fast":
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017-Fast",
+    "zai-org/GLM-5.2-Fast": "zai-org/GLM-5.3-Fast",
+  },
+  huggingface: {
+    "moonshotai/Kimi-K2-Thinking": "moonshotai/Kimi-K2.6",
+    "zai-org/GLM-4.5": "zai-org/GLM-5.3",
+    "zai-org/GLM-5.1": "zai-org/GLM-5.3",
+  },
+  openrouter: {
+    "anthropic/claude-sonnet-4.5:batch": "anthropic/claude-sonnet-4.6:batch",
+    "recursive/flint-v1.0:free": "recursive/flint-v1.1:free",
+    "stepfun/step-5-preview": "stepfun/step-5",
+    "upstage/solar-mini4": "upstage/solar-mini-4-5",
+  },
+  // A newer Sonnet generation, the same line: Radius lists no Sonnet 4.6, and
+  // Sonnet 5.5 costs less on every rate with a larger window and output cap.
+  radius: { "claude-sonnet-4-5": "claude-sonnet-5-5" },
+  "vercel-ai-gateway": { "recursive/flint-v1.0": "recursive/flint-v1.1" },
 } satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;

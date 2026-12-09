@@ -43,8 +43,8 @@ export const GATEWAY_OVERRIDES: Record<string, ProviderOverride> = {
       "glm-5.3": {
         description: "Strong open coding model.",
       },
-      "kimi-k2.7-code": {
-        description: "Fast, capable open model.",
+      "kimi-k3.1-pro": {
+        description: "Long context, vision.",
       },
       "minimax-m3": {
         description: "Capable open model.",

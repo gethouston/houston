@@ -136,12 +136,15 @@ export const MODEL_ALIASES: Partial<
   // land on Ministral 8B: the same price, and it takes images like Pixtral.
   // No row for Devstral, Medium 3 and 3.1 (Medium 3.5 costs 3.75x more), Small
   // 3.2 (Small 4 costs 2x more per output token) or the free Labs previews
-  // (no free Mistral row is left).
+  // (no free Mistral row is left). pi 1.8.0 dropped both GLM-5.2 ids for
+  // GLM-5.3 at the same price, window and output cap.
   mistral: {
     "mistral-large-4-0-8": "mistral-large-4",
     "mistral-medium-3.5": "mistral-medium-2604",
     "open-mistral-nemo": "ministral-8b-latest",
     "pixtral-12b": "ministral-8b-latest",
+    "glm-5-2": "zai-glm-5-3",
+    "zai-glm-5-2": "zai-glm-5-3",
   },
   // pi 1.6.1 dropped Groq's Llama rows. gpt-oss-120b costs less than Llama
   // 3.3 70B per input and output token. Llama 3.1 8B gets no row: every Groq

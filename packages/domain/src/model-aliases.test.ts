@@ -128,6 +128,8 @@ test("a dropped Mistral or Groq pin moves only to a row that costs no more", () 
     "mistral-medium-3.5": "mistral-medium-2604",
     "open-mistral-nemo": "ministral-8b-latest",
     "pixtral-12b": "ministral-8b-latest",
+    "glm-5-2": "zai-glm-5-3",
+    "zai-glm-5-2": "zai-glm-5-3",
   });
   expect(MODEL_ALIASES.groq).toEqual({
     "llama-3.3-70b-versatile": "openai/gpt-oss-120b",
@@ -171,13 +173,11 @@ test("an open-catalog gateway carries only its renames", () => {
     "nemotron-3-ultra-free",
     "glm-5.1",
     "glm-5.2",
-    "kimi-k2.6",
   ]);
   // Each OpenCode Go row is a model pi dropped, mapped to its successor.
   expect(MODEL_ALIASES["opencode-go"]).toEqual({
     "glm-5.1": "glm-5.3",
     "glm-5.2": "glm-5.3",
-    "kimi-k2.6": "kimi-k2.7-code",
     "qwen3.7-max": "qwen3.8-max",
     "space-bunny-free": "deepseek-v4.1-flash",
     "space-bunny": "deepseek-v4.1-flash",
@@ -190,5 +190,6 @@ test("an open-catalog gateway carries only its renames", () => {
     "longcat-2.0": "longcat-2.5",
     "mimo-v2.5": "mimo-v2.6-flash",
     "mimo-v2.5-pro": "mimo-v2.6-pro",
+    "step-5-preview": "step-5",
   });
 });
