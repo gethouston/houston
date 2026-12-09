@@ -37,6 +37,7 @@ import {
   isEngineWakingError,
 } from "./engine-waking-error.ts";
 import { isNetworkTransportError } from "./network-transport-error.ts";
+import { isUnreadableFileError } from "./stale-attachment.ts";
 import { isNoBrowserFailure } from "./url-open-failure.ts";
 
 export type { QuietErrorClass } from "@houston/sdk/quiet-error-class";
@@ -93,6 +94,10 @@ export type { QuietErrorClass } from "@houston/sdk/quiet-error-class";
  * rest of the app answered fine (HOUSTON-APP-5CG: the edge proxy cut slow
  * uploads at 60 s), so it is checked before the offline class.
  *
+ * `file_unreadable` is a picked file the browser can no longer read when an
+ * upload reaches its bytes (`isUnreadableFileError`, HOUSTON-APP-5MQ): the
+ * workspace upload has no call-site classifier for it, so this gate names it.
+ *
  * `agent_data_busy` is a read of a sleeping agent's data the gateway cannot
  * serve yet (HOUSTON-APP-5HP). Reads never wake the agent, so it is report-only:
  * no waking notice, one fingerprinted warning per burst.
@@ -115,6 +120,7 @@ export function classifyQuietError(err: unknown): QuietErrorClass | null {
   if (isAgentDataBusyError(err)) return "agent_data_busy";
   if (isEngineWakingError(err)) return "engine_waking";
   if (isUploadInterruptedError(err)) return "upload_interrupted";
+  if (isUnreadableFileError(err)) return "file_unreadable";
   if (isNetworkTransportError(err)) return "offline";
   return null;
 }
