@@ -59,12 +59,11 @@ export async function landWarmingRow(
     }
   } catch (e) {
     if (abortsFlushAsAgentGone(e)) return { kind: "aborted" };
-    showErrorToast(
-      "warming_sends_row",
-      "mission row create/update failed",
-      undefined,
-      { userMessage: i18n.t("chat:errors.missionRowFailed") },
-    );
+    // The real error: an offline drop or waking pod must reach the quiet
+    // classes (HOUSTON-APP-5P0), and a real bug keeps its stack.
+    showErrorToast("warming_sends_row", "mission row create/update failed", e, {
+      userMessage: i18n.t("chat:errors.missionRowFailed"),
+    });
   }
   return { kind: "ready", rowId };
 }
