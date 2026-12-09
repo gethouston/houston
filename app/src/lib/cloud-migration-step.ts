@@ -6,6 +6,7 @@
  * the run (`MigrationAbandonedError`).
  */
 
+import { MigrationGatewayError } from "./cloud-migration-errors.ts";
 import type { MigrationStep } from "./cloud-migration-progress.ts";
 import { isNetworkTransportError } from "./network-transport-error.ts";
 
@@ -70,9 +71,13 @@ export type TaskFailureOutcome =
       transport: boolean;
     };
 
-/** The failure a step envelope wraps; anything else is its own cause. */
+/**
+ * The failure a step envelope wraps, down to the gateway's own answer when
+ * the row re-worded one; anything else is its own cause.
+ */
 export function migrationFailureCause(err: unknown): unknown {
-  return err instanceof MigrationStepError ? err.cause : err;
+  const inner = err instanceof MigrationStepError ? err.cause : err;
+  return inner instanceof MigrationGatewayError ? inner.cause : inner;
 }
 
 /**

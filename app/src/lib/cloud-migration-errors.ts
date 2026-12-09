@@ -83,6 +83,19 @@ export function migrationErrorMessage(label: string, err: unknown): string {
 }
 
 /**
+ * A gateway answer re-worded for the row. The typed answer stays on `cause`
+ * because the report classifies on its status and refusal code: a busy
+ * refusal (`compute_busy`) is a quiet warning, never a Sentry issue
+ * (HOUSTON-APP-5NG), and the re-worded message alone cannot say so.
+ */
+export class MigrationGatewayError extends Error {
+  constructor(message: string, answer: unknown) {
+    super(message, { cause: answer });
+    this.name = "MigrationGatewayError";
+  }
+}
+
+/**
  * The failure to throw in place of `err`: authored copy for signed out, the
  * labelled server reason for anything the gateway answered, and the original
  * error UNTOUCHED for anything that never got an answer.
@@ -94,7 +107,7 @@ export function toMigrationError(
 ): unknown {
   if (isSignedOutEngineError(err)) return new Error(copy.signedOut);
   if (!isHoustonEngineError(err)) return err;
-  return new Error(migrationErrorMessage(label, err));
+  return new MigrationGatewayError(migrationErrorMessage(label, err), err);
 }
 
 /**
