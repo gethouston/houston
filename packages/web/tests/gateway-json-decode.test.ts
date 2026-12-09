@@ -130,22 +130,78 @@ test("an empty 200 fails loudly, never as connectivity", async () => {
   expect((err as Error).message).toContain("0 chars");
 });
 
-test("a JSON body that ends early still fails loudly", async () => {
-  // Only `text()` rejecting means the stream dropped: a body that arrived
-  // whole but short is the gateway's, and stays a reported failure.
+test("a JSON body cut at a network buffer boundary reads as a transport failure", async () => {
+  // HOUSTON-APP-5NZ: WebKit resolved `text()` with the first 16 KiB and
+  // 32 KiB of the same integrations catalog (16380 and 32764 chars, the
+  // bytes less four multibyte characters). The gateway writes that list in
+  // one buffered write, so a body that ends inside an open object is the
+  // connection, not the gateway.
+  const items = Array.from({ length: 400 }, (_, i) => ({
+    slug: `toolkit-${i}`,
+    name: i % 100 === 0 ? `Café ${i}` : `Toolkit secret ${i}`,
+    description: "Connects an agent to a third-party app",
+  }));
+  const whole = new TextEncoder().encode(JSON.stringify({ items }));
   answer(
     () =>
-      new Response('{"items":[1', {
+      new Response(whole.slice(0, 16384), {
         status: 200,
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json; charset=utf-8" },
       }),
   );
 
   const err = await jsonError();
 
+  expect(isNetworkTransportError(err)).toBe(true);
+  expect((err as Error).message).toContain("application/json");
+  expect((err as Error).message).not.toContain("secret");
+  expect((err as Error).cause).toBeUndefined();
+});
+
+test.each([
+  // Every container closed: nothing was cut, so the gateway sent it wrong.
+  ["a closed malformed body", 200, "application/json", '{"items":[1,]}'],
+  // Open at the end, but invalid before it: not a prefix of any JSON.
+  ["an open body with garbage", 200, "application/json", '{"items":[garbage'],
+  ["an open body with a bad escape", 200, "application/json", '{"a":"\\q'],
+  ["an open body after a closed one", 200, "application/json", '{"a":1}{"b'],
+  // A cut-looking prefix outside a successful JSON answer stays the gateway's.
+  ["an unfinished prefix on a 500", 500, "application/json", '{"items":[1'],
+  ["an unfinished prefix typed text/plain", 200, "text/plain", '{"items":[1'],
+])("%s still fails loudly", async (_, status, type, body) => {
+  answer(
+    () => new Response(body, { status, headers: { "content-type": type } }),
+  );
+  const res = await gatewayAuthFetch("t")("https://gw.example/v1/x");
+  const err = await res.json().then(
+    () => null,
+    (e: unknown) => e,
+  );
+
   expect(err).toBeInstanceOf(SyntaxError);
   expect(isNetworkTransportError(err)).toBe(false);
 });
+
+test.each([
+  ['{"items":[1,{"name":"Caf'],
+  ['{"items":[1,{"name":"a\\u00'],
+  ['{"items":[1,2.5e'],
+  ['[{"ok":tr'],
+  ['{"items" '],
+])(
+  "the unfinished JSON prefix %s reads as a transport failure",
+  async (body) => {
+    answer(
+      () =>
+        new Response(body, {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    );
+
+    expect(isNetworkTransportError(await jsonError())).toBe(true);
+  },
+);
 
 test("a decoded body passes through unchanged", async () => {
   answer(() => new Response('{"items":[1]}', { status: 200 }));
