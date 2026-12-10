@@ -19,6 +19,7 @@ test("hides the providers Houston surfaces no connect card for", () => {
     "kimi-coding",
     "ant-ling",
     "xiaomi-token-plan-cn",
+    "google-ai-ultra",
   ])
     expect(isHiddenProviderId(id, piKnows)).toBe(true);
 });

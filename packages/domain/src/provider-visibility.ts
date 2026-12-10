@@ -22,6 +22,17 @@
 import { toCanonicalProviderId } from "@houston/domain/provider-dialect";
 
 /**
+ * pi providers Houston neither lists, connects nor runs: the runtime and host
+ * leave them out of every enumeration of pi's registry.
+ * - `google-ai-ultra`: Google allows the Ultra plan sign-in only in apps it
+ *   lists by name, and Houston is not one; an unlisted app may cost the user
+ *   their access. Out until Google approves a Houston client.
+ */
+export const UNSERVED_PI_PROVIDERS: ReadonlySet<string> = new Set([
+  "google-ai-ultra",
+]);
+
+/**
  * pi providers dropped BEFORE the rename is applied, keyed by pi's CANONICAL
  * id. Two classes:
  * - `openai`: pi's direct api-key `openai` provider collides with the
@@ -37,6 +48,7 @@ import { toCanonicalProviderId } from "@houston/domain/provider-dialect";
  *   multi-field connect ships (mapped follow-up).
  *   (Azure OpenAI sat here briefly for the same reason; its connect dialog now
  *   collects the resource endpoint alongside the key — PRODUCT-1477.)
+ * - Every id in `UNSERVED_PI_PROVIDERS`.
  */
 export const DROP_PI_PROVIDERS: ReadonlySet<string> = new Set([
   "openai",
@@ -48,6 +60,7 @@ export const DROP_PI_PROVIDERS: ReadonlySet<string> = new Set([
   "xiaomi-token-plan-sgp",
   "cloudflare-ai-gateway",
   "cloudflare-workers-ai",
+  ...UNSERVED_PI_PROVIDERS,
 ]);
 
 /**

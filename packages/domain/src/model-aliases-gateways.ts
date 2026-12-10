@@ -26,13 +26,19 @@ export const GATEWAY_MODEL_ALIASES = {
   // pi 1.6.0 dropped the Team plan's `deepseek-v4-flash` for its dated
   // `deepseek-v4-flash-0731` row: the same window, output cap and levels on the
   // same plan. `deepseek-v3.2` gets no row: its successors are a newer family.
+  // pi 1.9.0 dropped GLM 5 and Kimi K2.5 from the Team plans; each maps to the
+  // nearest point release on the same plan, not a newer tier.
   "qwen-token-plan": {
     "deepseek-v4-flash": "deepseek-v4-flash-0731",
     "qwen4-max-preview": "qwen4-max",
+    "glm-5": "glm-5.1",
+    "kimi-k2.5": "kimi-k2.6",
   },
   "qwen-token-plan-cn": {
     "deepseek-v4-flash": "deepseek-v4-flash-0731",
     "qwen4-max-preview": "qwen4-max",
+    "glm-5": "glm-5.1",
+    "kimi-k2.5": "kimi-k2.6",
   },
   // Individual has no Team-only DeepSeek rename.
   "qwen-token-plan-individual": { "qwen4-max-preview": "qwen4-max" },
@@ -63,6 +69,7 @@ export const GATEWAY_MODEL_ALIASES = {
   opencode: {
     "mimo-v2.5-free": "mimo-v2.6-flash-free",
     "claude-sonnet-4": "claude-sonnet-4-6",
+    "claude-sonnet-4-5": "claude-sonnet-4-6",
     "nemotron-3-ultra-free": "nemotron-3.5-super-vl-free",
     "glm-5.1": "glm-5.3",
     "glm-5.2": "glm-5.3",
@@ -103,6 +110,7 @@ export const GATEWAY_MODEL_ALIASES = {
     "mimo-v2.5": "mimo-v2.6-flash",
     "mimo-v2.5-pro": "mimo-v2.6-pro",
     "step-5-preview": "step-5",
+    "hy4-preview": "hy4",
   },
   // pi 1.8.0 dropped these rows. Each maps to the same provider's successor in
   // the same model line, at an equal or lower price on every rate, with no
@@ -126,6 +134,12 @@ export const GATEWAY_MODEL_ALIASES = {
     "recursive/flint-v1.0:free": "recursive/flint-v1.1:free",
     "stepfun/step-5-preview": "stepfun/step-5",
     "upstage/solar-mini4": "upstage/solar-mini-4-5",
+    // pi 1.9.0 dropped the Mistral Large aliases, GPT-4 and the Hy4 preview.
+    "mistralai/mistral-large": "mistralai/mistral-large-4-0",
+    "mistralai/mistral-large-2407": "mistralai/mistral-large-4-0",
+    // This GPT-4o snapshot preserves GPT-4's zero cache-read rate.
+    "openai/gpt-4": "openai/gpt-4o-2024-05-13",
+    "tencent/hy4-preview": "tencent/hy4",
   },
   // A newer Sonnet generation, the same line: Radius lists no Sonnet 4.6, and
   // Sonnet 5.5 costs less on every rate with a larger window and output cap.

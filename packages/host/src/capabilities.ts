@@ -2,6 +2,7 @@
 // the `/compat` entrypoint (the new `Models`/`Provider` collection API needs an
 // instantiated registry we don't otherwise carry here).
 import { getProviders } from "@earendil-works/pi-ai/compat";
+import { UNSERVED_PI_PROVIDERS } from "@houston/domain/provider-visibility";
 import type { Capabilities } from "@houston/protocol";
 import { QWEN_PROVIDER_ID } from "./providers/qwen-dashscope";
 
@@ -37,7 +38,7 @@ import { QWEN_PROVIDER_ID } from "./providers/qwen-dashscope";
  * because it carries a base URL + model, not a credential.
  */
 const HOSTED_PROVIDERS: readonly string[] = [
-  ...getProviders(),
+  ...getProviders().filter((id) => !UNSERVED_PI_PROVIDERS.has(id)),
   // Houston's qwen extension provider (providers/qwen-dashscope) — served by
   // the same catalog route, so the hint must name it too.
   QWEN_PROVIDER_ID,

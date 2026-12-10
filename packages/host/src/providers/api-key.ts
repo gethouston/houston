@@ -1,5 +1,6 @@
 // `getProviders` is pi-ai's legacy static-catalog read, preserved on `/compat`.
 import { getProviders } from "@earendil-works/pi-ai/compat";
+import { UNSERVED_PI_PROVIDERS } from "@houston/domain/provider-visibility";
 import { piOAuthProviders } from "./pi-oauth";
 import { QWEN_PROVIDER_ID } from "./qwen-dashscope";
 
@@ -21,7 +22,7 @@ import { QWEN_PROVIDER_ID } from "./qwen-dashscope";
  * with a pasted key exactly like an uncurated pi provider.
  */
 const PI_PROVIDER_IDS: ReadonlySet<string> = new Set<string>([
-  ...getProviders(),
+  ...getProviders().filter((id) => !UNSERVED_PI_PROVIDERS.has(id)),
   QWEN_PROVIDER_ID,
 ]);
 

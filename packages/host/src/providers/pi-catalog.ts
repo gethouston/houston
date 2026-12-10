@@ -13,6 +13,7 @@ import {
   getModels,
   getProviders,
 } from "@earendil-works/pi-ai/compat";
+import { UNSERVED_PI_PROVIDERS } from "@houston/domain/provider-visibility";
 import type {
   CatalogModelEntry,
   CatalogProvider,
@@ -132,6 +133,7 @@ export function buildProviderCatalog(): ProviderCatalog {
 
   const catalog: ProviderCatalog = [];
   for (const id of getProviders()) {
+    if (UNSERVED_PI_PROVIDERS.has(id)) continue;
     const models = getModels(id as BuiltinProvider);
     // A provider whose baked catalog holds no chat model (pi 0.99's `typesafe`
     // ships only classifier rows) has nothing a picker could run.

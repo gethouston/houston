@@ -8,6 +8,7 @@ import {
   getProviders,
 } from "@earendil-works/pi-ai/compat";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
+import { UNSERVED_PI_PROVIDERS } from "@houston/domain/provider-visibility";
 import { QWEN_PROVIDER_ID, qwenModels } from "./qwen-dashscope";
 
 /**
@@ -46,7 +47,10 @@ function piBuiltinProviders(): readonly Provider[] {
  * and resolvable.
  */
 export function piProviderIds(): string[] {
-  return [...(getProviders() as string[]), QWEN_PROVIDER_ID];
+  return [
+    ...getProviders().filter((id) => !UNSERVED_PI_PROVIDERS.has(id)),
+    QWEN_PROVIDER_ID,
+  ];
 }
 
 /** Whether pi-ai knows this provider id at all. */
