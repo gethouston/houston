@@ -113,6 +113,17 @@ export function surfaceQuietState(
       });
       return true;
     }
+    case "file_unreadable":
+      // The person's device, not a bug: every retry of the same pick fails,
+      // so the copy asks them to pick the file again.
+      console.error(`[toast:${command}] ${message}`);
+      reportQuietError("file_unreadable", command, message, originalError);
+      useUIStore.getState().addToast({
+        title: i18n.t("shell:errorToast.fileUnreadableTitle"),
+        description: i18n.t("shell:errorToast.fileUnreadableDescription"),
+        variant: "info",
+      });
+      return true;
     case "compute_busy":
     case "conversation_edit_refused": {
       console.error(`[toast:${command}] ${message}`);

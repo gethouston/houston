@@ -53,6 +53,10 @@ import type { BridgeQuietClass } from "@houston/sdk/local-model-bridge/quiet";
  *  (`files/upload-interrupted`): a person's action, so it gets copy naming
  *  the upload rather than the offline notice, and its own issue so a proxy
  *  cutting slow uploads is never hidden among network drops again.
+ *  `file_unreadable` is a file the person picked that the browser can no
+ *  longer read when an upload reaches its bytes: moved, deleted or changed on
+ *  their device, or a cloud-sync placeholder (HOUSTON-APP-5MQ). Their device's
+ *  state, with copy to pick the file again, and one counted warning.
  *  `routine_gone` is a routine write or run-now whose routine no longer
  *  exists (`routines/routine-gone`): deleted elsewhere, or a list served
  *  from a stale mirror. An expected state with its own copy, but unlike the
@@ -89,6 +93,7 @@ export type QuietErrorClass =
   | "first_day_account_blocked"
   | "bug_intake_unavailable"
   | "upload_interrupted"
+  | "file_unreadable"
   | "routine_gone"
   | "link_identity_taken"
   | "outside_workspace"
