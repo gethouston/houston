@@ -25,6 +25,7 @@ let enabled = true;
 let modified = 1;
 let retryAfterMs: number | undefined;
 let refusal: FilePreviewRefusalCode | Error | null = null;
+let originalError: Error | null = null;
 let listed = "deck.pptx";
 const original = new Blob(["original Office bytes"]);
 let pdf = new Blob(["%PDF-converted"], { type: "application/pdf" });
@@ -34,6 +35,7 @@ const requests: { path: string; options?: { as?: string; lang?: string } }[] =
 const saved: { name: string; blob: Blob }[] = [];
 const reports: unknown[] = [];
 const quietReports: unknown[] = [];
+const notices: { title: string; description: string }[] = [];
 const revoked: string[] = [];
 let urlCount = 0;
 const t = (key: string) => key;
@@ -86,7 +88,8 @@ mock.module(new URL("../src/lib/quiet-error-report.ts", import.meta.url).href, {
 });
 mock.module(new URL("../src/lib/error-toast.ts", import.meta.url).href, {
   namedExports: {
-    showExpectedStateToast: () => {},
+    showExpectedStateToast: (title: string, description: string) =>
+      notices.push({ title, description }),
     showErrorToast: (_command: string, _message: string, error: unknown) => {
       reports.push(error);
       return false;
@@ -141,6 +144,7 @@ mock.module(new URL("../src/lib/tauri.ts", import.meta.url).href, {
               );
             return { blob: pdf, contentType: "application/pdf" };
           }
+          if (originalError) throw originalError;
           if (path.endsWith(".png"))
             return { blob: image, contentType: "image/png" };
           return {
@@ -168,7 +172,8 @@ afterEach(async () => {
   await unmount?.();
   unmount = undefined;
   requests.length = saved.length = reports.length = revoked.length = 0;
-  quietReports.length = urlCount = 0;
+  quietReports.length = notices.length = urlCount = 0;
+  originalError = null;
   enabled = true;
   modified = 1;
   retryAfterMs = undefined;
@@ -390,6 +395,48 @@ describe("file preview load", () => {
       message: "files.outsideWorkspace.description",
     });
     assert.equal(reports.length, 0);
+  });
+
+  // HOUSTON-APP-5MY: the fallback still offers Download after a refused read,
+  // and the click's read is refused the same way. That is the user's state.
+  for (const [name, error, copy] of [
+    [
+      "a gone file",
+      Object.assign(new Error("file not found"), { status: 404 }),
+      "files.gone",
+    ],
+    [
+      "a link outside the agent's files",
+      Object.assign(new Error("invalid workspace path: /work/x.pdf"), {
+        status: 400,
+        body: { error: "outside", code: "outside_workspace" },
+      }),
+      "files.outsideWorkspace",
+    ],
+  ] as const) {
+    it(`Download on ${name} shows its copy without an error report`, async () => {
+      refusal = originalError = error;
+      const { loaded, view } = await mount();
+      assert.equal(loaded()?.state, "error");
+      assert.ok(view.current?.canDownload);
+      await act(async () => view.current?.download());
+      assert.equal(requests.at(-1)?.options?.as, undefined);
+      assert.deepEqual(saved, []);
+      assert.deepEqual(reports, []);
+      assert.deepEqual(notices, [
+        { title: `${copy}.title`, description: `${copy}.description` },
+      ]);
+    });
+  }
+
+  it("a Download that fails for any other reason still reports", async () => {
+    const fault = Object.assign(new Error("boom"), { status: 500 });
+    refusal = originalError = fault;
+    const { view } = await mount();
+    reports.length = 0;
+    await act(async () => view.current?.download());
+    assert.deepEqual(reports, [fault]);
+    assert.deepEqual(notices, []);
   });
 
   it("exhausted capacity retries report quietly and offer Download", async () => {

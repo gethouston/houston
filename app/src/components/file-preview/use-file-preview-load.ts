@@ -5,7 +5,6 @@ import { useFiles } from "../../hooks/queries/use-files";
 import { useCapabilities } from "../../hooks/use-capabilities";
 import { useSaveDownload } from "../../hooks/use-save-download";
 import { genericErrorDescription } from "../../lib/error-report";
-import { showErrorToast } from "../../lib/error-toast";
 import {
   type FileBytes,
   fetchFileBytes,
@@ -14,6 +13,7 @@ import {
 import { FILE_READ_REFUSAL_COPY, fileReadRefusal } from "../../lib/file-gone";
 import { queryKeys } from "../../lib/query-keys";
 import { tauriFiles } from "../../lib/tauri";
+import { surfaceDownloadFailure } from "./download-failure";
 import type { Loaded } from "./file-preview-body";
 import { reportPreviewRefusal, sameBytes, shownBytes } from "./preview-bytes";
 
@@ -184,7 +184,7 @@ export function useFilePreviewLoad(
         (await tauriFiles.download(agentPath, filePath, { toast: false })).blob;
       await save(fileName, original);
     } catch (error) {
-      showErrorToast("download_file", "File download failed", error);
+      surfaceDownloadFailure(error, t);
     }
   };
   const refetchPdf = pdf.refetch;
