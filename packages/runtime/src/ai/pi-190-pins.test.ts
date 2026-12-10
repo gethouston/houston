@@ -78,7 +78,7 @@ const renamed = [
   [
     "qwen-token-plan",
     "glm-5",
-    "glm-5.4",
+    "glm-5.1",
     {
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: 202752,
@@ -89,7 +89,7 @@ const renamed = [
   [
     "qwen-token-plan",
     "kimi-k2.5",
-    "kimi-k3.1-pro",
+    "kimi-k2.6",
     {
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: 262144,
@@ -100,7 +100,7 @@ const renamed = [
   [
     "qwen-token-plan-cn",
     "glm-5",
-    "glm-5.4",
+    "glm-5.1",
     {
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: 202752,
@@ -111,7 +111,7 @@ const renamed = [
   [
     "qwen-token-plan-cn",
     "kimi-k2.5",
-    "kimi-k3.1-pro",
+    "kimi-k2.6",
     {
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: 262144,

@@ -26,17 +26,19 @@ export const GATEWAY_MODEL_ALIASES = {
   // pi 1.6.0 dropped the Team plan's `deepseek-v4-flash` for its dated
   // `deepseek-v4-flash-0731` row: the same window, output cap and levels on the
   // same plan. `deepseek-v3.2` gets no row: its successors are a newer family.
+  // pi 1.9.0 dropped GLM 5 and Kimi K2.5 from the Team plans; each maps to the
+  // nearest point release on the same plan, not a newer tier.
   "qwen-token-plan": {
     "deepseek-v4-flash": "deepseek-v4-flash-0731",
     "qwen4-max-preview": "qwen4-max",
-    "glm-5": "glm-5.4",
-    "kimi-k2.5": "kimi-k3.1-pro",
+    "glm-5": "glm-5.1",
+    "kimi-k2.5": "kimi-k2.6",
   },
   "qwen-token-plan-cn": {
     "deepseek-v4-flash": "deepseek-v4-flash-0731",
     "qwen4-max-preview": "qwen4-max",
-    "glm-5": "glm-5.4",
-    "kimi-k2.5": "kimi-k3.1-pro",
+    "glm-5": "glm-5.1",
+    "kimi-k2.5": "kimi-k2.6",
   },
   // Individual has no Team-only DeepSeek rename.
   "qwen-token-plan-individual": { "qwen4-max-preview": "qwen4-max" },
@@ -132,6 +134,7 @@ export const GATEWAY_MODEL_ALIASES = {
     "recursive/flint-v1.0:free": "recursive/flint-v1.1:free",
     "stepfun/step-5-preview": "stepfun/step-5",
     "upstage/solar-mini4": "upstage/solar-mini-4-5",
+    // pi 1.9.0 dropped the Mistral Large aliases, GPT-4 and the Hy4 preview.
     "mistralai/mistral-large": "mistralai/mistral-large-4-0",
     "mistralai/mistral-large-2407": "mistralai/mistral-large-4-0",
     // This GPT-4o snapshot preserves GPT-4's zero cache-read rate.

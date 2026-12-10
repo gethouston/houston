@@ -1,6 +1,7 @@
 // `getProviders` is pi-ai's legacy static-catalog read (preserved on `/compat`):
 // the baked, network-free list of every provider the runtime can run.
 import { getProviders } from "@earendil-works/pi-ai/compat";
+import { UNSERVED_PI_PROVIDERS } from "@houston/domain/provider-visibility";
 import { PROVIDERS } from "./catalog";
 import { QWEN_PROVIDER_ID } from "./qwen-dashscope";
 import type { HostProvider } from "./types";
@@ -65,7 +66,7 @@ export function isTurnServable(
  */
 const KNOWN_PROVIDER_IDS: ReadonlySet<string> = new Set([
   ...PROVIDERS.map((p) => p.id as string),
-  ...getProviders(),
+  ...getProviders().filter((id) => !UNSERVED_PI_PROVIDERS.has(id)),
   QWEN_PROVIDER_ID,
 ]);
 

@@ -8,6 +8,7 @@ import {
   getProviders,
 } from "@earendil-works/pi-ai/compat";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
+import { UNSERVED_PI_PROVIDERS } from "@houston/domain/provider-visibility";
 import { QWEN_PROVIDER_ID, qwenModels } from "./qwen-dashscope";
 
 /**
@@ -46,9 +47,8 @@ function piBuiltinProviders(): readonly Provider[] {
  * and resolvable.
  */
 export function piProviderIds(): string[] {
-  // AI Ultra needs an app-owned Google client before Houston can serve it.
   return [
-    ...getProviders().filter((id) => id !== "google-ai-ultra"),
+    ...getProviders().filter((id) => !UNSERVED_PI_PROVIDERS.has(id)),
     QWEN_PROVIDER_ID,
   ];
 }
