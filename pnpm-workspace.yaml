@@ -25,7 +25,7 @@ minimumReleaseAge: 10080
 ignoredOptionalDependencies:
   - "@napi-rs/canvas"
 
-# Drop the pi entry after 2026-12-10, once pi 1.8.0 is seven days old.
+# Drop the pi entry after 2026-12-17, once pi 1.9.0 is seven days old.
 minimumReleaseAgeExclude:
   - "@earendil-works/*"
 
@@ -76,6 +76,6 @@ overrides:
   # GHSA-gg6h-894w-4m9c. Drop when @firebase/firestore requires re2js >=2.8.7.
   "re2js@<2.8.7": "2.8.7"
 patchedDependencies:
-  '@earendil-works/pi-ai@1.8.0': patches/@earendil-works__pi-ai@1.8.0.patch
+  '@earendil-works/pi-ai@1.9.0': patches/@earendil-works__pi-ai@1.9.0.patch
   '@executor-js/sdk@1.5.37': patches/@executor-js__sdk@1.5.37.patch
   playwright-core@1.64.0: patches/playwright-core@1.64.0.patch

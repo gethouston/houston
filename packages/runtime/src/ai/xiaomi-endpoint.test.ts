@@ -51,15 +51,12 @@ test("withXiaomiBaseUrl swaps the catalog's general URL for the verified gateway
   expect(withXiaomiBaseUrl(other, d)).toBe(other);
 });
 
-test("a token-plan endpoint hides models its gateway does not serve", () => {
+test("a token-plan endpoint now offers Ultraspeed alongside the general models", () => {
   const d = dir();
   const all = ["mimo-v2.6-flash", "mimo-v2.6-pro", "mimo-v2.6-pro-ultraspeed"];
   expect(xiaomiOfferedModelIds(all, d)).toEqual(all);
   setXiaomiEndpointIn(d, "token-plan-sgp");
-  expect(xiaomiOfferedModelIds(all, d)).toEqual([
-    "mimo-v2.6-flash",
-    "mimo-v2.6-pro",
-  ]);
+  expect(xiaomiOfferedModelIds(all, d)).toEqual(all);
 });
 
 test("probe order: general first for sk- keys, plan gateways first for tp- keys", () => {

@@ -170,6 +170,7 @@ test("an open-catalog gateway carries only its renames", () => {
   expect(Object.keys(opencode)).toEqual([
     "mimo-v2.5-free",
     "claude-sonnet-4",
+    "claude-sonnet-4-5",
     "nemotron-3-ultra-free",
     "glm-5.1",
     "glm-5.2",
@@ -191,5 +192,6 @@ test("an open-catalog gateway carries only its renames", () => {
     "mimo-v2.5": "mimo-v2.6-flash",
     "mimo-v2.5-pro": "mimo-v2.6-pro",
     "step-5-preview": "step-5",
+    "hy4-preview": "hy4",
   });
 });

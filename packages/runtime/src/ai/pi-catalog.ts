@@ -46,7 +46,11 @@ function piBuiltinProviders(): readonly Provider[] {
  * and resolvable.
  */
 export function piProviderIds(): string[] {
-  return [...(getProviders() as string[]), QWEN_PROVIDER_ID];
+  // AI Ultra needs an app-owned Google client before Houston can serve it.
+  return [
+    ...getProviders().filter((id) => id !== "google-ai-ultra"),
+    QWEN_PROVIDER_ID,
+  ];
 }
 
 /** Whether pi-ai knows this provider id at all. */

@@ -21,7 +21,7 @@ import { QWEN_PROVIDER_ID } from "./qwen-dashscope";
  * with a pasted key exactly like an uncurated pi provider.
  */
 const PI_PROVIDER_IDS: ReadonlySet<string> = new Set<string>([
-  ...getProviders(),
+  ...getProviders().filter((id) => id !== "google-ai-ultra"),
   QWEN_PROVIDER_ID,
 ]);
 

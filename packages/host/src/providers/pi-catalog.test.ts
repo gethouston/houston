@@ -120,6 +120,8 @@ test("buildProviderCatalog serves the full pi-ai registry", () => {
     expect(ids.has(required)).toBe(true);
   }
 
+  expect(ids.has("google-ai-ultra")).toBe(false);
+
   const oauth = catalog.filter((p) => p.auth === "oauth").map((p) => p.id);
   expect(new Set(oauth)).toEqual(
     new Set(["anthropic", "github-copilot", "openai-codex"]),
@@ -147,7 +149,7 @@ test("catalog offers MiniMax only ids its API serves", () => {
     .filter((m) => m.runsAs === undefined)
     .map((m) => m.id)
     .sort();
-  expect(served).toEqual(["MiniMax-M3", "MiniMax-M3.1-Flash"]);
+  expect(served).toEqual(["MiniMax-M3", "MiniMax-M3.1-Flash", "MiniMax-M4"]);
 });
 
 test("MiniMax's retired ids stay as rows that run as M3.1 Flash", () => {

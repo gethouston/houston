@@ -132,6 +132,8 @@ export function buildProviderCatalog(): ProviderCatalog {
 
   const catalog: ProviderCatalog = [];
   for (const id of getProviders()) {
+    // AI Ultra needs an app-owned Google client before Houston can serve it.
+    if (id === "google-ai-ultra") continue;
     const models = getModels(id as BuiltinProvider);
     // A provider whose baked catalog holds no chat model (pi 0.99's `typesafe`
     // ships only classifier rows) has nothing a picker could run.

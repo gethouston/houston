@@ -35,6 +35,8 @@ test("a stored OpenCode pin on a row pi dropped still resolves to a runnable mod
   for (const [provider, stale, successor] of [
     ["opencode", "mimo-v2.5-free", "mimo-v2.6-flash-free"],
     ["opencode", "claude-sonnet-4", "claude-sonnet-4-6"],
+    ["opencode", "claude-sonnet-4-5", "claude-sonnet-4-6"],
+    ["opencode-go", "hy4-preview", "hy4"],
     ["opencode", "nemotron-3-ultra-free", "nemotron-3.5-super-vl-free"],
     ["opencode", "glm-5.1", "glm-5.3"],
     ["opencode", "glm-5.2", "glm-5.3"],
@@ -89,6 +91,7 @@ test("a pin on a dropped row with no successor gets a runnable switch target", (
     // pi 1.8.0 dropped Kimi K2.7 Code, their old same-price successor.
     ["opencode", "kimi-k2.6"],
     ["opencode-go", "kimi-k2.6"],
+    ["opencode-go", "hy3"],
   ] as const) {
     expect(canonicalModelId(provider, stale), stale).toBe(stale);
     let thrown: unknown;
