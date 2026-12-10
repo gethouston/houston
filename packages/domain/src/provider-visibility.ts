@@ -37,6 +37,9 @@ import { toCanonicalProviderId } from "@houston/domain/provider-dialect";
  *   multi-field connect ships (mapped follow-up).
  *   (Azure OpenAI sat here briefly for the same reason; its connect dialog now
  *   collects the resource endpoint alongside the key — PRODUCT-1477.)
+ * - `google-ai-ultra`: Google allows the Ultra plan sign-in only in apps it
+ *   lists by name, and Houston is not one; an unlisted app may cost the user
+ *   their access. Hidden until Google approves a Houston client.
  */
 export const DROP_PI_PROVIDERS: ReadonlySet<string> = new Set([
   "openai",
@@ -48,6 +51,7 @@ export const DROP_PI_PROVIDERS: ReadonlySet<string> = new Set([
   "xiaomi-token-plan-sgp",
   "cloudflare-ai-gateway",
   "cloudflare-workers-ai",
+  "google-ai-ultra",
 ]);
 
 /**
