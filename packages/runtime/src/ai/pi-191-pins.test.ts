@@ -188,8 +188,8 @@ test.each(retired)(
   },
 );
 
-test("an unpinned Radius turn starts on pi's Radius default, not its first row", () => {
-  expect(providerDefaultModel("radius")).toBe("deepseek-v4.1-flash");
-  expect(piModelIds("radius")).toContain("deepseek-v4.1-flash");
-  expect(piModelIds("radius")[0]).not.toBe("deepseek-v4.1-flash");
+test("an unpinned Radius turn keeps running what `balanced` ran, not pi's first row", () => {
+  expect(providerDefaultModel("radius")).toBe("gemini-4-neon");
+  expect(piModelIds("radius")).toContain("gemini-4-neon");
+  expect(piModelIds("radius")[0]).not.toBe("gemini-4-neon");
 });
