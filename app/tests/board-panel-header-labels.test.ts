@@ -23,10 +23,17 @@ describe("board panel header labels", () => {
   it("each AIBoard mount with a panel header localizes its last-message line", () => {
     for (const file of sources(SRC)) {
       const src = readFileSync(file, "utf8");
-      if (!/<AIBoard\b/.test(src) || src.includes("hidePanelHeader")) continue;
-      if (src.includes("chatProps")) continue;
-      ok(src.includes("cardLabels={"), `${file}: no cardLabels`);
-      ok(src.includes("formatTime={"), `${file}: no formatTime`);
+      // A JSX mount, not a `<AIBoard>` mention in a comment.
+      if (!/<AIBoard\s/.test(src)) continue;
+      // No header, so no last-message line to localize (the assistant chat).
+      if (/\bhidePanelHeader\b/.test(src)) continue;
+      // Gets both through a wiring hook's chatProps, checked below.
+      if (/\{\.\.\.(\w+\.)?chatProps\}/.test(src)) continue;
+      ok(/cardLabels=\{cardLabels\}/.test(src), `${file}: no cardLabels`);
+      ok(
+        /formatTime=\{(?!undefined\})\w+\}/.test(src),
+        `${file}: no formatTime`,
+      );
     }
   });
 
@@ -36,8 +43,9 @@ describe("board panel header labels", () => {
       "components/board/use-archived-chat-props.tsx",
     ]) {
       const src = readFileSync(path.join(SRC, hook), "utf8");
-      ok(/\bcardLabels[,:\n]/.test(src), `${hook}: no cardLabels`);
-      ok(/\bformatTime[,:\n]/.test(src), `${hook}: no formatTime`);
+      ok(/\bcardLabels(,|: \{)/.test(src), `${hook}: no cardLabels`);
+      ok(/\bformatTime,/.test(src), `${hook}: no formatTime`);
+      ok(/= useMessageTime\(\)/.test(src), `${hook}: formatTime unset`);
     }
   });
 });

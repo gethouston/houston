@@ -140,8 +140,8 @@ function ChatToolBlockSpecimen() {
           },
           {
             name: "renderToolResult",
-            type: "(tool: ToolEntry, index: number) => ReactNode",
-            note: "ToolsAndCards. Renders the claimed tools that have a result, in place of their row.",
+            type: "(tool: ToolEntry, index: number, row: ReactNode) => ReactNode",
+            note: "ToolsAndCards. Renders the claimed tools that have a result, in place of their row. `row` is the finished ToolBlock labeled with the chat's toolLabels and processLabels; render it rather than a bare ToolBlock.",
           },
         ]}
       />

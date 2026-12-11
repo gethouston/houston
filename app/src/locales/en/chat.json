@@ -349,6 +349,10 @@
         "active": "Editing file",
         "done": "Edited file"
       },
+      "multiedit": {
+        "active": "Editing file",
+        "done": "Edited file"
+      },
       "bash": {
         "active": "Running command",
         "done": "Ran command"
