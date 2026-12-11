@@ -1,6 +1,5 @@
 import type { ToolEntry, TurnEndSummary } from "@houston-ai/chat";
-import { ToolBlock } from "@houston-ai/chat";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { FileCard } from "../components/file-card";
 import { TurnFileSummary } from "../components/turn-file-summary";
 import { isFileWriteTool } from "../lib/file-write-tools";
@@ -23,7 +22,7 @@ export function useFileToolRenderer(
   );
 
   const renderToolResult = useCallback(
-    (tool: ToolEntry, index: number) => {
+    (tool: ToolEntry, index: number, row: ReactNode) => {
       const inp = tool.input as Record<string, unknown> | null | undefined;
       // Claude tools carry `file_path`; pi tools carry `path`.
       const filePath = (inp?.file_path ?? inp?.path) as string | undefined;
@@ -31,7 +30,7 @@ export function useFileToolRenderer(
 
       return (
         <div key={index} className="space-y-2">
-          <ToolBlock tool={tool} isActive={false} />
+          {row}
           {filePath && !isError && isUserVisibleFilePath(filePath) && (
             <FileCard
               filePath={filePath}

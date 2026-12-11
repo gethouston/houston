@@ -349,6 +349,10 @@
         "active": "Editando archivo",
         "done": "Archivo editado"
       },
+      "multiedit": {
+        "active": "Editando archivo",
+        "done": "Archivo editado"
+      },
       "bash": {
         "active": "Ejecutando comando",
         "done": "Comando ejecutado"

@@ -36,9 +36,16 @@ export interface ToolsAndCardsProps {
   isSpecialTool?: (toolName: string) => boolean;
   /**
    * Render prop for special tool results. Called for each tool where
-   * isSpecialTool returns true and the tool has a result.
+   * isSpecialTool returns true and the tool has a result. `row` is the
+   * finished ToolBlock already labeled with this chat's `toolLabels` and
+   * `processLabels`: render it instead of a bare ToolBlock, which would fall
+   * back to the English verbs.
    */
-  renderToolResult?: (tool: ToolEntry, index: number) => ReactNode;
+  renderToolResult?: (
+    tool: ToolEntry,
+    index: number,
+    row: ReactNode,
+  ) => ReactNode;
 }
 
 export function ToolsAndCards({
@@ -72,7 +79,16 @@ export function ToolsAndCards({
         if (isSpecialTool?.(tool.name) && tool.result && renderToolResult) {
           return (
             <div key={`special-${toolKey}`} className="py-1">
-              {renderToolResult(tool, i)}
+              {renderToolResult(
+                tool,
+                i,
+                <ToolBlock
+                  tool={tool}
+                  isActive={false}
+                  toolLabels={toolLabels}
+                  processLabels={processLabels}
+                />,
+              )}
             </div>
           );
         }

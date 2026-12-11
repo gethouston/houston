@@ -32,6 +32,7 @@ tests/default-provider-model.test.ts
 tests/employee-name-issue-copy.test.ts
 tests/file-preview-load.test.ts
 tests/file-preview-nav.test.ts
+tests/file-tool-renderer-row.test.ts
 tests/free-org-picker.test.ts
 tests/identity-brokered-loopback.test.ts
 tests/identity-cache-reset.test.ts
