@@ -61,7 +61,8 @@ const ROWS: ReadonlyArray<{
   {
     provider: "github-copilot",
     id: "gemini-4-neon",
-    sibling: "gemini-4-argon",
+    // pi 1.9.1 dropped Copilot's Argon for Carbon, the same price and shape.
+    sibling: "gemini-4-carbon",
     contextWindow: 1_048_576,
     maxTokens: 65_536,
     // pi 1.6.0 sends Copilot's Gemini rows the thinking level.
@@ -84,7 +85,7 @@ test.each(ROWS)(
     expect(model).toBeDefined();
     expect(model).toMatchObject({
       id: row.id,
-      name: sibling.name.replace("Argon", "Neon"),
+      name: sibling.name.replace(/Argon|Carbon/, "Neon"),
       provider: sibling.provider,
       api: sibling.api,
       baseUrl: sibling.baseUrl,

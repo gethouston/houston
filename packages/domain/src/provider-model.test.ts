@@ -48,6 +48,7 @@ const PI_MODELS: Record<string, Set<string>> = {
     "gpt-6.1-sol",
     "gpt-6.2-sol",
     "gpt-6.2-astra",
+    "gpt-6.3-astra",
   ]),
   minimax: new Set([
     "MiniMax-M3.1-Flash",

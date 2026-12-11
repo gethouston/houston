@@ -54,7 +54,9 @@ interface WindowOverride {
  *   the variant loses nothing, while a served row WITHOUT the ceiling pins the
  *   bar at 100% and compacts at 258k on a chat the provider would carry on.
  *   gpt-6.2-astra sits on Codex's 272k default too (its models listing,
- *   2026-11-17), so it carries the same row. gpt-6.1-sol, gpt-6.1-terra and
+ *   2026-11-17), so it carries the same row, as does gpt-6.3-astra
+ *   (`context_window` 272,000, `max_context_window` 872,000 in Codex's
+ *   models.json, 2026-12-11). gpt-6.1-sol, gpt-6.1-terra and
  *   gpt-6.2-sol have no rows: pi reports a 500k window for them, and no
  *   `/status` reading backs a different number yet.
  *
@@ -72,6 +74,7 @@ export const MODEL_WINDOW_OVERRIDES: Readonly<
   "openai-codex": {
     "gpt-6-astra": { default: 258_400, max: 828_400 },
     "gpt-6.2-astra": { default: 258_400, max: 828_400 },
+    "gpt-6.3-astra": { default: 258_400, max: 828_400 },
     "gpt-6-luna": { default: 258_400, max: 828_400 },
     "gpt-6-sol": { default: 258_400, max: 828_400 },
     "gpt-5.6-sol": { default: 258_400, max: 828_400 },

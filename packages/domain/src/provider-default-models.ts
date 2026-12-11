@@ -85,6 +85,10 @@ export const DEFAULT_MODEL: Partial<Record<ProviderId, string>> = {
   // Codex backend serves a ChatGPT subscription does not bind Azure at all: an
   // Azure request hits the user's own resource and runs whatever they deployed.
   "azure-openai-responses": "gpt-5.5",
+  // pi's own Radius default since 1.9.1. Radius had no row here, so it started
+  // on pi's first row, the virtual `balanced` model that 1.9.1 retired; the
+  // first row is now Claude Fable 5, the costliest model on the plan.
+  radius: "deepseek-v4.1-flash",
   // `openai-compatible` is deliberately ABSENT, not empty: the model is whatever
   // the user's local server serves, and an "" entry is non-nullish, so every
   // `catalogDefaultModel(id) ?? models[0]?.id` fallback stopped at it and the

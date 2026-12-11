@@ -204,12 +204,6 @@ const renamedIn180 = [
   ],
   [
     "huggingface",
-    "zai-org/GLM-4.5",
-    "zai-org/GLM-5.3",
-    { input: 0.6, output: 2.2, cacheRead: 0, cacheWrite: 0 },
-  ],
-  [
-    "huggingface",
     "zai-org/GLM-5.1",
     "zai-org/GLM-5.3",
     { input: 1, output: 3.2, cacheRead: 0.2, cacheWrite: 0 },

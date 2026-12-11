@@ -174,9 +174,9 @@ test.each(retired)(
   },
 );
 
+// pi 1.9.1 dropped Hugging Face's DeepSeek V3 0324 again (./pi-191-pins.test.ts).
 test.each([
   ["baseten", "openai/gpt-oss-120b"],
-  ["huggingface", "deepseek-ai/DeepSeek-V3-0324"],
   ["openrouter", "inclusionai/ling-3.2-flash"],
 ])("pi 1.9.0 restores %s / %s", (provider, id) => {
   expect(piModelIds(provider)).toContain(id);

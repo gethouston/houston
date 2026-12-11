@@ -83,6 +83,7 @@ test("MODEL_WINDOW_OVERRIDES: every served Codex row reads the 95%-effective win
     "gpt-6-sol",
     "gpt-6-astra",
     "gpt-6.2-astra",
+    "gpt-6.3-astra",
     "gpt-5.6-sol",
     "gpt-5.6-terra",
     "gpt-5.6-luna",

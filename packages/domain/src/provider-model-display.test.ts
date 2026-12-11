@@ -32,6 +32,7 @@ test("the codex codenames a user speaks resolve to their ids", () => {
   const cases: Record<string, string> = {
     "GPT-6 Astra": "gpt-6-astra",
     "GPT-6.2 Astra": "gpt-6.2-astra",
+    "GPT-6.3 Astra": "gpt-6.3-astra",
     "GPT-6.2 Sol": "gpt-6.2-sol",
     "GPT-5.6 Terra": "gpt-5.6-terra",
     "GPT-5.6 Luna": "gpt-5.6-luna",
@@ -86,8 +87,8 @@ test("a bare family name lands on that family's one lineup model", () => {
     ambiguous: true,
   });
   expect(resolveSpokenModel("openai-codex", "astra")).toEqual({
-    id: "gpt-6.2-astra",
-    name: "GPT-6.2 Astra",
+    id: "gpt-6.3-astra",
+    name: "GPT-6.3 Astra",
     ambiguous: true,
   });
   expect(resolveSpokenModel("openai-codex", "luna")).toEqual({
@@ -103,12 +104,18 @@ test("a bare family name lands on that family's one lineup model", () => {
 });
 
 test("a bare Gemini stays on the free-key Flash; Neon answers to its own name", () => {
+  expect(resolveSpokenModel("google", "gemini")).toEqual({
+    id: "gemini-3.8-flash",
+    name: "Gemini 3.8 Flash",
+    ambiguous: true,
+  });
+  // Copilot stopped serving 3.8 Flash (pi 1.9.1), so Neon is its one Gemini.
+  expect(resolveSpokenModel("github-copilot", "gemini")).toEqual({
+    id: "gemini-4-neon",
+    name: "Gemini 4 Neon",
+    ambiguous: false,
+  });
   for (const provider of ["google", "github-copilot"] as const) {
-    expect(resolveSpokenModel(provider, "gemini")).toEqual({
-      id: "gemini-3.8-flash",
-      name: "Gemini 3.8 Flash",
-      ambiguous: true,
-    });
     expect(resolveSpokenModel(provider, "Neon")).toEqual({
       id: "gemini-4-neon",
       name: "Gemini 4 Neon",

@@ -22,6 +22,7 @@ const terra = getModel("openai-codex", "gpt-6.1-terra");
 const astra = getModel("openai-codex", "gpt-6-astra");
 const sol62 = getModel("openai-codex", "gpt-6.2-sol");
 const astra62 = getModel("openai-codex", "gpt-6.2-astra");
+const astra63 = getModel("openai-codex", "gpt-6.3-astra");
 
 test.each([
   ["Terra max", terra, "max", "max"],
@@ -31,6 +32,8 @@ test.each([
   ["GPT-6.2 Sol max", sol62, "max", "xhigh"],
   ["GPT-6.2 Sol low", sol62, "low", "low"],
   ["GPT-6.2 Astra max", astra62, "max", "xhigh"],
+  ["GPT-6.3 Astra max", astra63, "max", "xhigh"],
+  ["GPT-6.3 Astra low", astra63, "low", "low"],
   [
     "max-only catalog model",
     { ...astra, thinkingLevelMap: { xhigh: null, max: "max" } },
