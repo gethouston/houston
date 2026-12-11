@@ -9,9 +9,9 @@ Object.assign(globalThis, { React });
 // user's language; a bare ToolBlock here would read "Wrote file" in a Spanish
 // chat (HOU-241). An error result renders no file card.
 it("renderToolResult renders the labeled row it is handed", async (t) => {
-  // FileCard and TurnFileSummary pull in svg assets node cannot load. The
-  // test-scoped mocks restore when the test ends, and the query string gives
-  // the hook its own module instance, so a shared test process keeps the real one.
+  // FileCard and TurnFileSummary pull in svg assets node cannot load, so they
+  // are stubbed. mock.module needs --experimental-test-module-mocks, which
+  // only own-process files get (tests/own-process.txt).
   const stub = {
     namedExports: { FileCard: () => null, TurnFileSummary: () => null },
   };
@@ -24,7 +24,7 @@ it("renderToolResult renders the labeled row it is handed", async (t) => {
     stub,
   );
   const { useFileToolRenderer } =
-    await import("../src/hooks/use-file-tool-renderer.tsx?row-test");
+    await import("../src/hooks/use-file-tool-renderer.tsx");
   function Probe() {
     const { renderToolResult } = useFileToolRenderer("/agent", null);
     return renderToolResult(
