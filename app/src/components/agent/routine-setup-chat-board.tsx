@@ -12,6 +12,7 @@ import type { FeedItem } from "@houston-ai/chat";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useConversationFeed } from "../../hooks/use-conversation-vm";
+import { useMessageTime } from "../../hooks/use-message-time";
 import { modelAcceptsImages } from "../../lib/providers";
 import { type HistoryLoadOptions, tauriChat } from "../../lib/tauri";
 import { useUIStore } from "../../stores/ui";
@@ -43,7 +44,8 @@ export function RoutineSetupChatBoard({
   const { t } = useTranslation("board");
   const path = agent.folderPath;
   const queuedLabels = useQueuedMessageLabels();
-  const { labels, composerLabels } = useBoardLabels();
+  const { labels, cardLabels, composerLabels } = useBoardLabels();
+  const formatTime = useMessageTime();
   const addToast = useUIStore((s) => s.addToast);
 
   const panel = useAgentChatPanel({
@@ -141,6 +143,8 @@ export function RoutineSetupChatBoard({
         composerOverride={panel.composerOverride}
         composerOverrideMode={panel.composerOverrideMode}
         labels={labels}
+        cardLabels={cardLabels}
+        formatTime={formatTime}
         composerLabels={composerLabels}
         prepareAttachments={attachmentValidation.prepareAttachments}
         onAttachmentRejections={attachmentValidation.onAttachmentRejections}
