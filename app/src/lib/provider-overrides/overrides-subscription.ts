@@ -29,9 +29,12 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
           "Newest Sol. Same allowance use and conversation length as GPT-6.1 Sol.",
       },
       "gpt-6-astra": {
-        description: "Previous Astra. Uses your allowance 5x faster than Sol.",
+        description: "Older Astra. Uses your allowance 5x faster than Sol.",
       },
       "gpt-6.2-astra": {
+        description: "Previous Astra. Uses your allowance 4x faster than Sol.",
+      },
+      "gpt-6.3-astra": {
         description:
           "Most capable GPT-6. Uses your allowance 4x faster than Sol.",
       },
@@ -101,9 +104,6 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
       },
       "gpt-6.1-terra": {
         description: "OpenAI's balanced mid-tier model. Needs Copilot Pro.",
-      },
-      "gemini-3.8-flash": {
-        description: "Google's fast model. Needs Copilot Pro.",
       },
       "gemini-4-neon": {
         description:

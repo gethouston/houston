@@ -281,8 +281,9 @@
       "gpt-6-sol": "Nivel medio de GPT-6. Más profundidad que Luna para trabajo difícil.",
       "gpt-6_1-sol": "El Sol anterior. Mismo nivel que GPT-6 Sol, maneja conversaciones más largas.",
       "gpt-6_2-sol": "El Sol más nuevo. Consume tu cuota igual que GPT-6.1 Sol y maneja conversaciones igual de largas.",
-      "gpt-6-astra": "El Astra anterior. Consume tu cuota 5 veces más rápido que Sol.",
-      "gpt-6_2-astra": "El GPT-6 más capaz. Consume tu cuota 4 veces más rápido que Sol.",
+      "gpt-6-astra": "Un Astra más antiguo. Consume tu cuota 5 veces más rápido que Sol.",
+      "gpt-6_2-astra": "El Astra anterior. Consume tu cuota 4 veces más rápido que Sol.",
+      "gpt-6_3-astra": "El GPT-6 más capaz. Consume tu cuota 4 veces más rápido que Sol.",
       "gpt-5_5": "Nivel completo de la generación anterior, previo a GPT-5.6.",
       "gpt-5_6-sol": "Modelo frontera anterior. Fuerte en trabajo complejo.",
       "gpt-5_6-terra": "Modelo intermedio equilibrado.",
@@ -318,7 +319,6 @@
         "claude-opus-4_8": "Opus anterior. Solo en planes anuales de Copilot Pro+.",
         "claude-haiku-4_5": "El más rápido de Anthropic, para tareas rápidas. Necesita Copilot Pro.",
         "gpt-6_1-terra": "El modelo intermedio equilibrado de OpenAI. Necesita Copilot Pro.",
-        "gemini-3_8-flash": "El modelo rápido de Google. Necesita Copilot Pro.",
         "gemini-4-neon": "El Gemini 4 equilibrado de Google, bueno para agentes y programación. Necesita Copilot Pro+."
       }
     },

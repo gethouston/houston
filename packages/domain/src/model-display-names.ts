@@ -61,6 +61,7 @@ export const MODEL_DISPLAY: Partial<
     "gpt-6.2-sol": "GPT-6.2 Sol",
     "gpt-6.1-sol": "GPT-6.1 Sol",
     "gpt-6-sol": "GPT-6 Sol",
+    "gpt-6.3-astra": "GPT-6.3 Astra",
     "gpt-6.2-astra": "GPT-6.2 Astra",
     "gpt-6-astra": "GPT-6 Astra",
     "gpt-5.6-sol": "GPT-5.6 Sol",
@@ -76,7 +77,6 @@ export const MODEL_DISPLAY: Partial<
     "claude-opus-5.5": "Claude Opus 5.5",
     "claude-opus-4.8": "Claude Opus 4.8",
     "claude-haiku-4.5": "Claude Haiku 4.5",
-    "gemini-3.8-flash": "Gemini 3.8 Flash",
     "gemini-4-neon": "Gemini 4 Neon",
   },
   opencode: {

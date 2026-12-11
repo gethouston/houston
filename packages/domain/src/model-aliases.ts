@@ -95,8 +95,12 @@ export const MODEL_ALIASES: Partial<
   // so they land on the Terra tier (Pro, cheaper than either). pi 1.6.1
   // dropped gpt-5.6-terra and claude-opus-5 as Copilot stopped serving them:
   // gpt-6.1-terra and claude-opus-5.5 each cost less per token. kimi-k2.7-code
-  // has no row: GitHub's successor, Kimi K3, costs about 3.5x more. Copilot is
-  // open in VALID_MODELS, so each entry is a rename.
+  // has no row: GitHub's successor, Kimi K3, costs about 3.5x more. pi 1.9.1
+  // dropped the rows GitHub deprecated: Fable 5, Grok 4.6 and Gemini 4 Argon
+  // each map to the newest row of their line at no higher price. Kimi K3 and
+  // Gemini 3.8 Flash get no row: Copilot serves no other Kimi, and its cheapest
+  // Gemini left costs 2x more, so the older Flash pins lose their row too.
+  // Copilot is open in VALID_MODELS, so each entry is a rename.
   "github-copilot": {
     "gpt-5-mini": "gpt-6-luna",
     "gpt-5.4-mini": "gpt-6-luna",
@@ -105,9 +109,9 @@ export const MODEL_ALIASES: Partial<
     "gpt-5.6-terra": "gpt-6.1-terra",
     "claude-opus-4.7": "claude-opus-5.5",
     "claude-opus-5": "claude-opus-5.5",
-    "gemini-3.5-flash": "gemini-3.8-flash",
-    "gemini-3.6-flash": "gemini-3.8-flash",
-    "gemini-3.7-flash": "gemini-3.8-flash",
+    "claude-fable-5": "claude-fable-5.2",
+    "grok-4.6": "grok-4.7",
+    "gemini-4-argon": "gemini-4-carbon",
     "mai-code-1-flash-picker": "mai-code-1.1-flash",
   },
   // pi 1.4.0 dropped the MiMo V2.5 line. Each V2.6 row costs the same as the

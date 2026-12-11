@@ -117,7 +117,12 @@ test("a Copilot row GitHub retired maps to the successor GitHub names", () => {
   expect(copilot["claude-opus-5"]).toBe("claude-opus-5.5");
   // Kimi K3 costs about 3.5x more, so the retired Kimi id is not moved up.
   expect(copilot["kimi-k2.7-code"]).toBeUndefined();
-  expect(copilot["gemini-3.6-flash"]).toBe("gemini-3.8-flash");
+  // pi 1.9.1: Gemini 3.8 Flash left Copilot, and its cheapest Gemini costs
+  // 2x more, so no Flash pin moves up a tier.
+  for (const id of ["gemini-3.6-flash", "gemini-3.8-flash", "kimi-k3"])
+    expect(copilot[id], id).toBeUndefined();
+  expect(copilot["claude-fable-5"]).toBe("claude-fable-5.2");
+  expect(copilot["gemini-4-argon"]).toBe("gemini-4-carbon");
   // A row Copilot still serves is never renamed.
   expect(copilot["claude-haiku-4.5"]).toBeUndefined();
 });
@@ -174,6 +179,7 @@ test("an open-catalog gateway carries only its renames", () => {
     "nemotron-3-ultra-free",
     "glm-5.1",
     "glm-5.2",
+    "flint-40b-free",
   ]);
   // Each OpenCode Go row is a model pi dropped, mapped to its successor.
   expect(MODEL_ALIASES["opencode-go"]).toEqual({

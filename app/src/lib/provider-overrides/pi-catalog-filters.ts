@@ -77,6 +77,7 @@ export const VISIBLE_MODELS: Readonly<Record<string, ReadonlySet<string>>> = {
     "gpt-6.2-sol",
     "gpt-6-astra",
     "gpt-6.2-astra",
+    "gpt-6.3-astra",
   ]),
   // The Claude lineup, one model per family (`ANTHROPIC_LINEUP` in
   // @houston/domain model-aliases.ts; `anthropic-model-catalog.test.ts` pins

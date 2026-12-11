@@ -13,7 +13,8 @@ import { providerDefaultModel, safeGetModel, safeModelIds } from "./providers";
 /**
  * The rows OpenAI's Codex backend answered 200 for on 2026-09-23, 2026-10-22,
  * 2026-10-26 and 2026-11-17 (see codex-offered.ts for the full method) that
- * pi ships or the pi-ai patch backports.
+ * pi ships or the pi-ai patch backports, plus gpt-6.3-astra, which Codex's own
+ * catalog lists for ChatGPT sign-ins.
  */
 const SERVED = [
   "gpt-6-luna",
@@ -23,6 +24,7 @@ const SERVED = [
   "gpt-6.2-sol",
   "gpt-6-astra",
   "gpt-6.2-astra",
+  "gpt-6.3-astra",
   "gpt-5.6-sol",
   "gpt-5.6-terra",
   "gpt-5.6-luna",

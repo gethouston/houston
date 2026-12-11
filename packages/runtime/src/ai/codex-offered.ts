@@ -37,6 +37,10 @@
  *             values are: 'low', 'medium', 'high', 'xhigh', and 'max'"), and
  *             ultra (400 `invalid_value`)
  *
+ * gpt-6.3-astra (2026-12-11, carried by the pi-ai 1.9.1 patch) is not probed
+ * yet. Codex's own catalog (openai/codex `models.json` at c1879748) lists it
+ * for ChatGPT sign-ins with efforts low through max, the same as gpt-6.2-astra.
+ *
  * pi 1.4.0 ships neither refused id, so the set below filters nothing today. It
  * stays because pi has carried refused rows before, and a stored pin on either
  * id must still fail as `model_unavailable` with a served switch target.

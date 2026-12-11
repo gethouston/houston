@@ -65,7 +65,8 @@ export const GATEWAY_MODEL_ALIASES = {
   // pi 1.6.0 dropped GLM-5.1 and GLM-5.2; GLM-5.3 has their exact price.
   // `glm-5` gets no row: GLM-5.3 costs 1.4x more. pi 1.8.0 dropped Kimi K2.7
   // Code, the K2.6 successor. The only Kimi rows left, K3 and K3.1 Pro, cost
-  // more on every rate, so K2.6 and K2.7 Code pins get no row.
+  // more on every rate, so K2.6 and K2.7 Code pins get no row. pi 1.9.1
+  // replaced the free Flint 40B with the free Flint 1.1.
   opencode: {
     "mimo-v2.5-free": "mimo-v2.6-flash-free",
     "claude-sonnet-4": "claude-sonnet-4-6",
@@ -73,6 +74,7 @@ export const GATEWAY_MODEL_ALIASES = {
     "nemotron-3-ultra-free": "nemotron-3.5-super-vl-free",
     "glm-5.1": "glm-5.3",
     "glm-5.2": "glm-5.3",
+    "flint-40b-free": "flint-v1.1-free",
   },
   // Each row is a model pi dropped from OpenCode Go, mapped to its successor.
   // 0.99.1 dropped the glm, kimi and qwen rows, each to the same price tier.
@@ -115,7 +117,7 @@ export const GATEWAY_MODEL_ALIASES = {
   // pi 1.8.0 dropped these rows. Each maps to the same provider's successor in
   // the same model line, at an equal or lower price on every rate, with no
   // smaller window, output cap or input types. A newer generation of that line
-  // qualifies (GLM-4.5 to GLM-5.3); another size or tier (Flash, Lite, Air,
+  // qualifies (Kimi K2 Thinking to K2.6); another size or tier (Flash, Lite, Air,
   // batch) does not, and a free pin never moves onto paid or data-sharing
   // (`contributor`) usage.
   baseten: {
@@ -124,10 +126,14 @@ export const GATEWAY_MODEL_ALIASES = {
       "deepseek-ai/DeepSeek-V4.1-Flash-1017-Fast",
     "zai-org/GLM-5.2-Fast": "zai-org/GLM-5.3-Fast",
   },
+  // pi 1.9.1 dropped two Qwen2.5 rows for the next generation of the same
+  // line, Coder and VL. It also gave GLM-5.3 a cache-read rate GLM-4.5 never
+  // charged, so the GLM-4.5 pin lost its row.
   huggingface: {
     "moonshotai/Kimi-K2-Thinking": "moonshotai/Kimi-K2.6",
-    "zai-org/GLM-4.5": "zai-org/GLM-5.3",
     "zai-org/GLM-5.1": "zai-org/GLM-5.3",
+    "Qwen/Qwen2.5-Coder-32B-Instruct": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "Qwen/Qwen2.5-VL-72B-Instruct": "Qwen/Qwen3-VL-235B-A22B-Instruct",
   },
   openrouter: {
     "anthropic/claude-sonnet-4.5:batch": "anthropic/claude-sonnet-4.6:batch",
@@ -143,6 +149,18 @@ export const GATEWAY_MODEL_ALIASES = {
   },
   // A newer Sonnet generation, the same line: Radius lists no Sonnet 4.6, and
   // Sonnet 5.5 costs less on every rate with a larger window and output cap.
-  radius: { "claude-sonnet-4-5": "claude-sonnet-5-5" },
+  // Opus 4.5 follows the same rule. pi 1.9.1 retired the virtual `balanced`,
+  // `cheap` and `precise` rows: in pi 1.9.0 each carried exactly the price,
+  // window, output cap and thinking levels of the row it maps to here (cheap's
+  // DeepSeek row has since halved its price). Google deprecated Gemini 4 Argon
+  // for Carbon, which keeps its price and limits.
+  radius: {
+    "claude-sonnet-4-5": "claude-sonnet-5-5",
+    "claude-opus-4-5": "claude-opus-5-5",
+    balanced: "gemini-4-neon",
+    cheap: "deepseek-v4.1-flash",
+    precise: "gpt-5.6-sol",
+    "gemini-4-argon": "gemini-4-carbon",
+  },
   "vercel-ai-gateway": { "recursive/flint-v1.0": "recursive/flint-v1.1" },
 } satisfies Readonly<Record<string, Readonly<Record<string, string>>>>;
