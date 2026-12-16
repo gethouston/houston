@@ -8,6 +8,7 @@ import {
 import { conversationCommandBusy } from "../session/conversation-command-gate";
 import { summarizeTitle, titleFromText } from "../session/summarize";
 import { truncateConversationTurn } from "../session/truncate-turn";
+import { truncateMissBody } from "../store/conversation-truncate";
 import {
   deleteConversation,
   getHistory,
@@ -122,7 +123,8 @@ export async function handleConversationRoute(
     if (refuseNonCardOwner(ctx, id)) return true;
     const result = await truncateConversationTurn(id, turnId);
     if (result === "busy") json(res, 409, { error: "turn running" });
-    else if (typeof result === "string") json(res, 404, { error: result });
+    else if (typeof result === "string")
+      json(res, 404, truncateMissBody(result));
     else json(res, 200, { ok: true, removed: result.removed });
     return true;
   }

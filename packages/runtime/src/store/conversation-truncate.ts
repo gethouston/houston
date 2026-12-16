@@ -1,3 +1,8 @@
+import {
+  CONVERSATION_NOT_FOUND,
+  TURN_NOT_FOUND,
+  type TruncateMissCode,
+} from "@houston/wire-types";
 import { restoreArchivedTurn } from "./conversation-archive-cut";
 import { loadConversation, saveConversation } from "./conversation-file";
 import type { StoredConversation } from "./stored-conversation";
@@ -11,13 +16,23 @@ import type { StoredConversation } from "./stored-conversation";
  */
 
 /**
- * Why a cut wrote nothing, spelled as the route's 404 body. The two differ for
- * the client: an unknown conversation holds nothing to cut (a chat painted
- * from a local copy the server no longer has), so the edited message can go
- * out as that chat's first turn; an unknown turn in a known conversation means
- * the client's view of it is stale.
+ * Why a cut wrote nothing. The two differ for the client: an unknown
+ * conversation is a chat painted from a local copy the server no longer has;
+ * an unknown turn in a known conversation means the client's view is stale.
  */
-export type TruncateMiss = "conversation not found" | "turn not found";
+export type TruncateMiss = TruncateMissCode;
+
+/** The route's 404 body for a miss: the code, and the prose older clients
+ *  read before the code existed. */
+export function truncateMissBody(miss: TruncateMiss) {
+  return {
+    error:
+      miss === CONVERSATION_NOT_FOUND
+        ? "conversation not found"
+        : "turn not found",
+    code: miss,
+  };
+}
 
 /**
  * Drop every message from the FIRST message of `turnId` (its user message)
@@ -32,14 +47,14 @@ export function truncateConversationMutationAt(
   turnId: string,
 ): { removed: number; conversation: StoredConversation } | TruncateMiss {
   const conv = loadConversation(dir, id);
-  if (!conv) return "conversation not found";
+  if (!conv) return CONVERSATION_NOT_FOUND;
   const at = conv.messages.findIndex((m) => m.turnId === turnId);
   let removed: number;
   if (at === -1) {
     // Not in the live tail: the turn may sit in an archive segment, in which
     // case the segment's earlier messages become the tail again.
     const restored = restoreArchivedTurn(dir, conv, turnId);
-    if (restored === null) return "turn not found";
+    if (restored === null) return TURN_NOT_FOUND;
     removed = restored;
   } else {
     removed = conv.messages.length - at;

@@ -71,10 +71,10 @@ test("unknown turn or conversation writes nothing and names which one missed (40
   seedTwoTurns(dir);
 
   expect(truncateConversationMutationAt(dir, "c1", "ghost")).toBe(
-    "turn not found",
+    "turn_not_found",
   );
   expect(truncateConversationMutationAt(dir, "nope", "t1")).toBe(
-    "conversation not found",
+    "conversation_not_found",
   );
 
   const conv = loadConversation(dir, "c1");

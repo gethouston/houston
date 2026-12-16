@@ -244,6 +244,7 @@ test("a truncate names the miss: an absent conversation or an unknown turn", asy
   expect(absent.status).toBe(404);
   expect(JSON.parse(absent.body ?? "null")).toEqual({
     error: "conversation not found",
+    code: "conversation_not_found",
   });
   pool.put(`${RUNTIME}/conversations/c1.json`, JSON.stringify(conversation));
   const unknown = await post({
@@ -255,5 +256,6 @@ test("a truncate names the miss: an absent conversation or an unknown turn", asy
   expect(unknown.status).toBe(404);
   expect(JSON.parse(unknown.body ?? "null")).toEqual({
     error: "turn not found",
+    code: "turn_not_found",
   });
 });

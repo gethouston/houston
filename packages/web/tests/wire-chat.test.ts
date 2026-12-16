@@ -2,6 +2,8 @@ import { bus } from "@houston/engine-adapter/bus";
 import { HoustonClient } from "@houston/engine-adapter/client";
 import { CHAT_OPEN_WINDOW } from "@houston/engine-adapter/history-window";
 import { disposeAllStreams } from "@houston/engine-adapter/turn-stream";
+import { conversationStore, conversationVm } from "@houston/engine-adapter/vm";
+import { conversationScope } from "@houston/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   type Call,
@@ -586,16 +588,36 @@ test("a failed control surfaces the engine's status — never swallowed", async 
   ).rejects.toMatchObject({ status: 409 });
 });
 
-test("a truncate into a chat the server does not hold resolves ok; an unknown turn is a refusal", async () => {
-  stubRouted(() => json(404, { error: "conversation not found" }));
-  await expect(
-    client().truncateConversation(AGENT, SK, "turn-9"),
-  ).resolves.toEqual({ ok: true, removed: 0 });
-  stubRouted(() => json(404, { error: "turn not found" }));
-  await expect(
-    client().truncateConversation(AGENT, SK, "turn-9"),
-  ).resolves.toEqual({ ok: false, refusal: "turn_not_found" });
-});
+// HOUSTON-APP-5PE: each truncate miss is a refusal, read by its `code` (the
+// prose for runtimes older than the code), and the feed on screen stays put.
+test.each([
+  [
+    { error: "conversation not found", code: "conversation_not_found" },
+    "conversation_gone",
+  ],
+  [{ error: "turn not found", code: "turn_not_found" }, "turn_not_found"],
+  [{ error: "conversation not found" }, "conversation_gone"],
+  [{ error: "turn not found" }, "turn_not_found"],
+])(
+  "a truncate 404 %o is the %s refusal and leaves the VM untouched",
+  async (body, refusal) => {
+    const sessionKey = `${SK}-${refusal}-${"code" in body ? "code" : "prose"}`;
+    conversationVm.seedHistory(AGENT, sessionKey, [
+      { feed_type: "user_message", data: "Hi", turnId: "turn-9" },
+      { feed_type: "assistant_text", data: "Hello", turnId: "turn-9" },
+    ]);
+    const before = conversationStore.getSnapshot(
+      conversationScope(AGENT, sessionKey),
+    );
+    stubRouted(() => json(404, body));
+    await expect(
+      client().truncateConversation(AGENT, sessionKey, "turn-9"),
+    ).resolves.toEqual({ ok: false, refusal });
+    expect(
+      conversationStore.getSnapshot(conversationScope(AGENT, sessionKey)),
+    ).toBe(before);
+  },
+);
 
 // ---- lines said elsewhere, written in as history ----
 

@@ -663,7 +663,8 @@
     "cancel": "Cancel",
     "refusedTitle": "Couldn't edit this message",
     "turnRunning": "Your agent is still working. Try again when it finishes.",
-    "turnNotFound": "This chat changed since it loaded. Open it again and retry."
+    "turnNotFound": "This chat changed since it loaded. Open it again and retry.",
+    "conversationGone": "This chat's history isn't available, so this message can't be edited. Start a new chat to keep going."
   },
   "copyMessage": {
     "copy": "Copy message"

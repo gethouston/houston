@@ -70,6 +70,9 @@ export interface ConversationView {
   /** A sent message still waiting to start, and why (`busy`: the SDK keeps
    *  re-sending it while the shared compute has no room). Absent otherwise. */
   sendWaiting: ConversationVM["sendWaiting"];
+  /** The feed is this device's saved copy, served because the server holds no
+   *  such conversation: its rows offer no edit-and-resend. */
+  historyFromLocalCopy: ConversationVM["historyFromLocalCopy"];
 }
 
 const EMPTY_FEED: FeedItem[] = [];
@@ -85,6 +88,7 @@ function toView(vm: ConversationVM): ConversationView {
     pendingInteraction: vm.pendingInteraction,
     historyWindow: vm.historyWindow,
     sendWaiting: vm.sendWaiting,
+    historyFromLocalCopy: vm.historyFromLocalCopy,
   };
 }
 

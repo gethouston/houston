@@ -69,3 +69,20 @@ test("a pending interaction settled by a dropped turn is cleared with it", async
   vm.truncateFromTurn("a", "c1", "t2");
   expect(snap(store, "a", "c1")?.pendingInteraction).toBeNull();
 });
+
+// HOUSTON-APP-5PE: a feed painted from the saved copy after a 404 is marked,
+// so a surface does not offer an edit the server cannot rewind.
+test("historyFromLocalCopy is set by the mark, cleared by the next server read, and absent otherwise", () => {
+  const store = new ScopeStore();
+  const vm = new ConversationVmOutput(store);
+  vm.seedHistory("a", "c1", twoTurns);
+  expect(snap(store, "a", "c1")?.historyFromLocalCopy).toBeUndefined();
+
+  vm.markHistoryFromLocalCopy("a", "c1", true);
+  expect(snap(store, "a", "c1")?.historyFromLocalCopy).toBe(true);
+  // The rows stay readable.
+  expect(snap(store, "a", "c1")?.feed).toHaveLength(4);
+
+  vm.markHistoryFromLocalCopy("a", "c1", false);
+  expect(snap(store, "a", "c1")).not.toHaveProperty("historyFromLocalCopy");
+});

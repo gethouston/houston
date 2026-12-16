@@ -216,7 +216,7 @@ describe("edit-and-resend into a segment", () => {
     const dir = freshDir();
     fillPastBudget(dir, "e2");
     expect(truncateConversationMutationAt(dir, "e2", "nope")).toBe(
-      "turn not found",
+      "turn_not_found",
     );
   });
 });
