@@ -17,6 +17,7 @@ import type { ModuleContext } from "../../module-context";
 import { refusalCode, refusalStatus } from "../refusal-code";
 import { createConversationImports } from "./conversation-imports";
 import { createConversationPrewarm } from "./conversation-prewarm";
+import { type TruncateOutcome, truncateOutcome } from "./conversation-truncate";
 import { type StreamRegistry, streamKey } from "./stream-registry";
 import {
   asConversationInput,
@@ -142,7 +143,7 @@ export function createConversationControls(
    * The edit-and-resend rewind: the runtime drops that message and everything
    * after it (and resets the model's session so the next turn replays the kept
    * context); the caller follows up with a normal send carrying the edited
-   * text. Answers 409 when a turn raced the edit — nothing was cut.
+   * text only on `ok`; a refusal cut nothing (see {@link TruncateOutcome}).
    * @param conversationId The chat to rewind.
    * @param agentId The agent this acts on, by the id listAgents returns. An
    *   agent's name is not its id, so read the id from listAgents first.
@@ -154,8 +155,10 @@ export function createConversationControls(
     conversationId: string,
     agentId: string,
     turnId: string,
-  ): Promise<{ ok: boolean; removed: number }> =>
-    ctx.clientFor(agentId).truncateConversation(conversationId, turnId);
+  ): Promise<TruncateOutcome> =>
+    truncateOutcome(() =>
+      ctx.clientFor(agentId).truncateConversation(conversationId, turnId),
+    );
 
   // The command is the whole Stop: a send still waiting here ends first, and
   // settles once the engine's cancel answered. The answer stays the host's.

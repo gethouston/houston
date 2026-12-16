@@ -151,7 +151,7 @@ export async function applyConversationOp(
   let response: unknown;
   if (action === "truncate") {
     const cut = truncateConversationMutationAt(dir, cid, body.turnId as string);
-    if (!cut) return answer(404, { error: "turn not found" });
+    if (typeof cut === "string") return answer(404, { error: cut });
     changed = true;
     response = { ok: true, removed: cut.removed };
   } else if (action === "import" && request) {

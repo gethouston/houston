@@ -1,4 +1,4 @@
-import type { DismissInteractionOutcome } from "@houston/sdk";
+import type { DismissInteractionOutcome, TruncateOutcome } from "@houston/sdk";
 import type {
   ConversationImportRequest,
   ConversationImportResult,
@@ -98,21 +98,22 @@ export function ChatControlsMixin<TBase extends BaseCtor>(Base: TBase) {
      * at the edited user turn (and resets the model's session so the next
      * turn replays the kept context), then the VM fold drops the same tail so
      * the feed rewinds immediately. The caller follows up with a normal send
-     * carrying the edited text. Throws on 409 (a turn raced the edit) — the
-     * caller surfaces it; nothing was cut.
+     * carrying the edited text only on `ok`; a refusal cut nothing and leaves
+     * the feed as it was.
      */
     async truncateConversation(
       agentPath: string,
       sessionKey: string,
       turnId: string,
-    ): Promise<void> {
+    ): Promise<TruncateOutcome> {
       const path = agentPath || DEFAULT_AGENT_PATH;
-      await this.ctx.sdk.turns.truncate(
+      const outcome = await this.ctx.sdk.turns.truncate(
         sessionKey,
         runtimeScope(this.ctx, path),
         turnId,
       );
-      truncateConversationVm(path, sessionKey, turnId);
+      if (outcome.ok) truncateConversationVm(path, sessionKey, turnId);
+      return outcome;
     }
 
     /**

@@ -586,6 +586,17 @@ test("a failed control surfaces the engine's status — never swallowed", async 
   ).rejects.toMatchObject({ status: 409 });
 });
 
+test("a truncate into a chat the server does not hold resolves ok; an unknown turn is a refusal", async () => {
+  stubRouted(() => json(404, { error: "conversation not found" }));
+  await expect(
+    client().truncateConversation(AGENT, SK, "turn-9"),
+  ).resolves.toEqual({ ok: true, removed: 0 });
+  stubRouted(() => json(404, { error: "turn not found" }));
+  await expect(
+    client().truncateConversation(AGENT, SK, "turn-9"),
+  ).resolves.toEqual({ ok: false, refusal: "turn_not_found" });
+});
+
 // ---- lines said elsewhere, written in as history ----
 
 const IMPORT = {

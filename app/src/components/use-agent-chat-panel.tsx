@@ -98,6 +98,7 @@ import {
 import { createMission } from "../lib/create-mission";
 import { resolveDictationLangHint } from "../lib/dictation/types";
 import { useDictation } from "../lib/dictation/use-dictation";
+import { submitMessageEdit } from "../lib/edit-message-submit";
 import {
   genericErrorDescription,
   logAndReportError,
@@ -1245,27 +1246,35 @@ export function useAgentChatPanel({
   const onEditMessageSubmit = useCallback(
     async (_msg: ChatMessage, text: string) => {
       if (!editingTurn || !path) return;
-      // Rewind FIRST: a truncate failure (e.g. a turn raced the edit) throws
-      // before anything was cut, surfaces as a toast (tauri `call`), and the
-      // editor stays open with the user's text.
-      await tauriChat.truncate(
-        path,
-        editingTurn.sessionKey,
-        editingTurn.turnId,
-      );
-      setEditingTurn(null);
-      const pin = await resolveSendPin();
-      await tauriChat.send(path, text, editingTurn.sessionKey, {
-        providerOverride: pin.provider,
-        modelOverride: pin.model,
-        effortOverride: pin.effort,
-        modeOverride: turnMode,
+      // Rewind FIRST: a refusal or failure cuts nothing and the editor stays
+      // open with the user's text.
+      await submitMessageEdit({
+        truncate: () =>
+          tauriChat.truncate(path, editingTurn.sessionKey, editingTurn.turnId),
+        onRewound: () => setEditingTurn(null),
+        onRefused: (refusal) =>
+          showExpectedStateToast(
+            t("chat:editMessage.refusedTitle"),
+            refusal === "turn_running"
+              ? t("chat:editMessage.turnRunning")
+              : t("chat:editMessage.turnNotFound"),
+          ),
+        send: async () => {
+          const pin = await resolveSendPin();
+          await tauriChat.send(path, text, editingTurn.sessionKey, {
+            providerOverride: pin.provider,
+            modelOverride: pin.model,
+            effortOverride: pin.effort,
+            modeOverride: turnMode,
+          });
+          // An ARCHIVED mission was just re-activated by the resend, exactly
+          // as any other send into it would.
+          onSendReactivatedRef.current?.();
+        },
+        onFailed: (err) => logAndReportError("edit_message", err),
       });
-      // An ARCHIVED mission was just re-activated by the resend, exactly as
-      // any other send into it would.
-      onSendReactivatedRef.current?.();
     },
-    [editingTurn, path, resolveSendPin, turnMode],
+    [editingTurn, path, resolveSendPin, turnMode, t],
   );
   const messageEditing = useMemo<AIBoardProps["messageEditing"]>(
     () =>

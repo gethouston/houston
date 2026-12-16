@@ -660,7 +660,10 @@
   "editMessage": {
     "edit": "Editar mensaje",
     "send": "Enviar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "refusedTitle": "No se pudo editar este mensaje",
+    "turnRunning": "Tu agente sigue trabajando. Inténtalo de nuevo cuando termine.",
+    "turnNotFound": "Este chat cambió desde que se cargó. Ábrelo de nuevo y vuelve a intentarlo."
   },
   "copyMessage": {
     "copy": "Copiar mensaje"

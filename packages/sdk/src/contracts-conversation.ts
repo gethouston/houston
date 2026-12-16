@@ -44,6 +44,7 @@ export {
   conversationScope,
   type DecodedAttachmentText,
   type DismissInteractionOutcome,
+  type TruncateOutcome,
   decodeAttachmentText,
   ENGINE_RESTART_MESSAGE,
   ENGINE_RESUMED_MESSAGE,

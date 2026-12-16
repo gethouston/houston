@@ -660,7 +660,10 @@
   "editMessage": {
     "edit": "Edit message",
     "send": "Send",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "refusedTitle": "Couldn't edit this message",
+    "turnRunning": "Your agent is still working. Try again when it finishes.",
+    "turnNotFound": "This chat changed since it loaded. Open it again and retry."
   },
   "copyMessage": {
     "copy": "Copy message"

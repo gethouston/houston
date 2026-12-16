@@ -1,5 +1,6 @@
 import { restoreArchivedTurn } from "./conversation-archive-cut";
 import { loadConversation, saveConversation } from "./conversation-file";
+import type { StoredConversation } from "./stored-conversation";
 
 /**
  * Transcript truncation for edit-and-resend (PRODUCT-1217): cut the canonical
@@ -10,26 +11,35 @@ import { loadConversation, saveConversation } from "./conversation-file";
  */
 
 /**
+ * Why a cut wrote nothing, spelled as the route's 404 body. The two differ for
+ * the client: an unknown conversation holds nothing to cut (a chat painted
+ * from a local copy the server no longer has), so the edited message can go
+ * out as that chat's first turn; an unknown turn in a known conversation means
+ * the client's view of it is stale.
+ */
+export type TruncateMiss = "conversation not found" | "turn not found";
+
+/**
  * Drop every message from the FIRST message of `turnId` (its user message)
  * through the end of the transcript, and stamp `needsSessionReplay` so the
  * next turn replays the kept messages into its fresh backend session
- * (HOU-951). Returns how many messages were removed, or null when the
+ * (HOU-951). Returns how many messages were removed, or the miss when the
  * conversation or the turn is unknown (nothing was written).
  */
 export function truncateConversationMutationAt(
   dir: string,
   id: string,
   turnId: string,
-) {
+): { removed: number; conversation: StoredConversation } | TruncateMiss {
   const conv = loadConversation(dir, id);
-  if (!conv) return null;
+  if (!conv) return "conversation not found";
   const at = conv.messages.findIndex((m) => m.turnId === turnId);
   let removed: number;
   if (at === -1) {
     // Not in the live tail: the turn may sit in an archive segment, in which
     // case the segment's earlier messages become the tail again.
     const restored = restoreArchivedTurn(dir, conv, turnId);
-    if (restored === null) return null;
+    if (restored === null) return "turn not found";
     removed = restored;
   } else {
     removed = conv.messages.length - at;

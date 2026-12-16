@@ -31,6 +31,10 @@ const imported = {
     { role: "assistant" as const, content: "welcome" },
   ],
 };
+function removedBy(cut: ReturnType<typeof truncateConversationMutationAt>) {
+  if (typeof cut === "string") throw new Error(cut);
+  return cut.removed;
+}
 function podDir(data: unknown) {
   const dir = mkdtempSync(join(tmpdir(), "pod-parity-"));
   dirs.push(dir);
@@ -56,7 +60,7 @@ for (const action of ["truncate", "import", "dismiss-interaction"] as const) {
       action === "truncate"
         ? {
             ok: true,
-            removed: truncateConversationMutationAt(dir, "c1", "t2")?.removed,
+            removed: removedBy(truncateConversationMutationAt(dir, "c1", "t2")),
           }
         : action === "import"
           ? {
@@ -121,7 +125,7 @@ test("an archived cut removes all later segments and matches the pod", async () 
   });
   expect(JSON.parse(out.body ?? "null")).toEqual({
     ok: true,
-    removed: expected?.removed,
+    removed: removedBy(expected),
   });
   expect(JSON.parse(pool.read(`${RUNTIME}/conversations/c1.json`))).toEqual(
     JSON.parse(readFileSync(join(dir, "c1.json"), "utf8")),
@@ -223,4 +227,33 @@ test("an absent database conversation discards a stale file before importing", a
     `${RUNTIME}/conversations/c1.archive/1.json`,
   );
   expect(JSON.parse(pool.transcripts[0]?.body ?? "null")).toEqual(stored);
+});
+
+// HOUSTON-APP-5PE: an edit in a chat the client painted from its local copy
+// reached a store with no such conversation, and the runtime answered "turn
+// not found" — the client could not tell that apart from a stale turn id.
+test("a truncate names the miss: an absent conversation or an unknown turn", async () => {
+  const { pool, post } = await opWorker();
+  const absent = await post({
+    kind: "conversation",
+    action: "truncate",
+    conversationId: "c1",
+    body: '{"turnId":"t1"}',
+    transcript: null,
+  });
+  expect(absent.status).toBe(404);
+  expect(JSON.parse(absent.body ?? "null")).toEqual({
+    error: "conversation not found",
+  });
+  pool.put(`${RUNTIME}/conversations/c1.json`, JSON.stringify(conversation));
+  const unknown = await post({
+    kind: "conversation",
+    action: "truncate",
+    conversationId: "c1",
+    body: '{"turnId":"ghost"}',
+  });
+  expect(unknown.status).toBe(404);
+  expect(JSON.parse(unknown.body ?? "null")).toEqual({
+    error: "turn not found",
+  });
 });
