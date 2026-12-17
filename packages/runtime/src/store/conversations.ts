@@ -102,7 +102,7 @@ export function createConversationStore(
     },
     truncateConversation(id: string, turnId: string) {
       const result = truncateConversationMutationAt(dir, id, turnId);
-      if (!result) return null;
+      if (typeof result === "string") return result;
       notify(() => ({ kind: "truncate", conversationId: id, turnId }));
       return { removed: result.removed };
     },

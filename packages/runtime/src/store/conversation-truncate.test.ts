@@ -66,12 +66,16 @@ test("truncate cuts from the turn's USER message even when the cut lands mid-tra
   expect(conv?.messages.every((m) => m.turnId === "t1")).toBe(true);
 });
 
-test("unknown turn or conversation writes nothing and reports null (404 at the route)", () => {
+test("unknown turn or conversation writes nothing and names which one missed (404 at the route)", () => {
   const dir = freshDir();
   seedTwoTurns(dir);
 
-  expect(truncateConversationMutationAt(dir, "c1", "ghost")).toBeNull();
-  expect(truncateConversationMutationAt(dir, "nope", "t1")).toBeNull();
+  expect(truncateConversationMutationAt(dir, "c1", "ghost")).toBe(
+    "turn_not_found",
+  );
+  expect(truncateConversationMutationAt(dir, "nope", "t1")).toBe(
+    "conversation_not_found",
+  );
 
   const conv = loadConversation(dir, "c1");
   expect(conv?.messages).toHaveLength(4);

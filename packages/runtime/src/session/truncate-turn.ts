@@ -1,3 +1,4 @@
+import type { TruncateMiss } from "../store/conversation-truncate";
 import { truncateConversation } from "../store/conversations";
 import { evict } from "./bus";
 import { disposeConversation } from "./chat";
@@ -23,7 +24,7 @@ import {
  * dropped turns (stale native session) or forget the kept ones (empty fresh
  * session).
  */
-export type TruncateTurnResult = "busy" | "not_found" | { removed: number };
+export type TruncateTurnResult = "busy" | TruncateMiss | { removed: number };
 
 export async function truncateConversationTurn(
   id: string,
@@ -42,7 +43,7 @@ export async function truncateConversationTurn(
   const settle = beginConversationCommand(id);
   try {
     const cut = truncateConversation(id, turnId);
-    if (!cut) return "not_found";
+    if (typeof cut === "string") return cut;
     await disposeConversation(id, { deleteSessions: true });
     // Outstanding SSE resume cursors point into the pre-cut feed — unserviceable
     // by definition, so drop the channel; reconnects get `sync {resync}` and

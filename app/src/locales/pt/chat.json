@@ -660,7 +660,11 @@
   "editMessage": {
     "edit": "Editar mensagem",
     "send": "Enviar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "refusedTitle": "Não foi possível editar esta mensagem",
+    "turnRunning": "Seu agente ainda está trabalhando. Tente de novo quando ele terminar.",
+    "turnNotFound": "Este chat mudou desde que foi carregado. Abra-o de novo e tente outra vez.",
+    "conversationGone": "O histórico deste chat não está disponível, então esta mensagem não pode ser editada. Comece um novo chat para continuar."
   },
   "copyMessage": {
     "copy": "Copiar mensagem"

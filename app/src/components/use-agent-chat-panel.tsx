@@ -99,6 +99,11 @@ import { createMission } from "../lib/create-mission";
 import { resolveDictationLangHint } from "../lib/dictation/types";
 import { useDictation } from "../lib/dictation/use-dictation";
 import {
+  type EditRefusal,
+  editRefusalReport,
+  submitMessageEdit,
+} from "../lib/edit-message-submit";
+import {
   genericErrorDescription,
   logAndReportError,
 } from "../lib/error-report";
@@ -142,6 +147,7 @@ import {
   sendPinSettled,
 } from "../lib/send-pin-gate";
 import { reportSendPinStall } from "../lib/send-pin-stall-report";
+import { captureQuietEvent } from "../lib/sentry-quiet";
 import {
   buildSkillClaudePrompt,
   decodeSkillMessage,
@@ -260,6 +266,11 @@ interface UseAgentChatPanelArgs {
 
 /** Stable empty default, so the no-children case never re-runs the memo. */
 const EMPTY_CHILD_MISSIONS: ChatMissionListItem[] = [];
+const EDIT_REFUSAL_COPY = {
+  turn_running: "chat:editMessage.turnRunning",
+  turn_not_found: "chat:editMessage.turnNotFound",
+  conversation_gone: "chat:editMessage.conversationGone",
+} as const satisfies Record<EditRefusal, string>;
 
 interface AgentChatPanelProps {
   /** Renders skill cards + "see more" when no Skill is in flight. */
@@ -701,6 +712,7 @@ export function useAgentChatPanel({
   // the card) and `pendingInteraction` is the live source the derivation
   // prefers over the persisted activity fallback.
   const conversationVm = useConversationVm(path, selectedSessionKey);
+  const historyFromLocalCopy = conversationVm?.historyFromLocalCopy === true;
   // Plain boolean so callbacks can depend on "is a turn running" without
   // re-creating on every VM tick (the VM reference churns while streaming).
   const turnRunning = conversationVm?.running ?? false;
@@ -1245,27 +1257,36 @@ export function useAgentChatPanel({
   const onEditMessageSubmit = useCallback(
     async (_msg: ChatMessage, text: string) => {
       if (!editingTurn || !path) return;
-      // Rewind FIRST: a truncate failure (e.g. a turn raced the edit) throws
-      // before anything was cut, surfaces as a toast (tauri `call`), and the
-      // editor stays open with the user's text.
-      await tauriChat.truncate(
-        path,
-        editingTurn.sessionKey,
-        editingTurn.turnId,
-      );
-      setEditingTurn(null);
-      const pin = await resolveSendPin();
-      await tauriChat.send(path, text, editingTurn.sessionKey, {
-        providerOverride: pin.provider,
-        modelOverride: pin.model,
-        effortOverride: pin.effort,
-        modeOverride: turnMode,
+      // Rewind FIRST: a refusal or failure cuts nothing and the editor stays
+      // open with the user's text.
+      await submitMessageEdit({
+        truncate: () =>
+          tauriChat.truncate(path, editingTurn.sessionKey, editingTurn.turnId),
+        onRewound: () => setEditingTurn(null),
+        onRefused: (refusal) => {
+          showExpectedStateToast(
+            t("chat:editMessage.refusedTitle"),
+            t(EDIT_REFUSAL_COPY[refusal]),
+          );
+          const report = editRefusalReport(refusal);
+          if (report) captureQuietEvent(report.error, report.options);
+        },
+        send: async () => {
+          const pin = await resolveSendPin();
+          await tauriChat.send(path, text, editingTurn.sessionKey, {
+            providerOverride: pin.provider,
+            modelOverride: pin.model,
+            effortOverride: pin.effort,
+            modeOverride: turnMode,
+          });
+          // An ARCHIVED mission was just re-activated by the resend, exactly
+          // as any other send into it would.
+          onSendReactivatedRef.current?.();
+        },
+        onFailed: (err) => logAndReportError("edit_message", err),
       });
-      // An ARCHIVED mission was just re-activated by the resend, exactly as
-      // any other send into it would.
-      onSendReactivatedRef.current?.();
     },
-    [editingTurn, path, resolveSendPin, turnMode],
+    [editingTurn, path, resolveSendPin, turnMode, t],
   );
   const messageEditing = useMemo<AIBoardProps["messageEditing"]>(
     () =>
@@ -1290,6 +1311,9 @@ export function useAgentChatPanel({
       // answers) are not, and in a shared thread only your own messages are
       // yours to rewrite.
       if (msg.source) return false;
+      // A feed painted from the saved copy after a 404: the server holds
+      // none of its turns, so no rewind can reach them (HOUSTON-APP-5PE).
+      if (historyFromLocalCopy) return false;
       if (hasCitations(msg.content)) return false;
       if (decodeSkillMessage(msg.content)) return false;
       if (decodeAttachmentMessage(msg.content)) return false;
@@ -1297,7 +1321,7 @@ export function useAgentChatPanel({
       if (msg.author && msg.author.userId !== currentUserId) return false;
       return true;
     },
-    [currentUserId],
+    [currentUserId, historyFromLocalCopy],
   );
   // Copy is broader than Edit: anyone's message on either side, as long as
   // the raw content IS what the bubble shows — marker-encoded sends render a

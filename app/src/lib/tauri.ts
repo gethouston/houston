@@ -39,6 +39,7 @@ import type {
   DismissInteractionOutcome,
   FilesModule,
   TimezoneSeedResult,
+  TruncateOutcome,
 } from "@houston/sdk";
 import { integrationConnectRefusal } from "@houston/sdk/integrations/connect-refusal";
 import type {
@@ -615,9 +616,10 @@ export const tauriChat = {
     ),
   /** Edit-and-resend rewind (PRODUCT-1217): drop the transcript tail from the
    *  edited user turn onward; the caller follows with a normal send carrying
-   *  the edited text. Throws on 409 (a turn raced the edit) — nothing was cut. */
+   *  the edited text on `ok`. A refusal is an outcome the caller tells the
+   *  user about; only a real failure reaches the toast here. */
   truncate: (agentPath: string, conversationId: string, turnId: string) =>
-    call<void>("truncate_conversation", () =>
+    call<TruncateOutcome>("truncate_conversation", () =>
       getEngine().truncateConversation(agentPath, conversationId, turnId),
     ),
   loadHistory: (

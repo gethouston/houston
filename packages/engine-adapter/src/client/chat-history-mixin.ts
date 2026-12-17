@@ -13,7 +13,11 @@ import { CHAT_OPEN_WINDOW, SEARCH_SCAN_WINDOW } from "../history-window";
 import { historyToFeed, isConversationNotFound } from "../translate";
 import { observeConversation } from "../turn-stream";
 import { setActivityStatus } from "./activity-status";
-import { cachedFallbackTranscript, seedFromCache } from "./history-cache";
+import {
+  cachedFallbackTranscript,
+  markHistoryFromLocalCopy,
+  seedFromCache,
+} from "./history-cache";
 import { loadOlderPage } from "./load-older";
 import type { BaseCtor } from "./mixin";
 
@@ -115,6 +119,7 @@ export function ChatHistoryMixin<TBase extends BaseCtor>(Base: TBase) {
           // UNMAPPED fold: the VM carries engine provider ids uniformly (seeded
           // and live alike); the app's binding hook owns the old-id remap.
           seedConversationVm(agentPath, sessionKey, sdkFeed, mark, window);
+          markHistoryFromLocalCopy(agentPath, sessionKey, false);
           observeConversation(
             engine,
             agentPath,
@@ -150,6 +155,8 @@ export function ChatHistoryMixin<TBase extends BaseCtor>(Base: TBase) {
               )
             : null;
           if (fallback && fallback.length > 0) {
+            if (observing)
+              markHistoryFromLocalCopy(agentPath, sessionKey, true);
             return fallback as ChatHistoryEntry[];
           }
           return [];

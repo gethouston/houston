@@ -10,6 +10,7 @@ import {
   readCachedConversation,
 } from "../conversation-cache";
 import { historyReadMark, seedConversationVm } from "../conversation-seed";
+import { conversationVm } from "../vm";
 
 /**
  * Paint a chat from the last locally persisted transcript BEFORE the network
@@ -51,4 +52,18 @@ export async function cachedFallbackTranscript(
   alreadyRead: CachedFrame[] | null,
 ): Promise<CachedFrame[] | null> {
   return alreadyRead ?? (await readCachedConversation(agentPath, sessionKey));
+}
+
+/**
+ * Whether the open chat's feed is the saved copy served on a 404 (see
+ * {@link cachedFallbackTranscript}). Its rows keep their turn ids, but the
+ * server holds none of them, so the VM flag tells the surface not to offer
+ * edit-and-resend (HOUSTON-APP-5PE). The next read the server answers clears it.
+ */
+export function markHistoryFromLocalCopy(
+  agentPath: string,
+  sessionKey: string,
+  fromLocalCopy: boolean,
+): void {
+  conversationVm.markHistoryFromLocalCopy(agentPath, sessionKey, fromLocalCopy);
 }

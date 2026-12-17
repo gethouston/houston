@@ -198,7 +198,8 @@ describe("edit-and-resend into a segment", () => {
 
     // Turn 2 is deep in segment 1.
     const cut = truncateConversationMutationAt(dir, "e1", "t2");
-    expect(cut?.removed).toBe(totalBefore - 2);
+    if (typeof cut === "string") throw new Error(cut);
+    expect(cut.removed).toBe(totalBefore - 2);
 
     const conv = loadConversation(dir, "e1");
     expect(conv?.archived).toBeUndefined();
@@ -214,7 +215,9 @@ describe("edit-and-resend into a segment", () => {
   test("an unknown turn still writes nothing", () => {
     const dir = freshDir();
     fillPastBudget(dir, "e2");
-    expect(truncateConversationMutationAt(dir, "e2", "nope")).toBeNull();
+    expect(truncateConversationMutationAt(dir, "e2", "nope")).toBe(
+      "turn_not_found",
+    );
   });
 });
 

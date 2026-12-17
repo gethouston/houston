@@ -76,6 +76,13 @@ function vmFeed(agentPath: string, sessionKey: string): unknown[] {
   }));
 }
 
+function fromLocalCopy(agentPath: string, sessionKey: string): unknown {
+  const snap = conversationStore.getSnapshot(
+    conversationScope(agentPath, sessionKey),
+  ) as { historyFromLocalCopy?: true } | undefined;
+  return snap?.historyFromLocalCopy;
+}
+
 let store: ReturnType<typeof memoryBackend>;
 const originalFetch = globalThis.fetch;
 let convSeq = 0;
@@ -271,6 +278,29 @@ test("a 404 with a cached transcript keeps and serves the local copy", async () 
   expect(feed).toEqual(CACHED);
   expect(vmFeed(agentPath, sessionKey)).toEqual(CACHED);
   expect((await store.backend.keysOldestFirst()).length).toBe(1);
+  // HOUSTON-APP-5PE: the server holds none of these turns, so the VM says the
+  // feed is the saved copy and the surface offers no edit on it.
+  expect(fromLocalCopy(agentPath, sessionKey)).toBe(true);
+});
+
+test("the next read the server answers clears the saved-copy flag", async () => {
+  const agentPath = "Ws/Agent";
+  const sessionKey = `back-${convSeq++}`;
+  const client = cloudClient();
+  await seedCache(agentPath, sessionKey);
+  globalThis.fetch = vi.fn(async () =>
+    json(404, { error: "not found" }),
+  ) as unknown as typeof fetch;
+  await client.loadChatHistory(agentPath, sessionKey);
+  expect(fromLocalCopy(agentPath, sessionKey)).toBe(true);
+
+  globalThis.fetch = vi.fn(async (input: unknown) =>
+    String(input).includes("/messages")
+      ? json(200, { id: sessionKey, title: "t", messages: [] })
+      : new Response("", { status: 200 }),
+  ) as unknown as typeof fetch;
+  await client.loadChatHistory(agentPath, sessionKey);
+  expect(fromLocalCopy(agentPath, sessionKey)).toBeUndefined();
 });
 
 test("a 404 with no cached transcript is an empty conversation", async () => {
@@ -284,6 +314,7 @@ test("a 404 with no cached transcript is an empty conversation", async () => {
   const feed = await client.loadChatHistory(agentPath, sessionKey);
   expect(feed).toEqual([]);
   expect(vmFeed(agentPath, sessionKey)).toEqual([]);
+  expect(fromLocalCopy(agentPath, sessionKey)).toBeUndefined();
 });
 
 test("deleting the chat drops its cached transcript", async () => {

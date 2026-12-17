@@ -18,6 +18,7 @@ export {
   type TurnAttachmentsSaveResult,
 } from "./attachments";
 export type { DismissInteractionOutcome } from "./conversation-controls";
+export type { TruncateOutcome } from "./conversation-truncate";
 export {
   classifyImportFailure,
   type ImportFailureKind,

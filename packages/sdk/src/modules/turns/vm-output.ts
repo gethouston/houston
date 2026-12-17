@@ -207,6 +207,13 @@ export interface ConversationVM extends ReplyPhaseVM {
    * so in place of its usual thinking line; the turn is still in flight.
    */
   sendWaiting?: SendWaitReason;
+  /**
+   * The feed was painted from this device's saved copy because the server
+   * answered that it holds no such conversation (additive; absent otherwise).
+   * Its rows stay readable, but nothing anchored on their turns can reach the
+   * server, so a surface does not offer edit-and-resend on them.
+   */
+  historyFromLocalCopy?: true;
 }
 
 /** See {@link ConversationVM.historyWindow}. */
@@ -226,6 +233,7 @@ interface ConvState extends ReplyPhaseState {
   queued: QueuedMessageVM[];
   historyWindow?: HistoryWindowVM;
   sendWaiting?: SendWaitReason;
+  historyFromLocalCopy?: true;
 }
 
 /** Final feed_type -> the streaming feed_type it finalizes. */
@@ -813,6 +821,20 @@ export class ConversationVmOutput implements FeedOutput {
     return true;
   }
 
+  /** Set or clear {@link ConversationVM.historyFromLocalCopy}: set when a
+   *  history read answered 404 and the saved copy was served, cleared by the
+   *  next read the server answered. */
+  markHistoryFromLocalCopy(
+    agentPath: string,
+    sessionKey: string,
+    fromLocalCopy: boolean,
+  ): void {
+    const s = this.state(agentPath, sessionKey);
+    if ((s.historyFromLocalCopy ?? false) === fromLocalCopy) return;
+    s.historyFromLocalCopy = fromLocalCopy ? true : undefined;
+    this.publish(agentPath, sessionKey, s);
+  }
+
   sendWaiting(
     agentPath: string,
     sessionKey: string,
@@ -845,6 +867,7 @@ export class ConversationVmOutput implements FeedOutput {
       ...(s.queued.length ? { queued: s.queued.map((q) => ({ ...q })) } : {}),
       ...(s.historyWindow ? { historyWindow: { ...s.historyWindow } } : {}),
       ...(s.sendWaiting ? { sendWaiting: s.sendWaiting } : {}),
+      ...(s.historyFromLocalCopy ? { historyFromLocalCopy: true } : {}),
       ...replyPhaseField(s),
     };
     const scope = conversationScope(agentPath, sessionKey);

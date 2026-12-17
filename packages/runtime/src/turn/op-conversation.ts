@@ -16,7 +16,10 @@ import {
   saveConversation,
 } from "../store/conversation-file";
 import { importConversationMessagesAt } from "../store/conversation-import";
-import { truncateConversationMutationAt } from "../store/conversation-truncate";
+import {
+  truncateConversationMutationAt,
+  truncateMissBody,
+} from "../store/conversation-truncate";
 import {
   notInteractionOwnerBody,
   refusesInteractionAnswer,
@@ -151,7 +154,7 @@ export async function applyConversationOp(
   let response: unknown;
   if (action === "truncate") {
     const cut = truncateConversationMutationAt(dir, cid, body.turnId as string);
-    if (!cut) return answer(404, { error: "turn not found" });
+    if (typeof cut === "string") return answer(404, truncateMissBody(cut));
     changed = true;
     response = { ok: true, removed: cut.removed };
   } else if (action === "import" && request) {

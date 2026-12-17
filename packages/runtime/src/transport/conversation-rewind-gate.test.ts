@@ -16,7 +16,11 @@ import { beforeEach, expect, test, vi } from "vitest";
  */
 
 const store = vi.hoisted(() => ({
-  truncateConversation: vi.fn(() => ({ removed: 2 }) as { removed: number }),
+  truncateConversation: vi.fn(
+    (): { removed: number } | "conversation_not_found" | "turn_not_found" => ({
+      removed: 2,
+    }),
+  ),
   markConversationStopped: vi.fn(),
 }));
 vi.mock("../store/conversations", () => ({
@@ -141,4 +145,22 @@ test("an idle conversation still rewinds", async () => {
   const out = await post("/conversations/c6/truncate", { turnId: "t1" });
   expect(out.status).toBe(200);
   expect(out.body).toEqual({ ok: true, removed: 2 });
+});
+
+test("a rewind's 404 names what the store missed, by code and in prose", async () => {
+  store.truncateConversation.mockImplementationOnce(
+    () => "conversation_not_found",
+  );
+  const gone = await post("/conversations/c7/truncate", { turnId: "t1" });
+  expect(gone).toEqual({
+    status: 404,
+    body: { error: "conversation not found", code: "conversation_not_found" },
+  });
+  store.truncateConversation.mockImplementationOnce(() => "turn_not_found");
+  const stale = await post("/conversations/c7/truncate", { turnId: "t9" });
+  expect(stale).toEqual({
+    status: 404,
+    body: { error: "turn not found", code: "turn_not_found" },
+  });
+  expect(chat.disposeConversation).not.toHaveBeenCalled();
 });
