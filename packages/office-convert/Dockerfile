@@ -1,4 +1,4 @@
-FROM node:22.23.4-trixie-slim AS build
+FROM node:22.24.0-trixie-slim AS build
 RUN corepack enable
 COPY --from=oven/bun:1.3.14 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
