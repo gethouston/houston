@@ -22,7 +22,7 @@
 #   docker build -t houston/self-host -f selfhost/Dockerfile .
 #   # or just `docker compose up -d --build` from selfhost/ (wires the proxy + volumes).
 
-FROM node:22.23.4-bookworm-slim AS bundle-builder
+FROM node:22.24.0-bookworm-slim AS bundle-builder
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH
 RUN corepack enable
@@ -51,7 +51,7 @@ RUN node selfhost/bundle.mjs
 # The bookworm-slim variant ships bash + coreutils, which the agent's bash/file
 # tools rely on. Base images pin an exact Node release: a floating tag lets a
 # cached build keep an unpatched runtime. Use a digest for a reproducible build.
-FROM node:22.23.4-bookworm-slim AS host-base
+FROM node:22.24.0-bookworm-slim AS host-base
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH
 RUN corepack enable
