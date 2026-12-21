@@ -28,9 +28,9 @@ before(() => hydrateProviderCatalog(SAMPLE_CATALOG));
  */
 describe("modelDisplayLabel", () => {
   it("prefers the catalog's curated label", () => {
-    const label = getModel("anthropic", "claude-opus-5-5")?.label;
+    const label = getModel("anthropic", "claude-opus-5-6")?.label;
     strictEqual(typeof label, "string");
-    strictEqual(modelDisplayLabel("anthropic", "claude-opus-5-5"), label);
+    strictEqual(modelDisplayLabel("anthropic", "claude-opus-5-6"), label);
   });
 
   it("falls back to the engine-reported model for a catalog-less provider", () => {
@@ -104,7 +104,7 @@ describe("curated picker labels come from the shared display table", () => {
 
 describe("providerForModel", () => {
   it("finds the catalogued provider that offers a model", () => {
-    strictEqual(providerForModel("claude-opus-5-5"), "anthropic");
+    strictEqual(providerForModel("claude-opus-5-6"), "anthropic");
   });
 
   it("is null for a model no provider offers", () => {
@@ -114,21 +114,21 @@ describe("providerForModel", () => {
 
 describe("providerOffersModel", () => {
   it("is true only for the provider that lists the id", () => {
-    strictEqual(providerOffersModel("anthropic", "claude-opus-5-5"), true);
+    strictEqual(providerOffersModel("anthropic", "claude-opus-5-6"), true);
     // OpenRouter's id for the same model is not Anthropic's (PRODUCT-1657).
     strictEqual(
-      providerOffersModel("anthropic", "anthropic/claude-opus-5-5"),
+      providerOffersModel("anthropic", "anthropic/claude-opus-5-6"),
       false,
     );
-    strictEqual(providerOffersModel("nope", "claude-opus-5-5"), false);
+    strictEqual(providerOffersModel("nope", "claude-opus-5-6"), false);
   });
 });
 
 describe("providerModelLabel", () => {
   it("names the account AND the model", () => {
-    const model = getModel("anthropic", "claude-opus-5-5")?.label;
+    const model = getModel("anthropic", "claude-opus-5-6")?.label;
     strictEqual(
-      providerModelLabel("anthropic", "claude-opus-5-5"),
+      providerModelLabel("anthropic", "claude-opus-5-6"),
       `${providerName("anthropic")} · ${model}`,
     );
   });

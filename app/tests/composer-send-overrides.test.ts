@@ -35,7 +35,7 @@ describe("composerSendOverrides", () => {
 describe("settleOnPin", () => {
   const rendered = {
     providerOverride: "anthropic",
-    modelOverride: "claude-sonnet-5-5",
+    modelOverride: "claude-sonnet-5-6",
     effortOverride: "low",
     modeOverride: "auto" as const,
     mentions: [{ userId: "u1", name: "Ana" }],
@@ -46,12 +46,12 @@ describe("settleOnPin", () => {
     deepStrictEqual(
       settleOnPin(rendered, {
         provider: "anthropic",
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         effort: "max",
       }),
       {
         ...rendered,
-        modelOverride: "claude-opus-5-5",
+        modelOverride: "claude-opus-5-6",
         effortOverride: "max",
       },
     );

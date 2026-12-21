@@ -18,14 +18,14 @@ import {
 } from "../src/lib/providers.ts";
 import { SAMPLE_CATALOG } from "./fixtures/sample-catalog.ts";
 
-// The Anthropic card offers exactly the Claude lineup: Sonnet 5.5 (the
-// default, first), Opus 5.5, Fable 5.2, Haiku 5.5. Its models come from pi (windows +
+// The Anthropic card offers exactly the Claude lineup: Sonnet 5.6 (the
+// default, first), Opus 5.6, Fable 5.2, Haiku 5.5. Its models come from pi (windows +
 // effort) + the Houston override (labels, order); these lock in the hydrated
 // result the picker reads.
 
 const LINEUP = [
-  "claude-sonnet-5-5",
-  "claude-opus-5-5",
+  "claude-sonnet-5-6",
+  "claude-opus-5-6",
   "claude-fable-5-2",
   "claude-haiku-5-5",
 ];
@@ -55,8 +55,8 @@ function anthropicPickerRows(): { id: string; name: string }[] {
 }
 
 const PICKER_LINEUP = [
-  { id: "anthropic::claude-sonnet-5-5", name: "Sonnet 5.5" },
-  { id: "anthropic::claude-opus-5-5", name: "Opus 5.5" },
+  { id: "anthropic::claude-sonnet-5-6", name: "Sonnet 5.6" },
+  { id: "anthropic::claude-opus-5-6", name: "Opus 5.6" },
   { id: "anthropic::claude-fable-5-2", name: "Fable 5.2" },
   { id: "anthropic::claude-haiku-5-5", name: "Haiku 5.5" },
 ];
@@ -64,12 +64,12 @@ const PICKER_LINEUP = [
 describe("the Anthropic picker offers exactly the Claude lineup", () => {
   before(() => hydrateProviderCatalog(SAMPLE_CATALOG));
 
-  it("lists Sonnet 5.5, Opus 5.5, Fable 5.2, Haiku 5.5, in that order", () => {
+  it("lists Sonnet 5.6, Opus 5.6, Fable 5.2, Haiku 5.5, in that order", () => {
     deepStrictEqual(anthropicPickerRows(), PICKER_LINEUP);
   });
 
-  it("pre-selects Sonnet 5.5", () => {
-    strictEqual(getProvider("anthropic")?.defaultModel, "claude-sonnet-5-5");
+  it("pre-selects Sonnet 5.6", () => {
+    strictEqual(getProvider("anthropic")?.defaultModel, "claude-sonnet-5-6");
   });
 
   it("runs every lineup model at pi's flat 1M window", () => {
@@ -92,7 +92,7 @@ describe("the Anthropic picker offers exactly the Claude lineup", () => {
   it("offers Haiku 5.5 the same effort ladder, defaulting to medium", () => {
     deepStrictEqual(
       getEffortLevels("anthropic", "claude-haiku-5-5"),
-      getEffortLevels("anthropic", "claude-sonnet-5-5"),
+      getEffortLevels("anthropic", "claude-sonnet-5-6"),
     );
     strictEqual(
       validEffortOrDefault("anthropic", "claude-haiku-5-5", null),
@@ -116,10 +116,12 @@ describe("a stored retired Claude id reads as its family's lineup model", () => 
 
   it("lands in its own family, never another (no Opus→Sonnet downgrade)", () => {
     const cases: Record<string, string> = {
-      "claude-opus-5": "claude-opus-5-5",
-      "claude-opus-4-8": "claude-opus-5-5",
-      "claude-sonnet-5": "claude-sonnet-5-5",
-      "claude-sonnet-4-6": "claude-sonnet-5-5",
+      "claude-opus-5-5": "claude-opus-5-6",
+      "claude-sonnet-5-5": "claude-sonnet-5-6",
+      "claude-opus-5": "claude-opus-5-6",
+      "claude-opus-4-8": "claude-opus-5-6",
+      "claude-sonnet-5": "claude-sonnet-5-6",
+      "claude-sonnet-4-6": "claude-sonnet-5-6",
       "claude-fable-5": "claude-fable-5-2",
       "claude-fable-5-1": "claude-fable-5-2",
       fable: "claude-fable-5-2",
@@ -142,7 +144,7 @@ describe("a stored retired Claude id reads as its family's lineup model", () => 
  * pi's patched `anthropic` catalog: every row, in pi's order, under pi's own
  * display names ("(latest)" suffixes included, which fold to the same
  * cross-provider key as their dated twins). The picker was reported missing
- * Sonnet 5.5 against a catalog that served it; this proves the data path keeps
+ * Sonnet 5.6 against a catalog that served it; this proves the data path keeps
  * it, first, against the catalog exactly as the host serves it.
  */
 const PI_ANTHROPIC: [string, string][] = [
@@ -159,11 +161,13 @@ const PI_ANTHROPIC: [string, string][] = [
   ["claude-opus-4-8", "Claude Opus 4.8"],
   ["claude-opus-5", "Claude Opus 5"],
   ["claude-opus-5-5", "Claude Opus 5.5"],
+  ["claude-opus-5-6", "Claude Opus 5.6"],
   ["claude-sonnet-4-5", "Claude Sonnet 4.5 (latest)"],
   ["claude-sonnet-4-5-20250929", "Claude Sonnet 4.5"],
   ["claude-sonnet-4-6", "Claude Sonnet 4.6"],
   ["claude-sonnet-5", "Claude Sonnet 5"],
   ["claude-sonnet-5-5", "Claude Sonnet 5.5"],
+  ["claude-sonnet-5-6", "Claude Sonnet 5.6"],
 ];
 
 function liveAnthropicCatalog(): ProviderCatalog {
@@ -183,7 +187,7 @@ function liveAnthropicCatalog(): ProviderCatalog {
 describe("the Anthropic picker against pi's live catalog", () => {
   before(() => hydrateProviderCatalog(liveAnthropicCatalog()));
 
-  it("keeps Sonnet 5.5 as the first of exactly four rows", () => {
+  it("keeps Sonnet 5.6 as the first of exactly four rows", () => {
     deepStrictEqual(anthropicPickerRows(), PICKER_LINEUP);
   });
 });

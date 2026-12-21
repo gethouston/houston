@@ -169,13 +169,13 @@ const renamedIn180 = [
   [
     "anthropic",
     "claude-sonnet-4-5",
-    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
     { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
   ],
   [
     "anthropic",
     "claude-sonnet-4-5-20250929",
-    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
     { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
   ],
   [

@@ -34,11 +34,11 @@ const NAMED: ProviderOption[] = [
     id: "anthropic",
     name: "Claude (Pro / Max)",
     connected: true,
-    models: ["claude-opus-5-5", "claude-sonnet-5-5"],
+    models: ["claude-opus-5-6", "claude-sonnet-5-6"],
   },
 ];
 
-const PARENT = { provider: "anthropic", model: "claude-sonnet-5-5" };
+const PARENT = { provider: "anthropic", model: "claude-sonnet-5-6" };
 
 test("a written provider resolves to its id, alias or display name alike", () => {
   expect(resolveMissionPin({ provider: "Codex" }, OPTIONS)).toEqual({
@@ -120,10 +120,10 @@ test("the name the user said pins the model, never the provider default", () => 
     pin: { provider: "openai-codex", model: "gpt-6-luna" },
   });
   expect(
-    resolveMissionPin({ provider: "anthropic", model: "Opus 5.5" }, NAMED),
+    resolveMissionPin({ provider: "anthropic", model: "Opus 5.6" }, NAMED),
   ).toEqual({
     ok: true,
-    pin: { provider: "anthropic", model: "claude-opus-5-5" },
+    pin: { provider: "anthropic", model: "claude-opus-5-6" },
   });
   // A name alone rides the provider the mission inherits.
   expect(
@@ -141,7 +141,7 @@ test("a retired Claude id an agent writes pins its family's lineup model", () =>
     ),
   ).toEqual({
     ok: true,
-    pin: { provider: "anthropic", model: "claude-opus-5-5" },
+    pin: { provider: "anthropic", model: "claude-opus-5-6" },
   });
   expect(
     resolveMissionPin(
@@ -150,7 +150,7 @@ test("a retired Claude id an agent writes pins its family's lineup model", () =>
     ),
   ).toEqual({
     ok: true,
-    pin: { provider: "anthropic", model: "claude-sonnet-5-5" },
+    pin: { provider: "anthropic", model: "claude-sonnet-5-6" },
   });
 });
 
@@ -171,9 +171,9 @@ test("an explicit provider stands alone — never mixed with the parent's model 
 });
 
 test("a model named without a provider rides the inherited provider", () => {
-  expect(missionPin({ model: "claude-opus-5-5" }, PARENT)).toEqual({
+  expect(missionPin({ model: "claude-opus-5-6" }, PARENT)).toEqual({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
   });
 });
 
@@ -184,10 +184,10 @@ test("outside a turn (nothing inherited) the explicit params pass through", () =
 
 test("what the tool tells the user names the model it really pinned", () => {
   const text = missionRunsOn(
-    { provider: "anthropic", model: "claude-sonnet-5-5" },
+    { provider: "anthropic", model: "claude-sonnet-5-6" },
     NAMED,
   );
-  expect(text).toContain("claude-sonnet-5-5 (Sonnet 5.5)");
+  expect(text).toContain("claude-sonnet-5-6 (Sonnet 5.6)");
   expect(text).toContain("anthropic (Claude (Pro / Max))");
 });
 

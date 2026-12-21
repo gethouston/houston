@@ -133,15 +133,15 @@ const ANTHROPIC_LINEUP_OPTION: ProviderOption = {
   id: "anthropic",
   name: "Claude (Pro / Max)",
   connected: true,
-  models: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"],
+  models: ["claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2"],
 };
 
 test("a legacy or retired Claude id resolves in its own family instead of being refused", () => {
   const cases: Record<string, string> = {
-    opus: "claude-opus-5-5",
-    "claude-opus-4-8": "claude-opus-5-5",
-    "claude-opus-5": "claude-opus-5-5",
-    "claude-sonnet-4-6": "claude-sonnet-5-5",
+    opus: "claude-opus-5-6",
+    "claude-opus-4-8": "claude-opus-5-6",
+    "claude-opus-5": "claude-opus-5-6",
+    "claude-sonnet-4-6": "claude-sonnet-5-6",
     "claude-fable-5": "claude-fable-5-2",
     "claude-fable-5-1": "claude-fable-5-2",
     fable: "claude-fable-5-2",
@@ -168,14 +168,14 @@ test("the name a user says for a model resolves to the id, per provider", () => 
     ok: true,
     id: "gpt-5.6-luna",
   });
-  expect(resolveModelChoice("Opus 5.5", ANTHROPIC_LINEUP_OPTION, OP)).toEqual({
+  expect(resolveModelChoice("Opus 5.6", ANTHROPIC_LINEUP_OPTION, OP)).toEqual({
     ok: true,
-    id: "claude-opus-5-5",
+    id: "claude-opus-5-6",
   });
   // A bare family name lands on that family's lineup model.
   expect(resolveModelChoice("sonnet", ANTHROPIC_LINEUP_OPTION, OP)).toEqual({
     ok: true,
-    id: "claude-sonnet-5-5",
+    id: "claude-sonnet-5-6",
   });
   expect(resolveModelChoice("Fable", ANTHROPIC_LINEUP_OPTION, OP)).toEqual({
     ok: true,
@@ -188,8 +188,8 @@ test("a name belonging to another provider is refused, never cross-pinned", () =
   expect(out.ok).toBe(false);
   if (out.ok) throw new Error("expected a refusal");
   // The refusal names the ids AND the names, so the next call can be right.
-  expect(out.message).toContain("claude-sonnet-5-5 = Sonnet 5.5");
-  expect(out.message).toContain("claude-opus-5-5 = Opus 5.5");
+  expect(out.message).toContain("claude-sonnet-5-6 = Sonnet 5.6");
+  expect(out.message).toContain("claude-opus-5-6 = Opus 5.6");
   expect(out.message).toContain("claude-fable-5-2 = Fable 5.2");
 });
 

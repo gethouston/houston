@@ -24,8 +24,8 @@ export const VALID_MODELS: Partial<Record<ProviderId, ReadonlySet<string>>> = {
   anthropic: new Set([
     "claude-fable-5-2",
     "claude-haiku-5-5",
-    "claude-opus-5-5",
-    "claude-sonnet-5-5",
+    "claude-opus-5-6",
+    "claude-sonnet-5-6",
   ]),
   // pi's Codex catalog MINUS the rows OpenAI refuses a ChatGPT subscription:
   // gpt-5.3-codex-spark answers `400 not supported when using Codex with a

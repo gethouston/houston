@@ -43,8 +43,8 @@ test("spoken rows are the valid named rows, in the order a family name picks", (
   // Retired Claude rows are named but outside the lineup, so they never resolve.
   expect(anthropic?.pin?.models).toEqual([
     { id: "claude-fable-5-2", name: "Fable 5.2" },
-    { id: "claude-opus-5-5", name: "Opus 5.5" },
-    { id: "claude-sonnet-5-5", name: "Sonnet 5.5" },
+    { id: "claude-opus-5-6", name: "Opus 5.6" },
+    { id: "claude-sonnet-5-6", name: "Sonnet 5.6" },
     { id: "claude-haiku-5-5", name: "Haiku 5.5" },
   ]);
   const openrouter = catalog.find((p) => p.id === "openrouter");

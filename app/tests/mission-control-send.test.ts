@@ -51,7 +51,7 @@ describe("resolveActivityOverride (Mission Control send-path override drop fix)"
     ]);
     deepStrictEqual(overrides, {
       providerOverride: "anthropic",
-      modelOverride: "claude-opus-5-5",
+      modelOverride: "claude-opus-5-6",
     });
   });
 
@@ -66,7 +66,7 @@ describe("resolveActivityOverride (Mission Control send-path override drop fix)"
     ]);
     deepStrictEqual(overrides, {
       providerOverride: "anthropic",
-      modelOverride: "claude-opus-5-5",
+      modelOverride: "claude-opus-5-6",
     });
   });
 
@@ -81,7 +81,7 @@ describe("resolveActivityOverride (Mission Control send-path override drop fix)"
     );
     deepStrictEqual(overrides, {
       providerOverride: "anthropic",
-      modelOverride: "claude-opus-5-5",
+      modelOverride: "claude-opus-5-6",
     });
   });
 
@@ -134,12 +134,12 @@ describe("resolveActivityOverride (Mission Control send-path override drop fix)"
     const weird: ActivityOverrideSource = {
       id: "activity-inside-id",
       provider: "anthropic",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     };
     const overrides = resolveActivityOverride(`activity-${weird.id}`, [weird]);
     deepStrictEqual(overrides, {
       providerOverride: "anthropic",
-      modelOverride: "claude-opus-5-5",
+      modelOverride: "claude-opus-5-6",
     });
   });
 });
@@ -152,7 +152,7 @@ describe("resolveMissionControlSendOverrides", () => {
       ]),
       {
         providerOverride: "anthropic",
-        modelOverride: "claude-opus-5-5",
+        modelOverride: "claude-opus-5-6",
         modeOverride: "execute",
       },
     );
@@ -178,7 +178,7 @@ describe("resolveFollowUpOverrides (no pod read before the bubble)", () => {
       ),
       {
         providerOverride: "anthropic",
-        modelOverride: "claude-opus-5-5",
+        modelOverride: "claude-opus-5-6",
         // A row stores no effort: the picker's effort rides the row's model.
         effortOverride: "high",
         modeOverride: "plan",

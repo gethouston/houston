@@ -155,9 +155,7 @@ export class ClaudeSession
         sessionsStore: this.deps.sessionsStore,
         compactions: this.compactions,
         model: this.model,
-        ...(this.thinkingLevel
-          ? { effort: toSdkEffort(this.thinkingLevel) }
-          : {}),
+        effort: toSdkEffort(this.thinkingLevel ?? "medium"),
         env: auth.env,
         abortController,
       },

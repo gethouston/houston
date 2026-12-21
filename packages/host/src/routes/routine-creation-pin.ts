@@ -32,7 +32,7 @@ type DefaultPin = { model: string; efforts: readonly RoutineEffort[] };
 // Unattended runs use cheaper models so an expensive authoring chat does not set their cost.
 const ROUTINE_DEFAULTS: Readonly<Record<string, DefaultPin>> = {
   anthropic: {
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     efforts: ["low", "medium", "high", "xhigh", "max"],
   },
   "openai-codex": {

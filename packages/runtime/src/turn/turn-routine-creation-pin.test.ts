@@ -16,7 +16,7 @@ import type { TurnRequest } from "./types";
 const daily = { name: "Daily", prompt: "Summarize", schedule: "0 9 * * *" };
 const configured = {
   provider: "anthropic",
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   effort: "high",
 };
 
@@ -72,11 +72,11 @@ test("a pooled turn following the configured agent uses Sonnet for new routines"
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({
       provider: "anthropic",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       effort: "high",
     });
     expect(await storedRoutines(agent)).toMatchObject([
-      { provider: "anthropic", model: "claude-sonnet-5-5", effort: "high" },
+      { provider: "anthropic", model: "claude-sonnet-5-6", effort: "high" },
     ]);
   } finally {
     await sandbox.dispose();
@@ -140,7 +140,7 @@ test.each([
 );
 
 test.each([
-  [{}, "claude-opus-5-5", "anthropic", "high"],
+  [{}, "claude-opus-5-6", "anthropic", "high"],
   [
     { provider: "openai-codex", model: "gpt-6.1-terra", effort: "max" },
     "gpt-6-astra",

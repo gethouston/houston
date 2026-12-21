@@ -60,9 +60,7 @@ export async function runTurnAttempt(
   const abortController = new AbortController();
   state.beginAttempt(abortController);
 
-  const effort = state.thinkingLevel
-    ? toSdkEffort(state.thinkingLevel)
-    : undefined;
+  const effort = toSdkEffort(state.thinkingLevel ?? "medium");
   const options: Options = {
     ...state.deps.baseOptions,
     // The per-turn env OVERRIDES the build-time one in baseOptions, so this
@@ -71,7 +69,8 @@ export async function runTurnAttempt(
     model: state.model,
     abortController,
     ...(resume ? { resume } : {}),
-    ...(effort ? { thinking: effort.thinking, effort: effort.effort } : {}),
+    thinking: effort.thinking,
+    effort: effort.effort,
   };
 
   const translator = createStreamTranslator({

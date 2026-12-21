@@ -177,7 +177,7 @@ test("UI and SDK writes refuse invalid explicit models on create and update", as
     vfs,
     ROOT,
     WS,
-    { ...daily("A"), provider: "anthropic", model: "claude-opus-5-5" },
+    { ...daily("A"), provider: "anthropic", model: "claude-opus-5-6" },
     OPTS,
   );
   if (!("routine" in created)) throw new Error("expected success");
@@ -191,7 +191,7 @@ test("UI and SDK writes refuse invalid explicit models on create and update", as
   );
   expect(edited).toMatchObject({ error: expect.stringContaining('"model"') });
   expect((await loadRoutines(vfs, ROOT)).items[0]?.model).toBe(
-    "claude-opus-5-5",
+    "claude-opus-5-6",
   );
 });
 
@@ -213,7 +213,7 @@ test("stamps setup_activity_id and created_by when supplied", async () => {
 });
 
 test.each([
-  ["anthropic", "claude-sonnet-5-5", "medium"],
+  ["anthropic", "claude-sonnet-5-6", "medium"],
   ["openai-codex", "gpt-6.1-terra", "low"],
 ])(
   "UI/SDK creation with %s and no explicit model uses the routine default",
@@ -243,13 +243,13 @@ test("UI/SDK creation preserves an explicit model and later model edits", async 
     {
       ...daily("A"),
       provider: "anthropic",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       effort: "high",
     },
     OPTS,
   );
   if (!("routine" in created)) throw new Error("expected success");
-  expect(created.routine.model).toBe("claude-opus-5-5");
+  expect(created.routine.model).toBe("claude-opus-5-6");
   await updateRoutineChecked(
     vfs,
     ROOT,

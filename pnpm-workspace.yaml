@@ -25,9 +25,9 @@ minimumReleaseAge: 10080
 ignoredOptionalDependencies:
   - "@napi-rs/canvas"
 
-# Drop the pi entry after 2026-12-17, once pi 1.9.1 is seven days old.
+# Drop the SDK entry after 2026-12-28, once 0.3.354 is seven days old.
 minimumReleaseAgeExclude:
-  - "@earendil-works/*"
+  - "@anthropic-ai/claude-agent-sdk*"
 
 # Security override (uuid <11.1.1 advisory): gaxios 6 and teeny-request 9
 # (both pulled by @google-cloud/storage, which has no gaxios-7-based release

@@ -825,3 +825,24 @@ test("a rejected event while overage is in use gives a later 429 no wait", () =>
     },
   ]);
 });
+
+test("schema enforcement failure emits one failed turn even on a success result", () => {
+  const { events } = collect([
+    result(
+      { input_tokens: 100, output_tokens: 20 },
+      { stop_reason: "schema_enforcement_failed" },
+    ),
+    result(
+      {},
+      {
+        subtype: "error_during_execution",
+        errors: ["schema_enforcement_failed"],
+      },
+    ),
+  ]);
+  expect(
+    events.filter((event) => event.type === "provider_error"),
+  ).toHaveLength(1);
+  expect(JSON.stringify(events)).toContain("schema_enforcement_failed");
+  expect(events.some((event) => event.type === "usage")).toBe(true);
+});

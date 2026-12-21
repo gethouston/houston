@@ -146,6 +146,10 @@ test("compaction summarizes the live session and returns the summary", async () 
   // Summarized IN the conversation's own session — a summary of nothing would
   // be worse than no compaction at all.
   expect(calls[0]?.options.resume).toBe("sdk-1");
+  expect(calls[0]?.options).toMatchObject({
+    thinking: { type: "adaptive" },
+    effort: "medium",
+  });
   // ...and the restart: the mapping is gone, so the next turn opens fresh.
   expect(sessions.id()).toBeUndefined();
   // The abandoned transcript goes with it. Dropping the mapping alone left one

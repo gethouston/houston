@@ -14,7 +14,7 @@ import { piModelIds } from "./pi-catalog";
  */
 type ModelId = Parameters<typeof getModel>[1];
 const haiku = () => getModel("anthropic", "claude-haiku-5-5" as ModelId);
-const sonnet = () => getModel("anthropic", "claude-sonnet-5-5" as ModelId);
+const sonnet = () => getModel("anthropic", "claude-sonnet-5-6" as ModelId);
 
 test("Claude Haiku 5.5 is in pi's anthropic catalog", () => {
   const m = haiku();
@@ -31,13 +31,13 @@ test("Haiku 5.5 reasons like the rest of the 5.5 lineup", () => {
   const m = haiku();
   const s = sonnet();
   if (!m || !s) throw new Error("catalog rows missing");
-  // Adaptive thinking, same levels as Sonnet 5.5 plus "off" (pi 1.3.0).
+  // Adaptive thinking, same levels as Sonnet 5.6 plus "off" (pi 1.3.0).
   expect(getSupportedThinkingLevels(m)).toEqual([
     "off",
     ...getSupportedThinkingLevels(s),
   ]);
   // Only the default temperature is accepted. Mid-conversation effort, system
-  // messages and tool changes all apply, as on Sonnet 5.5.
+  // messages and tool changes all apply, as on Sonnet 5.6.
   expect(m.compat).toMatchObject({
     forceAdaptiveThinking: true,
     supportsTemperature: false,

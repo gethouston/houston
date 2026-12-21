@@ -91,7 +91,7 @@ test("a connected pi extra never displaces a connected curated provider (precede
 
 test("curated providers keep their configured defaults (no regression)", () => {
   // The catalog source-of-truth widen must not perturb curated resolution.
-  expect(providers.providerDefaultModel("anthropic")).toBe("claude-sonnet-5-5");
+  expect(providers.providerDefaultModel("anthropic")).toBe("claude-sonnet-5-6");
   expect(providers.providerAuthMethod("anthropic")).toBe("oauth");
   expect(providers.providerAuthMethod("openai-codex")).toBe("oauth");
   // opencode is an open-catalog gateway (getModels → []) that keeps its curated
@@ -109,26 +109,26 @@ test("an agent saved on an unoffered Claude id reports the default it runs", () 
     model: "claude-2.1",
   });
   const m = providers.resolveModel(null, "anthropic") as { id?: string };
-  expect(m.id).toBe("claude-sonnet-5-5");
+  expect(m.id).toBe("claude-sonnet-5-6");
   const row = providers.listProviders().find((p) => p.id === "anthropic");
-  expect(row?.activeModel).toBe("claude-sonnet-5-5");
+  expect(row?.activeModel).toBe("claude-sonnet-5-6");
 });
 
 test("an agent saved on a retired Claude id runs and reports its family's lineup model", () => {
   // settings.json written before the Claude lineup moved still says Opus 4.8;
-  // the turn must run Opus 5.5 (never the Sonnet default), and the status row
+  // the turn must run Opus 5.6 (never the Sonnet default), and the status row
   // must name the model the turn really runs.
   providers.setSettings({
     activeProvider: "anthropic",
     model: "claude-opus-4-8",
   });
   const m = providers.resolveModel(null, "anthropic") as { id?: string };
-  expect(m.id).toBe("claude-opus-5-5");
+  expect(m.id).toBe("claude-opus-5-6");
   const row = providers.listProviders().find((p) => p.id === "anthropic");
-  expect(row?.activeModel).toBe("claude-opus-5-5");
+  expect(row?.activeModel).toBe("claude-opus-5-6");
   expect(row?.models).toEqual([
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
     "claude-haiku-5-5",
   ]);

@@ -15,7 +15,7 @@ test("maps the app dialect to engine ids (openai → openai-codex, legacy aliase
   // CLI-era bare tier aliases map at the same tier.
   expect(wireTurnPin({ provider: "claude", model: "opus" })).toEqual({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
   });
 });
 
@@ -24,10 +24,10 @@ test("a retired Claude id pins its own family's lineup model", () => {
   // old id; the send must stay in its family (Opus never becomes Sonnet).
   expect(
     wireTurnPin({ provider: "anthropic", model: "claude-opus-4-8" }),
-  ).toEqual({ provider: "anthropic", model: "claude-opus-5-5" });
+  ).toEqual({ provider: "anthropic", model: "claude-opus-5-6" });
   expect(
     wireTurnPin({ provider: "anthropic", model: "claude-sonnet-5" }),
-  ).toEqual({ provider: "anthropic", model: "claude-sonnet-5-5" });
+  ).toEqual({ provider: "anthropic", model: "claude-sonnet-5-6" });
   for (const model of ["fable", "claude-fable-5", "claude-fable-5-1"])
     expect(wireTurnPin({ provider: "anthropic", model })).toEqual({
       provider: "anthropic",
@@ -100,12 +100,12 @@ test("mode passes through verbatim alongside the pin", () => {
   expect(
     wireTurnPin({
       provider: "anthropic",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       mode: "plan",
     }),
   ).toEqual({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     mode: "plan",
   });
 });
@@ -115,10 +115,19 @@ test("a mode-only send still pins the mode (plan mode with no provider override)
 });
 
 test("no mode key when the send carries no mode", () => {
-  const pin = wireTurnPin({ provider: "anthropic", model: "claude-opus-5-5" });
+  const pin = wireTurnPin({ provider: "anthropic", model: "claude-opus-5-6" });
   expect(pin).not.toHaveProperty("mode");
 });
 
 test("no overrides → no pin (the runtime's own resolution is untouched)", () => {
   expect(wireTurnPin({})).toBeUndefined();
 });
+
+test.each(["opus", "sonnet"])(
+  "a chat pinned to %s 5.5 sends the 5.6 model",
+  (family) => {
+    expect(
+      wireTurnPin({ provider: "anthropic", model: `claude-${family}-5-5` }),
+    ).toEqual({ provider: "anthropic", model: `claude-${family}-5-6` });
+  },
+);

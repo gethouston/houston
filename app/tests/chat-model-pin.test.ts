@@ -180,18 +180,18 @@ describe("coherentPinModel (the Teams personal-choice guard)", () => {
   const LINEUP_CATALOG: PinCatalog = {
     runs: (provider, model) =>
       provider !== "anthropic" ||
-      ["claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"].includes(
+      ["claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2"].includes(
         model,
       ),
     offers: () => false,
     defaultModel: (provider) =>
-      provider === "anthropic" ? "claude-sonnet-5-5" : "",
+      provider === "anthropic" ? "claude-sonnet-5-6" : "",
   };
 
   it("keeps a retired Claude choice in its family (no Opus→Sonnet downgrade)", () => {
     strictEqual(
       coherentPinModel("anthropic", "claude-opus-4-8", LINEUP_CATALOG),
-      "claude-opus-5-5",
+      "claude-opus-5-6",
     );
     strictEqual(
       coherentPinModel("anthropic", "claude-fable-5", LINEUP_CATALOG),
@@ -202,7 +202,7 @@ describe("coherentPinModel (the Teams personal-choice guard)", () => {
   it("drops an id with no family in the lineup to the provider default", () => {
     strictEqual(
       coherentPinModel("anthropic", "claude-9-imaginary", LINEUP_CATALOG),
-      "claude-sonnet-5-5",
+      "claude-sonnet-5-6",
     );
   });
 });
