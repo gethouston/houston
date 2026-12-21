@@ -25,6 +25,7 @@ import {
   isConversationEditRefused,
   isPodWakeRefused,
 } from "@houston/sdk/compute-quiet";
+import { isFilesChangedElsewhere } from "@houston/sdk/files-kept-quiet";
 import { isUploadInterruptedError } from "@houston/sdk/files/upload-interrupted";
 import { bridgeQuietClass } from "@houston/sdk/local-model-bridge/quiet";
 import type { QuietErrorClass } from "@houston/sdk/quiet-error-class";
@@ -101,6 +102,10 @@ export type { QuietErrorClass } from "@houston/sdk/quiet-error-class";
  * `agent_data_busy` is a read of a sleeping agent's data the gateway cannot
  * serve yet (HOUSTON-APP-5HP). Reads never wake the agent, so it is report-only:
  * no waking notice, one fingerprinted warning per burst.
+ *
+ * `files_changed_elsewhere` is the SDK's `files_not_saved` report when every
+ * file was kept because another writer changed it (HOUSTON-APP-5PJ): the chat
+ * line is the surface, and the report is one fingerprinted warning.
  */
 export function classifyQuietError(err: unknown): QuietErrorClass | null {
   if (isNoBrowserFailure(err)) return "no_url_handler";
@@ -116,6 +121,7 @@ export function classifyQuietError(err: unknown): QuietErrorClass | null {
   if (bridge) return bridge;
   if (isComputeBusyRefusal(err)) return "compute_busy";
   if (isConversationEditRefused(err)) return "conversation_edit_refused";
+  if (isFilesChangedElsewhere(err)) return "files_changed_elsewhere";
   if (isPodWakeRefused(err)) return null;
   if (isAgentDataBusyError(err)) return "agent_data_busy";
   if (isEngineWakingError(err)) return "engine_waking";

@@ -159,6 +159,10 @@
       "types": "./src/modules/compute-quiet.ts",
       "import": "./src/modules/compute-quiet.ts"
     },
+    "./files-kept-quiet": {
+      "types": "./src/files-kept-quiet.ts",
+      "import": "./src/files-kept-quiet.ts"
+    },
     "./turns/interaction-answers": {
       "types": "./src/modules/turns/interaction-answers-marker.ts",
       "import": "./src/modules/turns/interaction-answers-marker.ts"
