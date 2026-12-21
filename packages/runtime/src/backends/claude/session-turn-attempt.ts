@@ -1,4 +1,5 @@
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import { DEFAULT_REASONING_EFFORT } from "../../ai/effort";
 import {
   claudeStartupProfileEnv,
   collectClaudeStartupProfile,
@@ -60,7 +61,7 @@ export async function runTurnAttempt(
   const abortController = new AbortController();
   state.beginAttempt(abortController);
 
-  const effort = toSdkEffort(state.thinkingLevel ?? "medium");
+  const effort = toSdkEffort(state.thinkingLevel ?? DEFAULT_REASONING_EFFORT);
   const options: Options = {
     ...state.deps.baseOptions,
     // The per-turn env OVERRIDES the build-time one in baseOptions, so this

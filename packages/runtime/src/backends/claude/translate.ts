@@ -122,7 +122,8 @@ export function createStreamTranslator(cb: TranslatorCallbacks) {
       !emittedError
     ) {
       emittedError = true;
-      const errors: string[] = "errors" in msg ? msg.errors : [];
+      const errors: string[] =
+        "errors" in msg && Array.isArray(msg.errors) ? msg.errors : [];
       const message =
         errors.join("; ") ||
         `Claude turn error: ${msg.stop_reason === "schema_enforcement_failed" ? msg.stop_reason : msg.subtype}`;

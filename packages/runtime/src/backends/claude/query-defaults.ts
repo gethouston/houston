@@ -1,4 +1,5 @@
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import { DEFAULT_REASONING_EFFORT } from "../../ai/effort";
 
 /**
  * The options every Houston `query()` carries, turn and one-shot alike.
@@ -24,5 +25,5 @@ export const CLAUDE_QUERY_DEFAULTS: Pick<
   permissionMode: "default",
   title: "Houston",
   thinking: { type: "adaptive" },
-  effort: "medium",
+  effort: DEFAULT_REASONING_EFFORT,
 };

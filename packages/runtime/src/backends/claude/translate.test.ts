@@ -846,3 +846,13 @@ test("schema enforcement failure emits one failed turn even on a success result"
   expect(JSON.stringify(events)).toContain("schema_enforcement_failed");
   expect(events.some((event) => event.type === "usage")).toBe(true);
 });
+
+test("a result with null errors reports a failed turn without throwing", () => {
+  const { events } = collect([
+    result({}, { subtype: "error_during_execution", errors: null }),
+  ]);
+  expect(
+    events.filter((event) => event.type === "provider_error"),
+  ).toHaveLength(1);
+  expect(JSON.stringify(events)).toContain("error_during_execution");
+});

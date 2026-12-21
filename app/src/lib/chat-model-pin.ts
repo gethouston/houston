@@ -142,7 +142,7 @@ export function resolveChatModelPin(
  * resolution), which read a stored model without re-checking it belongs.
  *
  * A stored legacy or retired id is read as the model it denotes first (a
- * personal Claude Opus 4.8 choice is Opus 5.5), so it is kept in its family
+ * personal Claude Opus 4.8 choice is Opus 5.6), so it is kept in its family
  * instead of being mistaken for an unrunnable id and dropped to the default.
  */
 export function coherentPinModel(
