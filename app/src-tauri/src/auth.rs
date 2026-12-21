@@ -120,7 +120,7 @@ mod storage {
         Ok(result)
     }
 
-    fn decrypt(ciphertext: &[u8]) -> Result<Vec<u8>, String> {
+    fn decrypt(ciphertext: &[u8]) -> Result<Vec<u8>, u32> {
         let mut input = blob_from_slice(ciphertext);
         let mut output = CRYPT_INTEGER_BLOB {
             cbData: 0,
@@ -138,10 +138,7 @@ mod storage {
             )
         };
         if ok == 0 {
-            return Err(format!(
-                "CryptUnprotectData failed (last error {})",
-                unsafe { windows_sys::Win32::Foundation::GetLastError() }
-            ));
+            return Err(unsafe { windows_sys::Win32::Foundation::GetLastError() });
         }
         let result =
             unsafe { std::slice::from_raw_parts(output.pbData, output.cbData as usize).to_vec() };

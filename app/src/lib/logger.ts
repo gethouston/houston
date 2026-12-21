@@ -37,8 +37,9 @@ export function initFrontendLogging() {
     logger[level](message, context),
   );
 
-  setIdentityReadFaultReporter((error) =>
-    reportError("session_storage_read", error, new Error(error), {
+  setIdentityReadFaultReporter(({ message, osError }) =>
+    reportError("session_storage_read", message, undefined, {
+      tags: { os_error: osError === null ? "unknown" : String(osError) },
       fingerprint: ["session_storage_read"],
     }),
   );

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 import {
   type IdentityLogLevel,
+  type IdentityReadFaultReport,
   setIdentityLogSink,
   setIdentityReadFaultReporter,
 } from "../src/lib/identity/log.ts";
@@ -70,25 +71,55 @@ describe("session loading", () => {
   });
 
   test("repeated read faults report once and recovery still broadcasts the session", async () => {
-    const reports: string[] = [];
+    const reports: IdentityReadFaultReport[] = [];
     setIdentityReadFaultReporter((error) => reports.push(error));
     let read: ReadResult = { ok: false, error: "keychain locked" };
     const { deps: d, rec } = deps(async () => read);
     const load = createSessionLoader(d);
     await load();
     await load();
-    assert.deepEqual(reports, ["keychain locked"]);
+    assert.deepEqual(reports, [
+      { message: "session storage unavailable", osError: null },
+    ]);
     assert.deepEqual(rec.notified, []);
     read = { ok: true, value: BLOB };
     assert.deepEqual(await load(), { kind: "session", session: SESSION });
     assert.deepEqual(rec.notified, [SESSION]);
     read = { ok: false, error: "keychain denied" };
     await load();
-    assert.deepEqual(reports, ["keychain locked"]);
+    assert.deepEqual(reports, [
+      { message: "session storage unavailable", osError: null },
+    ]);
+  });
+
+  test("read fault reports omit paths while the local log keeps the diagnostic", async () => {
+    const diagnostics = [
+      "read C:\\Users\\Example\\AppData\\Local\\com.houston.app\\auth\\session.dpapi: file in use (os error 32)",
+      "create auth dir C:\\Users\\Example\\AppData\\Local\\com.houston.app: denied (os error 5)",
+      "read /home/example/com.houston.app/auth/session.auth: denied (os error 13)",
+      "keyring get(houston-auth): denied for /home/example",
+    ];
+    const reports: unknown[] = [];
+    const logs: string[] = [];
+    setIdentityReadFaultReporter((report) => reports.push(report));
+    setIdentityLogSink((_level, message) => logs.push(message));
+    for (const error of diagnostics) {
+      await createSessionLoader(deps({ ok: false, error }).deps)();
+    }
+    assert.deepEqual(
+      reports,
+      [32, 5, 13, null].map((osError) => ({
+        message: "session storage unavailable",
+        osError,
+      })),
+    );
+    assert.ok(
+      diagnostics.every((error) => logs.some((line) => line.includes(error))),
+    );
   });
 
   test("absent and valid sessions do not report read faults", async () => {
-    const reports: string[] = [];
+    const reports: IdentityReadFaultReport[] = [];
     setIdentityReadFaultReporter((error) => reports.push(error));
     await createSessionLoader(deps({ ok: true, value: null }).deps)();
     await createSessionLoader(deps({ ok: true, value: BLOB }).deps)();

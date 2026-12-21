@@ -43,14 +43,23 @@ export function identityLog(
 }
 
 // The reporter also stays injected because error-report imports the app graph.
-let readFaultReporter: ((error: string) => void) | null = null;
+export interface IdentityReadFaultReport {
+  message: "session storage unavailable";
+  osError: number | null;
+}
+let readFaultReporter: ((report: IdentityReadFaultReport) => void) | null =
+  null;
 
 export function setIdentityReadFaultReporter(
-  reporter: ((error: string) => void) | null,
+  reporter: ((report: IdentityReadFaultReport) => void) | null,
 ): void {
   readFaultReporter = reporter;
 }
 
 export function reportIdentityReadFault(error: string): void {
-  readFaultReporter?.(error);
+  const code = error.match(/\(os error (\d{1,10})\)/)?.[1];
+  readFaultReporter?.({
+    message: "session storage unavailable",
+    osError: code ? Number(code) : null,
+  });
 }
