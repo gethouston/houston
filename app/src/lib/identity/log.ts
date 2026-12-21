@@ -41,3 +41,16 @@ export function identityLog(
   else if (level === "warn") console.warn(line);
   else console.info(line);
 }
+
+// The reporter also stays injected because error-report imports the app graph.
+let readFaultReporter: ((error: string) => void) | null = null;
+
+export function setIdentityReadFaultReporter(
+  reporter: ((error: string) => void) | null,
+): void {
+  readFaultReporter = reporter;
+}
+
+export function reportIdentityReadFault(error: string): void {
+  readFaultReporter?.(error);
+}

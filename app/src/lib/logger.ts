@@ -1,4 +1,8 @@
-import { setIdentityLogSink } from "./identity/log";
+import { reportError } from "./error-report";
+import {
+  setIdentityLogSink,
+  setIdentityReadFaultReporter,
+} from "./identity/log";
 import { osWriteFrontendLog } from "./os-bridge";
 
 type LogLevel = "error" | "warn" | "info" | "debug";
@@ -31,6 +35,12 @@ export function initFrontendLogging() {
   // to console (never silent). Both app + web call initFrontendLogging.
   setIdentityLogSink((level, message, context) =>
     logger[level](message, context),
+  );
+
+  setIdentityReadFaultReporter((error) =>
+    reportError("session_storage_read", error, new Error(error), {
+      fingerprint: ["session_storage_read"],
+    }),
   );
 
   const originalOnError = window.onerror;

@@ -4,7 +4,7 @@
 // it is unit-testable under `node:test` without Tauri (mirrors oauth-attempt.ts).
 // session-store.ts binds the real keychain/browser adapter into it.
 
-import { identityLog } from "./log.ts";
+import { identityLog, reportIdentityReadFault } from "./log.ts";
 import type { ReadResult } from "./session-storage-kv.ts";
 import { deserializeSession, type Session } from "./session.ts";
 
@@ -51,6 +51,7 @@ export function createSessionLoader(
   deps: SessionLoadDeps,
 ): () => Promise<SessionLoadState> {
   let rebound = false;
+  let readFaultReported = false;
 
   async function rebindAcl(blob: string): Promise<void> {
     if (rebound || !deps.keychainMode) return;
@@ -85,6 +86,11 @@ export function createSessionLoader(
         `session storage unavailable (read fault): ${read.error}`,
         "identity/session-store",
       );
+      // Retry must keep reading storage without sending another report this boot.
+      if (!readFaultReported) {
+        readFaultReported = true;
+        reportIdentityReadFault(read.error);
+      }
       return { kind: "unavailable", error: read.error };
     }
     const session = deserializeSession(read.value);
