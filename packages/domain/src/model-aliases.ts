@@ -34,8 +34,8 @@ import type { ProviderId } from "./provider-ids";
  * other Claude id.
  */
 export const ANTHROPIC_LINEUP = {
-  sonnet: "claude-sonnet-5-5",
-  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-6",
+  opus: "claude-opus-5-6",
   fable: "claude-fable-5-2",
   haiku: "claude-haiku-5-5",
 } as const;

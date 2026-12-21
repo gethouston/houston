@@ -30,8 +30,8 @@ const PI_MODELS: Record<string, Set<string>> = {
   anthropic: new Set([
     "claude-fable-5-2",
     "claude-haiku-5-5",
-    "claude-opus-5-5",
-    "claude-sonnet-5-5",
+    "claude-opus-5-6",
+    "claude-sonnet-5-6",
   ]),
   // pi's Codex catalog MINUS the rows OpenAI refuses a ChatGPT subscription
   // (gpt-5.3-codex-spark, gpt-5.5 — probed live, see the runtime's
@@ -82,7 +82,7 @@ test("the real legacy desktop inputs map to valid pi ids with no diagnostic", ()
   // Claude lineup, so it lands on the lineup's Opus: never a Sonnet downgrade.
   const claude = migrateProviderModel("anthropic", "claude-opus-4-8");
   expect(claude.provider).toBe("anthropic");
-  expect(claude.model).toBe("claude-opus-5-5");
+  expect(claude.model).toBe("claude-opus-5-6");
   expect(claude.diagnostics).toEqual([]);
   assertValid(claude, "anthropic/claude-opus-4-8");
 });
@@ -104,7 +104,7 @@ test("the GPT-5.6 family and GPT-6 Astra are valid Codex — a lagging table dro
 
 test("bare tier aliases resolve to their family's lineup model", () => {
   const opus = migrateProviderModel("anthropic", "opus");
-  expect(opus.model).toBe("claude-opus-5-5");
+  expect(opus.model).toBe("claude-opus-5-6");
   expect(opus.diagnostics).toEqual([]);
   assertValid(opus, "anthropic/opus");
 
@@ -123,17 +123,17 @@ test("bare tier aliases resolve to their family's lineup model", () => {
 
 test("every retired Claude id stays in its own family", () => {
   const cases: Record<string, string> = {
-    "claude-opus-5": "claude-opus-5-5",
-    "claude-opus-4-8": "claude-opus-5-5",
-    "claude-opus-4-7": "claude-opus-5-5",
-    "claude-opus-4-6": "claude-opus-5-5",
-    "claude-opus-4-5-20251101": "claude-opus-5-5",
-    "claude-3-opus-20240229": "claude-opus-5-5",
-    "claude-opus-latest": "claude-opus-5-5",
-    "claude-sonnet-5": "claude-sonnet-5-5",
-    "claude-sonnet-4-6": "claude-sonnet-5-5",
-    "claude-sonnet-4-5-20250929": "claude-sonnet-5-5",
-    "claude-3-7-sonnet-20250219": "claude-sonnet-5-5",
+    "claude-opus-5": "claude-opus-5-6",
+    "claude-opus-4-8": "claude-opus-5-6",
+    "claude-opus-4-7": "claude-opus-5-6",
+    "claude-opus-4-6": "claude-opus-5-6",
+    "claude-opus-4-5-20251101": "claude-opus-5-6",
+    "claude-3-opus-20240229": "claude-opus-5-6",
+    "claude-opus-latest": "claude-opus-5-6",
+    "claude-sonnet-5": "claude-sonnet-5-6",
+    "claude-sonnet-4-6": "claude-sonnet-5-6",
+    "claude-sonnet-4-5-20250929": "claude-sonnet-5-6",
+    "claude-3-7-sonnet-20250219": "claude-sonnet-5-6",
     "claude-fable-5": "claude-fable-5-2",
     "claude-fable-5-1": "claude-fable-5-2",
     fable: "claude-fable-5-2",
@@ -441,4 +441,14 @@ test("a provider with no catalog default is ABSENT, never an empty string", () =
   );
   // ...and the migration's own floor still answers "no opinion", not a guess.
   expect(migrateProviderModel("openai-compatible", undefined).model).toBe("");
+});
+
+test.each(["opus", "sonnet"])("a stored %s 5.5 agent runs on 5.6", (family) => {
+  expect(
+    migrateProviderModel("anthropic", `claude-${family}-5-5`),
+  ).toMatchObject({
+    provider: "anthropic",
+    model: `claude-${family}-5-6`,
+    diagnostics: [],
+  });
 });

@@ -126,7 +126,7 @@ describe("piCatalogToCandidates applies the shared VISIBLE_MODELS curation", () 
   const catalog: ProviderCatalog = [
     provider("anthropic", "oauth", [
       // In VISIBLE_MODELS.anthropic — surfaces.
-      entry("claude-sonnet-5-5"),
+      entry("claude-sonnet-5-6"),
       // Retired from the Claude lineup, NOT in VISIBLE_MODELS.anthropic —
       // hidden.
       entry("claude-sonnet-5"),
@@ -144,7 +144,7 @@ describe("piCatalogToCandidates applies the shared VISIBLE_MODELS curation", () 
   it("keeps a curated provider's visible models", () => {
     ok(
       candidates.some(
-        (c) => c.providerId === "anthropic" && c.raw.id === "claude-sonnet-5-5",
+        (c) => c.providerId === "anthropic" && c.raw.id === "claude-sonnet-5-6",
       ),
     );
     ok(

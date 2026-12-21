@@ -293,7 +293,7 @@ test("a typed send carries the picker's effort in the body", async () => {
     sessionKey: "activity-effort-pin",
     prompt: "think hard",
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "max",
   });
 
@@ -303,7 +303,7 @@ test("a typed send carries the picker's effort in the body", async () => {
   const body = JSON.parse(send.body ?? "{}") as Record<string, unknown>;
   expect(body).toMatchObject({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "max",
   });
 });

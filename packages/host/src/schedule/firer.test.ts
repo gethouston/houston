@@ -147,7 +147,7 @@ test("ChannelRoutineFirer carries provider/model/effort plus autopilot mode", as
       routine: {
         ...job().routine,
         provider: "anthropic",
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         effort: "max",
       },
     }),
@@ -158,7 +158,7 @@ test("ChannelRoutineFirer carries provider/model/effort plus autopilot mode", as
   // own provider no matter what other chats/routines picked since.
   expect(call0.pin).toEqual({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "max",
     mode: "auto",
   });
@@ -178,7 +178,7 @@ test("ChannelRoutineFirer fires a retired Claude pin on its family's lineup mode
       },
     }),
   );
-  expect(cloudrun.calls[0]?.pin?.model).toBe("claude-opus-5-5");
+  expect(cloudrun.calls[0]?.pin?.model).toBe("claude-opus-5-6");
 });
 
 test("ChannelRoutineFirer maps a Rust-era provider pin to its pi id at fire time", async () => {

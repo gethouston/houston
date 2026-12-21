@@ -10,8 +10,8 @@ import { VALID_MODELS } from "./provider-valid-models";
 
 test("the Claude lineup is exactly what the anthropic provider runs", () => {
   expect(Object.values(ANTHROPIC_LINEUP)).toEqual([
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
     "claude-haiku-5-5",
   ]);
@@ -38,7 +38,7 @@ test("an Opus id always lands on Opus, never on Sonnet", () => {
     "claude-opus-4-1-20250805",
     "claude-3-opus-20240229",
   ])
-    expect(anthropicLineupModel(id), id).toBe("claude-opus-5-5");
+    expect(anthropicLineupModel(id), id).toBe("claude-opus-5-6");
 });
 
 test("Sonnet and Fable ids land in their own family", () => {
@@ -49,7 +49,7 @@ test("Sonnet and Fable ids land in their own family", () => {
     "claude-sonnet-4-5-20250929",
     "claude-3-5-sonnet-20241022",
   ])
-    expect(anthropicLineupModel(id), id).toBe("claude-sonnet-5-5");
+    expect(anthropicLineupModel(id), id).toBe("claude-sonnet-5-6");
   for (const id of ["fable", "claude-fable-5", "claude-fable-5-1"])
     expect(anthropicLineupModel(id), id).toBe("claude-fable-5-2");
 });

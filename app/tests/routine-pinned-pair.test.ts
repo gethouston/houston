@@ -31,7 +31,7 @@ describe("routinePinnedPair", () => {
   it("names the model a retired id fires on", () => {
     deepStrictEqual(
       routinePinnedPair({ provider: "anthropic", model: "claude-opus-4-8" }),
-      { provider: "anthropic", model: "claude-opus-5-5" },
+      { provider: "anthropic", model: "claude-opus-5-6" },
     );
     deepStrictEqual(
       routinePinnedPair({ provider: "anthropic", model: "claude-haiku-4-5" }),
@@ -46,7 +46,7 @@ describe("routinePinnedPair", () => {
   it("maps a Rust-era provider alias the way the fire path does", () => {
     deepStrictEqual(routinePinnedPair({ provider: "claude", model: "opus" }), {
       provider: "anthropic",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
     });
   });
 
@@ -63,9 +63,9 @@ describe("routinePinnedPair", () => {
 
   it("carries no pin for a routine that follows the agent", () => {
     deepStrictEqual(routinePinnedPair({}), { provider: "", model: "" });
-    deepStrictEqual(routinePinnedPair({ model: "claude-sonnet-5-5" }), {
+    deepStrictEqual(routinePinnedPair({ model: "claude-sonnet-5-6" }), {
       provider: "",
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
     });
   });
 });

@@ -254,7 +254,7 @@ test("setModel + setThinkingLevel apply to the NEXT query's options", async () =
   await session.prompt("go");
 
   expect(captured?.model).toBe("claude-opus-4-5");
-  expect(captured?.thinking).toEqual({ type: "enabled" });
+  expect(captured?.thinking).toEqual({ type: "adaptive" });
   expect(captured?.effort).toBe("high");
 });
 
@@ -756,3 +756,23 @@ test("a FRESH session without the houston server fails the turn visibly, no retr
   expect(error).toBeDefined();
   expect(JSON.stringify(error)).toContain("did not attach");
 });
+
+test.each(["claude-opus-5-6", "claude-sonnet-5-6"])(
+  "%s sends adaptive thinking and explicit medium effort when unset",
+  async (model) => {
+    let captured: Options | undefined;
+    const session = make({
+      model,
+      query: capturingQuery((options) => {
+        captured = options;
+      }),
+    });
+    await session.prompt("go");
+    expect(captured).toMatchObject({
+      model,
+      thinking: { type: "adaptive" },
+      effort: "medium",
+    });
+    session.dispose();
+  },
+);

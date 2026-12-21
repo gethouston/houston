@@ -278,13 +278,13 @@ beforeEach(async () => {
 
 test("a new Anthropic routine uses Sonnet instead of its authoring Opus model", async () => {
   const r = await save(BASE, {
-    pin: { provider: "anthropic", model: "claude-opus-5-5", effort: "medium" },
+    pin: { provider: "anthropic", model: "claude-opus-5-6", effort: "medium" },
   });
   expect(r.status).toBe(201);
   const [routine] = await onDisk();
   expect(routine).toMatchObject({
     provider: "anthropic",
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     effort: "medium",
   });
   expect(events).toEqual([{ type: "RoutinesChanged", agentPath: agent.id }]);
@@ -435,14 +435,14 @@ test("another provider keeps its authoring model and effort", async () => {
 
 test("an explicit model overrides the new routine default", async () => {
   await save(
-    { ...BASE, model: "claude-opus-5-5" },
+    { ...BASE, model: "claude-opus-5-6" },
     {
-      pin: { provider: "anthropic", model: "claude-opus-5-5", effort: "high" },
+      pin: { provider: "anthropic", model: "claude-opus-5-6", effort: "high" },
     },
   );
   expect((await onDisk())[0]).toMatchObject({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "high",
   });
 });
@@ -450,37 +450,37 @@ test("an explicit model overrides the new routine default", async () => {
 test("chat model and effort edits change only the passed fields", async () => {
   const pin = {
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "high",
   };
   const created = await save(
-    { ...BASE, model: "claude-opus-5-5", effort: "max" },
+    { ...BASE, model: "claude-opus-5-6", effort: "max" },
     { pin },
   );
   expect(created.status).toBe(201);
   const id = (created.body as Routine).id;
   expect((await onDisk())[0]).toMatchObject({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "max",
   });
-  expect((await save({ id, model: "claude-sonnet-5-5" }, { pin })).status).toBe(
+  expect((await save({ id, model: "claude-sonnet-5-6" }, { pin })).status).toBe(
     200,
   );
   expect((await onDisk())[0]).toMatchObject({
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     effort: "max",
   });
   expect((await save({ id, effort: "low" }, { pin })).status).toBe(200);
   expect((await save({ id, prompt: "Only unread" }, { pin })).status).toBe(200);
   expect((await onDisk())[0]).toMatchObject({
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
     effort: "low",
   });
 });
 
 test("chat refuses a model outside its provider on create and update", async () => {
-  const pin = { provider: "anthropic", model: "claude-opus-5-5" };
+  const pin = { provider: "anthropic", model: "claude-opus-5-6" };
   const refused = await save({ ...BASE, model: "gpt-6.1-terra" }, { pin });
   expect(refused.status).toBe(400);
   expect(await onDisk()).toEqual([]);
@@ -497,7 +497,7 @@ test("updating an existing Opus routine never changes its model", async () => {
   await save({
     ...BASE,
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "high",
   });
   const [original] = await onDisk();
@@ -509,7 +509,7 @@ test("updating an existing Opus routine never changes its model", async () => {
   );
   expect((await onDisk())[0]).toMatchObject({
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "high",
     prompt: "Only unread emails.",
   });
@@ -518,10 +518,10 @@ test("updating an existing Opus routine never changes its model", async () => {
 test.each([
   [
     "anthropic",
-    "claude-opus-5-5",
+    "claude-opus-5-6",
     "medium",
     "anthropic",
-    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
     "medium",
   ],
   [
@@ -542,10 +542,10 @@ test.each([
   ],
   [
     "claude",
-    "claude-opus-5-5",
+    "claude-opus-5-6",
     "high",
     "anthropic",
-    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
     "high",
   ],
   ["openai", "gpt-6-astra", "medium", "openai-codex", "gpt-6.1-terra", "low"],
@@ -601,7 +601,7 @@ test("an explicit typo provider is refused without saving or emitting", async ()
 });
 
 test.each([
-  ["anthropic", "claude-opus-5-5"],
+  ["anthropic", "claude-opus-5-6"],
   ["openai-codex", "gpt-6-astra"],
 ])(
   "an explicit model wins over the configured %s routine default",
@@ -623,11 +623,11 @@ test("an explicit provider or turn pin takes precedence over the configured agen
     effort: "high",
   });
   await save(BASE, {
-    pin: { provider: "anthropic", model: "claude-opus-5-5", effort: "medium" },
+    pin: { provider: "anthropic", model: "claude-opus-5-6", effort: "medium" },
   });
   await save({ ...BASE, provider: "openai-codex" });
   expect(await onDisk()).toMatchObject([
-    { provider: "anthropic", model: "claude-sonnet-5-5", effort: "medium" },
+    { provider: "anthropic", model: "claude-sonnet-5-6", effort: "medium" },
     { provider: "openai-codex", model: "gpt-6.1-terra", effort: "low" },
   ]);
 });
@@ -636,7 +636,7 @@ test("configured defaults never re-pin an existing routine on update", async () 
   await save({
     ...BASE,
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "high",
   });
   await save(BASE);
@@ -664,7 +664,7 @@ test("configured defaults never re-pin an existing routine on update", async () 
 test("UI creation without a provider stays unpinned despite the configured agent", async () => {
   await saveConfig(vfs, root, {
     provider: "anthropic",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     effort: "high",
   });
   const result = await createRoutineChecked(vfs, root, ws.id, BASE, {

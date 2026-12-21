@@ -56,10 +56,10 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
     auth: "oauth",
     // Rows in picker order: the picker ranks curated rows by this key order.
     models: {
-      "claude-sonnet-5-5": {
+      "claude-sonnet-5-6": {
         description: "Fast and capable. Best for everyday work.",
       },
-      "claude-opus-5-5": {
+      "claude-opus-5-6": {
         description: "Deeper reasoning for complex, long-running work.",
       },
       "claude-fable-5-2": {

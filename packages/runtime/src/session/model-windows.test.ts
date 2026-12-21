@@ -59,8 +59,8 @@ test("effectiveModelWindow: no-override model divides by pi's raw window", () =>
 test("MODEL_WINDOW_OVERRIDES: the Claude lineup carries no row (native 1M)", () => {
   expect(MODEL_WINDOW_OVERRIDES.anthropic).toBeUndefined();
   for (const id of [
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
     "claude-haiku-5-5",
   ]) {

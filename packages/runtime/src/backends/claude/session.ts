@@ -1,3 +1,4 @@
+import { DEFAULT_REASONING_EFFORT } from "../../ai/effort";
 import {
   type CompactionCheckpoints,
   conversationCompactions,
@@ -155,9 +156,7 @@ export class ClaudeSession
         sessionsStore: this.deps.sessionsStore,
         compactions: this.compactions,
         model: this.model,
-        ...(this.thinkingLevel
-          ? { effort: toSdkEffort(this.thinkingLevel) }
-          : {}),
+        effort: toSdkEffort(this.thinkingLevel ?? DEFAULT_REASONING_EFFORT),
         env: auth.env,
         abortController,
       },

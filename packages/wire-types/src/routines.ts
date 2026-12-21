@@ -130,7 +130,7 @@ export interface NewRoutine {
   integrations?: string[];
   /** Provider id to pin (e.g. "openai"); omit to inherit the agent's provider. */
   provider?: string | null;
-  /** On create with no model, Anthropic defaults to claude-sonnet-5-5 and
+  /** On create with no model, Anthropic defaults to claude-sonnet-5-6 and
    *  openai-codex to gpt-6.1-terra, with an effort that model serves.
    *  Other providers inherit the agent's model. An explicit model wins. */
   model?: string | null;

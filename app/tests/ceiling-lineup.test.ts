@@ -9,7 +9,7 @@ import { resolvePersonalModelPin } from "../src/lib/model-selector-lock.ts";
 /**
  * A ceiling written before the Claude lineup moved names retired ids
  * ("Claude Opus 5" = `anthropic/claude-opus-5` + `claude-opus-5`). The anthropic
- * provider runs `claude-opus-5` as `claude-opus-5-5`, and the catalog says so
+ * provider runs `claude-opus-5` as `claude-opus-5-6`, and the catalog says so
  * with `runsAs` on that provider's row only. A Claude-only member must land on
  * anthropic's lineup model, never on an OpenRouter account they never
  * connected, and the retired entry must never unlock the lineup id on another
@@ -20,18 +20,18 @@ import { resolvePersonalModelPin } from "../src/lib/model-selector-lock.ts";
 // its lineup; its retired rows are hidden but still carry `runsAs`.
 const visible: Record<string, string[]> = {
   anthropic: [
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
     "claude-haiku-5-5",
   ],
-  opencode: ["claude-opus-5", "claude-opus-5-5"],
+  opencode: ["claude-opus-5", "claude-opus-5-6"],
   openrouter: ["anthropic/claude-opus-5", "anthropic/claude-haiku-4.5"],
 };
 const runsAsRows: Record<string, Record<string, string>> = {
   anthropic: {
-    "claude-opus-5": "claude-opus-5-5",
-    "claude-sonnet-5": "claude-sonnet-5-5",
+    "claude-opus-5": "claude-opus-5-6",
+    "claude-sonnet-5": "claude-sonnet-5-6",
     "claude-haiku-4-5": "claude-haiku-5-5",
   },
 };
@@ -48,7 +48,7 @@ const retiredOpus = ["anthropic/claude-opus-5", "claude-opus-5"];
 const haikuOnly = ["anthropic/claude-haiku-4.5", "claude-haiku-4-5"];
 const claudeFallback = {
   provider: "anthropic",
-  model: "claude-sonnet-5-5",
+  model: "claude-sonnet-5-6",
   effort: "high",
 };
 const claudeOnly = resolver(["anthropic"]);
@@ -63,17 +63,17 @@ describe("a retired-id ceiling on a Claude-only member", () => {
         null,
         claudeOnly,
       ),
-      { provider: "anthropic", model: "claude-opus-5-5", effort: "high" },
+      { provider: "anthropic", model: "claude-opus-5-6", effort: "high" },
     );
     deepStrictEqual(pickCeilingPin(retiredOpus, claudeFallback, resolver([])), {
       provider: "anthropic",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       effort: "high",
     });
   });
 
   it("keeps an in-ceiling lineup fallback as it is", () => {
-    const opus = { ...claudeFallback, model: "claude-opus-5-5" };
+    const opus = { ...claudeFallback, model: "claude-opus-5-6" };
     deepStrictEqual(
       resolvePersonalModelPin(null, retiredOpus, opus, null, claudeOnly),
       opus,
@@ -83,13 +83,13 @@ describe("a retired-id ceiling on a Claude-only member", () => {
   it("honors a stored lineup choice and a stored retired choice", () => {
     deepStrictEqual(
       resolvePersonalModelPin(
-        { provider: "anthropic", model: "claude-opus-5-5", effort: "low" },
+        { provider: "anthropic", model: "claude-opus-5-6", effort: "low" },
         retiredOpus,
         claudeFallback,
         null,
         claudeOnly,
       ),
-      { provider: "anthropic", model: "claude-opus-5-5", effort: "low" },
+      { provider: "anthropic", model: "claude-opus-5-6", effort: "low" },
     );
     deepStrictEqual(
       resolvePersonalModelPin(
@@ -109,10 +109,10 @@ describe("a retired-id ceiling on a Claude-only member", () => {
         null,
         retiredOpus,
         claudeFallback,
-        { provider: "anthropic", model: "claude-opus-5-5" },
+        { provider: "anthropic", model: "claude-opus-5-6" },
         claudeOnly,
       ),
-      { provider: "anthropic", model: "claude-opus-5-5", effort: "high" },
+      { provider: "anthropic", model: "claude-opus-5-6", effort: "high" },
     );
   });
 });
@@ -121,9 +121,9 @@ describe("a retired anthropic entry never widens another provider", () => {
   it("does not admit the lineup id on opencode", () => {
     deepStrictEqual(
       resolvePersonalModelPin(
-        { provider: "opencode", model: "claude-opus-5-5", effort: "low" },
+        { provider: "opencode", model: "claude-opus-5-6", effort: "low" },
         retiredOpus,
-        { provider: "opencode", model: "claude-opus-5-5", effort: "high" },
+        { provider: "opencode", model: "claude-opus-5-6", effort: "high" },
         null,
         resolver(["opencode"]),
       ),
@@ -136,12 +136,12 @@ describe("a retired anthropic entry never widens another provider", () => {
       null,
       retiredOpus,
       claudeFallback,
-      { provider: "opencode", model: "claude-opus-5-5" },
+      { provider: "opencode", model: "claude-opus-5-6" },
       claudeOnly,
     );
     deepStrictEqual(personal, {
       provider: "anthropic",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       effort: "high",
     });
   });

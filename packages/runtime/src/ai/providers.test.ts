@@ -187,8 +187,8 @@ test("a pinned or saved MiniMax-M2.7 runs on M3.1 Flash", () => {
 test("safeGetModel keeps a valid saved id but falls back on a stale one", () => {
   // A valid id resolves to that exact model.
   expect(
-    (safeGetModel("anthropic", "claude-opus-5-5", false) as { id?: string }).id,
-  ).toBe("claude-opus-5-5");
+    (safeGetModel("anthropic", "claude-opus-5-6", false) as { id?: string }).id,
+  ).toBe("claude-opus-5-6");
   // A stale/legacy id the provider no longer offers falls back to the default
   // so the turn runs a REAL model. (pi-ai's getModel returns `undefined` for an
   // unknown id — which would crash the turn downstream — so the guard catches
@@ -229,12 +229,12 @@ test("resolveModel honors a pinned provider regardless of the active one (never 
   // the saved active provider or connection state — parity with the Rust
   // resolve_provider_with_overrides. This is what keeps a routine on the
   // provider it was configured with while chats switch providers freely.
-  const m = resolveModel("claude-opus-5-5", "anthropic") as {
+  const m = resolveModel("claude-opus-5-6", "anthropic") as {
     provider?: string;
     id?: string;
   };
   expect(m.provider).toBe("anthropic");
-  expect(m.id).toBe("claude-opus-5-5");
+  expect(m.id).toBe("claude-opus-5-6");
 });
 
 test("resolveModel canonicalizes a wire `openai` pin to the openai-codex product", () => {

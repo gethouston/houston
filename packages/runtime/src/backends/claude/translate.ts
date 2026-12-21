@@ -116,10 +116,17 @@ export function createStreamTranslator(cb: TranslatorCallbacks) {
     const out: WireEvent[] = blocks.onTurnEnd();
     const turnUsage = usage.turnUsage(msg.usage);
     if (turnUsage) out.push({ type: "usage", data: turnUsage });
-    if (msg.subtype !== "success" && !emittedError) {
+    if (
+      (msg.subtype !== "success" ||
+        msg.stop_reason === "schema_enforcement_failed") &&
+      !emittedError
+    ) {
       emittedError = true;
-      const errors: string[] = Array.isArray(msg.errors) ? msg.errors : [];
-      const message = errors.join("; ") || `Claude turn error: ${msg.subtype}`;
+      const errors: string[] =
+        "errors" in msg && Array.isArray(msg.errors) ? msg.errors : [];
+      const message =
+        errors.join("; ") ||
+        `Claude turn error: ${msg.stop_reason === "schema_enforcement_failed" ? msg.stop_reason : msg.subtype}`;
       const status =
         "api_error_status" in msg && typeof msg.api_error_status === "number"
           ? msg.api_error_status

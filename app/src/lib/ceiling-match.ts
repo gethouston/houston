@@ -8,7 +8,7 @@
  * running `model` when `model` is a ceiling entry (case-insensitive, any
  * provider), or when `provider`'s OWN catalog row for some entry runs as
  * `model` (`runsAs`, see `./providers/runs-as.ts`). A ceiling written with
- * `claude-opus-5` therefore admits `claude-opus-5-5` on anthropic, which runs
+ * `claude-opus-5` therefore admits `claude-opus-5-6` on anthropic, which runs
  * the retired id as that lineup model, and on no other provider.
  */
 

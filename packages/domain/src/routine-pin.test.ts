@@ -28,16 +28,18 @@ test("no pin → both null (inherit the agent default)", () => {
 
 test("a valid pi provider/model pin passes through untouched", () => {
   expect(
-    routinePin(routine({ provider: "anthropic", model: "claude-opus-5-5" })),
-  ).toEqual({ provider: "anthropic", model: "claude-opus-5-5" });
+    routinePin(routine({ provider: "anthropic", model: "claude-opus-5-6" })),
+  ).toEqual({ provider: "anthropic", model: "claude-opus-5-6" });
 });
 
 test("a routine pinned to a retired Claude id fires on its own family's lineup model", () => {
   const cases: Record<string, string> = {
-    "claude-opus-5": "claude-opus-5-5",
-    "claude-opus-4-8": "claude-opus-5-5",
-    "claude-sonnet-4-6": "claude-sonnet-5-5",
-    "claude-sonnet-5": "claude-sonnet-5-5",
+    "claude-opus-5-5": "claude-opus-5-6",
+    "claude-sonnet-5-5": "claude-sonnet-5-6",
+    "claude-opus-5": "claude-opus-5-6",
+    "claude-opus-4-8": "claude-opus-5-6",
+    "claude-sonnet-4-6": "claude-sonnet-5-6",
+    "claude-sonnet-5": "claude-sonnet-5-6",
     "claude-fable-5": "claude-fable-5-2",
     "claude-fable-5-1": "claude-fable-5-2",
     fable: "claude-fable-5-2",

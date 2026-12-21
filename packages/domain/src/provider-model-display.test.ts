@@ -52,9 +52,9 @@ test("the codex codenames a user speaks resolve to their ids", () => {
 
 test("an anthropic display name resolves to the exact lineup id it names", () => {
   const cases: Record<string, string> = {
-    "Sonnet 5.5": "claude-sonnet-5-5",
-    "Opus 5.5": "claude-opus-5-5",
-    "opus 5.5": "claude-opus-5-5",
+    "Sonnet 5.6": "claude-sonnet-5-6",
+    "Opus 5.6": "claude-opus-5-6",
+    "opus 5.6": "claude-opus-5-6",
     "Fable 5.2": "claude-fable-5-2",
     "Haiku 5.5": "claude-haiku-5-5",
     haiku: "claude-haiku-5-5",
@@ -70,13 +70,13 @@ test("an anthropic display name resolves to the exact lineup id it names", () =>
 
 test("a bare family name lands on that family's one lineup model", () => {
   expect(resolveSpokenModel("anthropic", "Sonnet")).toEqual({
-    id: "claude-sonnet-5-5",
-    name: "Sonnet 5.5",
+    id: "claude-sonnet-5-6",
+    name: "Sonnet 5.6",
     ambiguous: false,
   });
   expect(resolveSpokenModel("anthropic", "opus")).toEqual({
-    id: "claude-opus-5-5",
-    name: "Opus 5.5",
+    id: "claude-opus-5-6",
+    name: "Opus 5.6",
     ambiguous: false,
   });
   // Codex codenames repeat across generations: a bare "Sol", "Astra" or "Luna"
@@ -161,6 +161,6 @@ test("a name resolves only among the models the caller actually offers", () => {
     ambiguous: false,
   });
   expect(
-    resolveSpokenModel("anthropic", "opus", ["claude-sonnet-5-5"]),
+    resolveSpokenModel("anthropic", "opus", ["claude-sonnet-5-6"]),
   ).toBeNull();
 });

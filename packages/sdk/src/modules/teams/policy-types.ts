@@ -21,7 +21,7 @@ export type { AgentAccess, AgentAssignment };
  * agent (`null` = every model allowed, `[]` = none). A listed model id is
  * allowed on every provider; a retired id also allows the model its provider's
  * catalog row runs it as (`runsAs`), on that provider only, so `claude-opus-5`
- * allows `claude-opus-5-5` on anthropic. Each member's own pick lives in
+ * allows `claude-opus-5-6` on anthropic. Each member's own pick lives in
  * {@link AgentModelChoiceInfo}, and the gateway clamps that pick to this
  * ceiling on every turn.
  */

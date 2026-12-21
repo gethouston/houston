@@ -88,9 +88,9 @@ test("every family reads newest first, which is what a bare name resolves to", (
 });
 
 test("saying a tier name lands on that tier's lineup model", () => {
-  expect(resolveSpokenModel("anthropic", "opus")?.id).toBe("claude-opus-5-5");
+  expect(resolveSpokenModel("anthropic", "opus")?.id).toBe("claude-opus-5-6");
   expect(resolveSpokenModel("anthropic", "sonnet")?.id).toBe(
-    "claude-sonnet-5-5",
+    "claude-sonnet-5-6",
   );
   expect(resolveSpokenModel("anthropic", "fable")?.id).toBe("claude-fable-5-2");
   expect(resolveSpokenModel("anthropic", "haiku")?.id).toBe("claude-haiku-5-5");

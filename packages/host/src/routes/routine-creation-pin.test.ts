@@ -18,7 +18,7 @@ test("an unknown effort uses medium before choosing the closest served level", a
 
 test.each([
   ["openai", "openai-codex", "gpt-6.1-terra"],
-  ["claude", "anthropic", "claude-sonnet-5-5"],
+  ["claude", "anthropic", "claude-sonnet-5-6"],
 ])(
   "creation canonicalizes explicit %s before choosing its default",
   async (alias, provider, model) => {

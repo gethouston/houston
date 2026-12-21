@@ -5,7 +5,7 @@ import { toCanonicalProviderId } from "@houston/sdk/provider-catalog";
 
 /**
  * Which model a provider's RETIRED catalog row runs as (`CatalogModelEntry.runsAs`):
- * the anthropic provider runs `claude-opus-5` as `claude-opus-5-5`. An
+ * the anthropic provider runs `claude-opus-5` as `claude-opus-5-6`. An
  * allowed-models ceiling written with the retired id admits the model it runs
  * as, on that provider only (`../ceiling-match.ts`).
  *

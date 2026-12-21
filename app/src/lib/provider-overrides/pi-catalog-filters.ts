@@ -84,8 +84,8 @@ export const VISIBLE_MODELS: Readonly<Record<string, ReadonlySet<string>>> = {
   // this set to it). pi still lists older Claude rows; a stored pin on one
   // runs on its own family's lineup model, so none is runnable-but-hidden.
   anthropic: new Set([
-    "claude-sonnet-5-5",
-    "claude-opus-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6",
     "claude-fable-5-2",
     "claude-haiku-5-5",
   ]),

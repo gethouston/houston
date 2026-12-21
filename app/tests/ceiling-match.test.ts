@@ -16,10 +16,10 @@ import {
 } from "../src/lib/providers.ts";
 
 const none: RunsAsLookup = () => null;
-/** anthropic runs its retired `claude-opus-5` row as `claude-opus-5-5`. */
+/** anthropic runs its retired `claude-opus-5` row as `claude-opus-5-6`. */
 const lineup: RunsAsLookup = (provider, model) =>
   provider === "anthropic" && model === "claude-opus-5"
-    ? "claude-opus-5-5"
+    ? "claude-opus-5-6"
     : null;
 const retiredOpus = ["anthropic/claude-opus-5", "claude-opus-5"];
 
@@ -43,19 +43,19 @@ describe("isModelAllowed", () => {
 
   it("admits a retired entry's runsAs model on its own provider only", () => {
     strictEqual(
-      isModelAllowed(retiredOpus, "anthropic", "claude-opus-5-5", lineup),
+      isModelAllowed(retiredOpus, "anthropic", "claude-opus-5-6", lineup),
       true,
     );
     strictEqual(
-      isModelAllowed(retiredOpus, "opencode", "claude-opus-5-5", lineup),
+      isModelAllowed(retiredOpus, "opencode", "claude-opus-5-6", lineup),
       false,
     );
     strictEqual(
-      isModelAllowed(retiredOpus, "anthropic", "claude-sonnet-5-5", lineup),
+      isModelAllowed(retiredOpus, "anthropic", "claude-sonnet-5-6", lineup),
       false,
     );
     strictEqual(
-      isModelAllowed([], "anthropic", "claude-opus-5-5", lineup),
+      isModelAllowed([], "anthropic", "claude-opus-5-6", lineup),
       false,
     );
   });
@@ -67,7 +67,7 @@ describe("runnableEntry", () => {
   it("prefers the provider's runsAs, then its own offer", () => {
     strictEqual(
       runnableEntry("anthropic", "claude-opus-5", offers, lineup),
-      "claude-opus-5-5",
+      "claude-opus-5-6",
     );
     strictEqual(
       runnableEntry("opencode", "claude-opus-5", offers, lineup),
@@ -87,9 +87,9 @@ const row = (provider: string, model: string) => ({
 
 describe("clampPickerToCeiling", () => {
   const models = [
-    row("anthropic", "claude-opus-5-5"),
-    row("anthropic", "claude-sonnet-5-5"),
-    row("opencode", "claude-opus-5-5"),
+    row("anthropic", "claude-opus-5-6"),
+    row("anthropic", "claude-sonnet-5-6"),
+    row("opencode", "claude-opus-5-6"),
     row("openrouter", "anthropic/claude-opus-5"),
   ];
   const providers = [
@@ -107,7 +107,7 @@ describe("clampPickerToCeiling", () => {
     );
     deepStrictEqual(
       clamped.models.map((m) => m.id),
-      ["anthropic::claude-opus-5-5", "openrouter::anthropic/claude-opus-5"],
+      ["anthropic::claude-opus-5-6", "openrouter::anthropic/claude-opus-5"],
     );
     deepStrictEqual(
       clamped.providers.map((p) => p.id),
@@ -150,9 +150,9 @@ describe("hiddenModelCount", () => {
 
   it("does not count a model the ceiling keeps on one of its providers", () => {
     const rows = [
-      row("anthropic", "claude-opus-5-5"),
-      row("opencode", "claude-opus-5-5"),
-      row("anthropic", "claude-sonnet-5-5"),
+      row("anthropic", "claude-opus-5-6"),
+      row("opencode", "claude-opus-5-6"),
+      row("anthropic", "claude-sonnet-5-6"),
     ];
     strictEqual(hiddenModelCount(rows, retiredOpus, lineup), 1);
   });
@@ -178,8 +178,8 @@ describe("catalogRunsAs", () => {
       name: "Anthropic",
       auth: "oauth",
       models: [
-        entry("claude-opus-5", "claude-opus-5-5"),
-        entry("claude-opus-5-5"),
+        entry("claude-opus-5", "claude-opus-5-6"),
+        entry("claude-opus-5-6"),
       ],
     },
     {
@@ -193,9 +193,9 @@ describe("catalogRunsAs", () => {
   it("reads runsAs off rows the picker hides, per provider", () => {
     hydrateProviderCatalog(catalog);
     strictEqual(getModel("anthropic", "claude-opus-5"), undefined);
-    strictEqual(catalogRunsAs("anthropic", "claude-opus-5"), "claude-opus-5-5");
-    strictEqual(catalogRunsAs("anthropic", "Claude-Opus-5"), "claude-opus-5-5");
-    strictEqual(catalogRunsAs("anthropic", "claude-opus-5-5"), null);
+    strictEqual(catalogRunsAs("anthropic", "claude-opus-5"), "claude-opus-5-6");
+    strictEqual(catalogRunsAs("anthropic", "Claude-Opus-5"), "claude-opus-5-6");
+    strictEqual(catalogRunsAs("anthropic", "claude-opus-5-6"), null);
     strictEqual(catalogRunsAs("opencode", "claude-opus-5"), null);
   });
 
