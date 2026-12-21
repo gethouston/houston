@@ -54,6 +54,10 @@ fn validate_key(key: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(any(windows, test))]
+#[path = "auth_dpapi_store.rs"]
+mod dpapi_store;
+
 #[cfg(target_os = "windows")]
 mod storage {
     //! DPAPI-encrypted file storage.
@@ -116,7 +120,7 @@ mod storage {
         Ok(result)
     }
 
-    fn decrypt(ciphertext: &[u8]) -> Result<Vec<u8>, String> {
+    fn decrypt(ciphertext: &[u8]) -> Result<Vec<u8>, u32> {
         let mut input = blob_from_slice(ciphertext);
         let mut output = CRYPT_INTEGER_BLOB {
             cbData: 0,
@@ -134,10 +138,7 @@ mod storage {
             )
         };
         if ok == 0 {
-            return Err(format!(
-                "CryptUnprotectData failed (last error {})",
-                unsafe { windows_sys::Win32::Foundation::GetLastError() }
-            ));
+            return Err(unsafe { windows_sys::Win32::Foundation::GetLastError() });
         }
         let result =
             unsafe { std::slice::from_raw_parts(output.pbData, output.cbData as usize).to_vec() };
@@ -148,16 +149,7 @@ mod storage {
     }
 
     pub fn get(key: &str) -> Result<Option<String>, String> {
-        let path = file_for(key)?;
-        let ciphertext = match std::fs::read(&path) {
-            Ok(b) => b,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(format!("read {}: {e}", path.display())),
-        };
-        let plaintext = decrypt(&ciphertext)?;
-        String::from_utf8(plaintext)
-            .map(Some)
-            .map_err(|e| format!("session blob not utf-8: {e}"))
+        super::dpapi_store::get(&auth_dir()?, key, decrypt)
     }
 
     pub fn set(key: &str, value: &str) -> Result<(), String> {
