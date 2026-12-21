@@ -76,7 +76,11 @@ import type { BridgeQuietClass } from "@houston/sdk/local-model-bridge/quiet";
  *  `agent_data_busy` is the gateway's read-only "agent data temporarily
  *  unavailable" 503 outliving the read's retries: nothing is waking (reads
  *  never wake the agent), so the person sees nothing and it is one counted
- *  warning per burst (HOUSTON-APP-5HP). */
+ *  warning per burst (HOUSTON-APP-5HP).
+ *  `files_changed_elsewhere` is a turn whose unsaved files were all kept
+ *  because another writer changed them (`files-kept-quiet`): the chat
+ *  line tells the person, and it is one counted warning, since a burst of
+ *  them could mean a turn mistaking its own writes (HOUSTON-APP-5PJ). */
 export type QuietErrorClass =
   | "office_preview_capacity"
   | "engine_waking"
@@ -99,7 +103,8 @@ export type QuietErrorClass =
   | "outside_workspace"
   | "codex_port_taken"
   | "compute_busy"
-  | "conversation_edit_refused";
+  | "conversation_edit_refused"
+  | "files_changed_elsewhere";
 
 /**
  * The burst-gate key a quiet-class report collapses on.
