@@ -57,6 +57,9 @@ import type { BridgeQuietClass } from "@houston/sdk/local-model-bridge/quiet";
  *  longer read when an upload reaches its bytes: moved, deleted or changed on
  *  their device, or a cloud-sync placeholder (HOUSTON-APP-5MQ). Their device's
  *  state, with copy to pick the file again, and one counted warning.
+ *  `pdf_damaged` is a file pdf.js cannot read as a PDF: damaged, or not a PDF
+ *  at all (HOUSTON-APP-5PN). The preview shows its own fallback with Download,
+ *  and it is one counted warning, so a burst still points at a bad conversion.
  *  `routine_gone` is a routine write or run-now whose routine no longer
  *  exists (`routines/routine-gone`): deleted elsewhere, or a list served
  *  from a stale mirror. An expected state with its own copy, but unlike the
@@ -94,6 +97,7 @@ export type QuietErrorClass =
   | "bug_intake_unavailable"
   | "upload_interrupted"
   | "file_unreadable"
+  | "pdf_damaged"
   | "routine_gone"
   | "link_identity_taken"
   | "outside_workspace"
