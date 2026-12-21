@@ -112,12 +112,12 @@ RUN mkdir -p /data/workspaces /data/db && chown -R node:node /app /data
 # runtime needs, and a chown -R over it would copy ~280 MB into another layer.
 #
 # The build then swaps that revision's binary for Chrome for Testing
-# 159.0.8154.59, newer than the 156.0.8078.4 that Playwright 1.64 ships
+# 159.0.8154.112, newer than the 156.0.8078.4 that Playwright 1.64 ships
 # (revision 1248). Playwright's own download is the same CfT zip, so the
 # layout and the marker files in the revision directory stay valid. The
 # revision check fails the build when a Playwright bump moves the revision,
 # so a newer bundled build is never swapped for this one. Drop the swap once
-# playwright-core's chromium-headless-shell browserVersion is >= 159.0.8154.59
+# playwright-core's chromium-headless-shell browserVersion is >= 159.0.8154.112
 # (packages/runtime/src/session/tools/browser/headless-shell-pin.test.ts fails
 # in CI before that), together with the version the smoke launch in
 # .github/workflows/engine-pod-image.yml expects.
@@ -131,12 +131,12 @@ RUN set -eu; \
       echo "ERROR: Playwright no longer installs $SHELL_DIR; update or drop the Chrome for Testing swap" >&2; \
       exit 1; \
     fi; \
-    CFT_VERSION=159.0.8154.59; \
+    CFT_VERSION=159.0.8154.112; \
     case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
       amd64) CFT_PLATFORM=linux64; \
-             CFT_SHA256=175781202ddace36fc99c5f7ea3d610bb43a6e0bebe318ac61fd4480b0d3f693 ;; \
+             CFT_SHA256=698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802 ;; \
       arm64) CFT_PLATFORM=linux-arm64; \
-             CFT_SHA256=d5ab64c278bdc6902aa45101a5b35901436e6f1334c4792a5272a1f1976f1359 ;; \
+             CFT_SHA256=c9133d3f2ab193c266b6b5611e65d30813c8168896e15d00440df4030757bd00 ;; \
       *) echo "ERROR: no Chrome for Testing headless shell for this architecture" >&2; exit 1 ;; \
     esac; \
     apt-get install -y --no-install-recommends unzip; \
