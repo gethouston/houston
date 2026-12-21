@@ -180,7 +180,7 @@ jobs:
           # The version is the Chrome for Testing build selfhost/Dockerfile
           # swaps in.
           docker run --rm --entrypoint sh "$SHA_TAG" -c '
-            cd /app/dist/runtime && node --input-type=module -e "const {chromium}=await import(\"playwright-core\");const b=await chromium.launch();const v=b.version();await b.close();if(v!==\"159.0.8154.59\"){console.error(\"ERROR: chromium \"+v+\", expected 159.0.8154.59\");process.exit(1)}console.log(\"chromium \"+v+\" launches\")"
+            cd /app/dist/runtime && node --input-type=module -e "const {chromium}=await import(\"playwright-core\");const b=await chromium.launch();const v=b.version();await b.close();if(v!==\"159.0.8154.112\"){console.error(\"ERROR: chromium \"+v+\", expected 159.0.8154.112\");process.exit(1)}console.log(\"chromium \"+v+\" launches\")"
           '
           docker push "$SHA_TAG"
           docker push "$POC_TAG"
