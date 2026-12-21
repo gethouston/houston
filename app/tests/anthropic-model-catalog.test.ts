@@ -2,6 +2,8 @@ import { deepStrictEqual, strictEqual } from "node:assert";
 import { before, describe, it } from "node:test";
 import type { CatalogModelEntry, ProviderCatalog } from "@houston/protocol";
 import { ANTHROPIC_LINEUP } from "@houston/sdk/provider-catalog";
+import { labName, modelMarkId } from "../src/components/ai-hub/format.ts";
+import { loadHubCatalog } from "../src/lib/ai-hub/catalog.ts";
 import { buildPickerModels } from "../src/lib/chat-model-picker-map.ts";
 import { PROVIDER_OVERRIDES } from "../src/lib/provider-overrides.ts";
 import { VISIBLE_MODELS } from "../src/lib/provider-overrides/pi-catalog-filters.ts";
@@ -190,4 +192,27 @@ describe("the Anthropic picker against pi's live catalog", () => {
   it("keeps Sonnet 5.6 as the first of exactly four rows", () => {
     deepStrictEqual(anthropicPickerRows(), PICKER_LINEUP);
   });
+});
+
+describe("the AI Models hub keeps Claude identity without another provider", () => {
+  for (const enrich of [true, false]) {
+    for (const [id, name] of PI_ANTHROPIC.filter(([id]) =>
+      LINEUP.includes(id),
+    )) {
+      it(`shows ${name} under Anthropic with snapshot enrichment ${enrich}`, () => {
+        const hub = loadHubCatalog(liveAnthropicCatalog(), { enrich });
+        const model = hub.models.find((row) =>
+          row.offers.some((offer) => offer.modelId === id),
+        );
+        strictEqual(model?.lab, "anthropic");
+        strictEqual(model.name, name);
+        strictEqual(labName(model.lab), "Anthropic");
+        strictEqual(modelMarkId(model), "anthropic");
+        deepStrictEqual(
+          model.offers.map((offer) => offer.providerId),
+          ["anthropic"],
+        );
+      });
+    }
+  }
 });
