@@ -32,7 +32,8 @@ import type { RawModel } from "./catalog-snapshot.ts";
  *
  * The NAME is Houston's curated name when the shared display table carries one
  * (the same table `buildProvider` labels the picker from, keyed by pi's
- * canonical ids), so the hub calls a model exactly what the picker calls it.
+ * canonical ids). Claude keeps pi's vendor-qualified name: unlike the
+ * provider-scoped picker, the hub needs it to identify the making lab.
  * The KEY stays
  * derived from pi's own name: it is the cross-provider merge identity AND what
  * the baked models.dev snapshot was keyed with, so a curated label must never
@@ -43,9 +44,10 @@ function entryToRaw(providerId: string, entry: CatalogModelEntry): RawModel {
   const raw: RawModel = {
     key: normalizeKey(entry.name),
     id: entry.id,
-    name:
-      modelDisplayName(toCanonicalProviderId(providerId), entry.id) ??
-      entry.name,
+    name: entry.name.startsWith("Claude ")
+      ? entry.name
+      : (modelDisplayName(toCanonicalProviderId(providerId), entry.id) ??
+        entry.name),
   };
   if (entry.reasoning) raw.reasoning = true;
   // Vision (image INPUT) rides on the `input` modality list so `capabilitiesOf`
