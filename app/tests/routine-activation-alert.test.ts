@@ -65,6 +65,25 @@ describe("activationAlertView", () => {
     );
   });
 
+  it("offers another event or schedule for an unsupported connection, without Reconnect", () => {
+    deepStrictEqual(
+      activationAlertView(
+        item("error", {
+          reason: "connection_unsupported",
+          detail: "oauth_not_supported",
+        }),
+      ),
+      {
+        labelKey: "trigger.status.error",
+        detail: {
+          kind: "hint",
+          key: "trigger.statusConnectionUnsupportedHint",
+        },
+        showReconnect: false,
+      },
+    );
+  });
+
   it("keeps the host's detail, without Reconnect, for any other error", () => {
     for (const reason of [undefined, "rejected"] as const) {
       const view = activationAlertView(
@@ -101,10 +120,25 @@ describe("the chip renders the alert, and the locales carry the copy", () => {
     ok(alert.includes("view.showReconnect &&"));
   });
 
-  it("en, es and pt carry both hints, without em dashes", () => {
+  it("points to a schedule or another app when the connection cannot send events", () => {
+    strictEqual(
+      en.trigger.statusConnectionUnsupportedHint,
+      "This app's connection can't send events. Use a schedule instead, or an event from another app.",
+    );
+    ok(es.trigger.statusConnectionUnsupportedHint.includes("horario"));
+    ok(es.trigger.statusConnectionUnsupportedHint.includes("otra app"));
+    ok(pt.trigger.statusConnectionUnsupportedHint.includes("horário"));
+    ok(pt.trigger.statusConnectionUnsupportedHint.includes("outro app"));
+  });
+
+  it("en, es and pt carry the remedy hints, without em dashes", () => {
     for (const [lang, bundle] of Object.entries({ en, es, pt })) {
       const trigger = (bundle as { trigger: Record<string, unknown> }).trigger;
-      for (const key of ["statusTriggerGoneHint", "statusConfigRejectedHint"]) {
+      for (const key of [
+        "statusTriggerGoneHint",
+        "statusConfigRejectedHint",
+        "statusConnectionUnsupportedHint",
+      ]) {
         const value = trigger[key];
         ok(typeof value === "string" && value.length > 0, `${lang}: ${key}`);
         ok(!value.includes("—"), `${lang}: ${key} has an em dash`);

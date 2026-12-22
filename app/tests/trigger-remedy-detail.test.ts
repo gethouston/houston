@@ -63,6 +63,19 @@ describe("withRemedyDetail", () => {
     );
   });
 
+  it("localizes the unsupported connection remedy for the grid", () => {
+    strictEqual(
+      withRemedyDetail(
+        item("r1", "error", {
+          reason: "connection_unsupported",
+          detail: "oauth_not_supported",
+        }),
+        translate,
+      ).detail,
+      "t:trigger.statusConnectionUnsupportedHint",
+    );
+  });
+
   it("leaves every other item as it is", () => {
     for (const status of [
       item("r1", "error", { detail: "Delivery is failing." }),

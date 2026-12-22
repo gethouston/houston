@@ -9,6 +9,7 @@ import {
 import { sweepLegacySetupDirectives } from "../migrate/legacy-setup-directive";
 import { backfillRoutineCreatedBy } from "../migrate/routine-created-by";
 import { migrateSidebarLayout } from "../migrate/sidebar-layout";
+import { migrateSlackTriggers } from "../migrate/slack-trigger";
 import { severityLog } from "./host-log";
 import type { LocalHostOptions } from "./host-options";
 import type { LocalHostState } from "./host-state";
@@ -114,6 +115,19 @@ export async function runHostMigrations(
       console.error(
         "[local-host] legacy setup-section sweep failed (continuing):",
         err,
+      );
+    }
+  }
+  if (!opts.passive) {
+    try {
+      migrateSlackTriggers({
+        workspacesRoot: opts.workspacesRoot,
+        log: severityLog,
+      });
+    } catch (error) {
+      severityLog(
+        "[local-host] Slack trigger migration failed (continuing)",
+        error,
       );
     }
   }

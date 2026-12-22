@@ -140,6 +140,19 @@ describe("per-agent policy", () => {
     ]);
   });
 
+  it("carries an unsupported connection to SDK consumers", async () => {
+    const items = [
+      {
+        routine_id: "r1",
+        status: "error",
+        reason: "connection_unsupported",
+        detail: "Pick another event or a schedule.",
+      },
+    ];
+    const { sdk } = ok({ items });
+    expect(await sdk.teams.agentTriggerStatus("a1")).toEqual(items);
+  });
+
   it("keeps a plan skip it can explain and drops one it cannot", async () => {
     const skipped = {
       code: "plan_min_interval" as const,
@@ -169,14 +182,23 @@ describe("per-agent policy", () => {
       items: [
         { routine_id: "r1", status: "error", reason: "trigger_type_gone" },
         { routine_id: "r2", status: "error", reason: "config_rejected" },
-        { routine_id: "r3", status: "error", reason: "future_reason" },
+        {
+          routine_id: "r3",
+          status: "error",
+          reason: "future_reason",
+          detail: "Pick another event or a schedule.",
+        },
         { routine_id: "r4", status: "paused_disconnected", reason: 7 },
       ],
     });
     expect(await sdk.teams.agentTriggerStatus("a1")).toEqual([
       { routine_id: "r1", status: "error", reason: "trigger_type_gone" },
       { routine_id: "r2", status: "error", reason: "config_rejected" },
-      { routine_id: "r3", status: "error" },
+      {
+        routine_id: "r3",
+        status: "error",
+        detail: "Pick another event or a schedule.",
+      },
       { routine_id: "r4", status: "paused_disconnected" },
     ]);
   });

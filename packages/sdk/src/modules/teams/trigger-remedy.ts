@@ -13,12 +13,15 @@ export type { TriggerStatusReason } from "@houston/wire-types";
  *   account changes nothing, so it must never be offered.
  * - `check_settings`: the app refused the setup. It is retried automatically;
  *   if it does not start working, the person edits the routine's settings.
+ * - `change_event_or_schedule`: this app's connection cannot send events.
+ *   Use a schedule or an event from another app; reconnecting cannot help.
  * - `none`: healthy, settling, or a failure with no known remedy.
  */
 export type TriggerRemedy =
   | "reconnect"
   | "pick_another_event"
   | "check_settings"
+  | "change_event_or_schedule"
   | "none";
 
 /**
@@ -35,6 +38,8 @@ export function triggerRemedy(
   switch (item.reason) {
     case "trigger_type_gone":
       return "pick_another_event";
+    case "connection_unsupported":
+      return "change_event_or_schedule";
     case "config_rejected":
       return "check_settings";
     default:

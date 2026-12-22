@@ -154,7 +154,8 @@ export async function setAgentModelChoice(
  * it is retried only about daily, then weekly, and right away once the
  * routine is edited to pick another event), config_rejected (the app refused
  * the setup; it is retried automatically, and if it keeps failing the
- * routine's settings need editing), needs_reauth (the account must be
+ * routine's settings need editing), connection_unsupported (use a schedule
+ * or an event from another app because this connection cannot send events), needs_reauth (the account must be
  * reconnected) or rejected (any other refusal); triggerRemedy turns it into
  * what the person should do.
  * @param agentSlugOrId The agent this acts on, by the id or slug listAgents

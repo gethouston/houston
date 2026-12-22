@@ -4,7 +4,8 @@ import { type TriggerRemedy, triggerRemedy } from "@houston/sdk";
 /** Authored copy for the remedies the host's English `detail` cannot name. */
 export type TriggerRemedyHintKey =
   | "trigger.statusTriggerGoneHint"
-  | "trigger.statusConfigRejectedHint";
+  | "trigger.statusConfigRejectedHint"
+  | "trigger.statusConnectionUnsupportedHint";
 
 /** The `routines` key that tells the person what to do, if the remedy has one. */
 export function remedyHintKey(
@@ -13,6 +14,8 @@ export function remedyHintKey(
   switch (remedy) {
     case "pick_another_event":
       return "trigger.statusTriggerGoneHint";
+    case "change_event_or_schedule":
+      return "trigger.statusConnectionUnsupportedHint";
     case "check_settings":
       return "trigger.statusConfigRejectedHint";
     default:

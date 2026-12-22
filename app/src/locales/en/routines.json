@@ -276,6 +276,7 @@
     "statusRevokedHint": "This app was turned off for this AI Employee.",
     "statusTriggerGoneHint": "This event is no longer offered by the app. Edit this routine and pick a different event.",
     "statusConfigRejectedHint": "The app turned down this event's setup. We'll keep trying; if it doesn't start working, edit the routine's settings.",
+    "statusConnectionUnsupportedHint": "This app's connection can't send events. Use a schedule instead, or an event from another app.",
     "rowSummary": "Wakes on an event in {{app}}",
     "loadFailed": "Couldn't load event triggers",
     "webhookRowSummary": "When its webhook address is called"

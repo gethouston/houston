@@ -1,5 +1,6 @@
 import type { Routine } from "@houston/protocol";
 import { docKey } from "./layout";
+import { upgradeSlackTrigger } from "./slack-trigger";
 import {
   type DocDiagnostic,
   loadJson,
@@ -113,6 +114,9 @@ export function normalizeRoutines(
       created_at: "",
       updated_at: "",
       ...entry,
+      ...(triggerPresent
+        ? { trigger: upgradeSlackTrigger(entry.trigger) }
+        : {}),
     } as Routine & { timezone?: unknown; description?: unknown };
     delete item.timezone;
     delete item.description;
