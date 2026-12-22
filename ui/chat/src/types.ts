@@ -210,6 +210,13 @@ export interface TokenUsage {
  */
 export type ProviderError =
   | {
+      kind: "usage_credits_required";
+      provider: string;
+      model: string | null;
+      message: string;
+      credential?: ProviderErrorCredential;
+    }
+  | {
       kind: "plan_message_limit";
       provider: string;
       resets_at: string;

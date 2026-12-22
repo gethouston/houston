@@ -3,6 +3,11 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
+## v160 - 2026-12-22
+
+The usage-credit requirement card offers a direct switch to the provider default.
+Desktop, web and the mobile wrapper share this card and SDK remedy.
+
 ## v159 - 2026-12-02
 
 Partial question skips name each unanswered question without granting permission.

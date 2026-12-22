@@ -208,3 +208,27 @@ test("changing the model or provider, or resuming, clears the snooze; a rename k
   const update = { name: "x", snoozed: snoozed.snoozed };
   expect(applyRoutineUpdate(routine(), update, NOW).snoozed).toBeUndefined();
 });
+
+test("a usage-credit requirement fails with a model reason and never snoozes", () => {
+  const failure = routineRunFailure({
+    kind: "usage_credits_required",
+    provider: "anthropic",
+    model: "claude-fable-5-2",
+    message: "Fable 5.2 requires usage credits.",
+  });
+  expect(failure).toEqual({
+    code: "usage_credits_required",
+    provider: "anthropic",
+  });
+  if (!failure) throw new Error("expected a typed failure");
+  expect(routineSnooze(failure, NOW)).toBeNull();
+  expect(
+    routineAutoPause(
+      routine(),
+      errors(
+        Array.from({ length: ROUTINE_AUTO_PAUSE_AFTER * 2 }, () => failure),
+      ),
+      NOW,
+    ),
+  ).toBeNull();
+});

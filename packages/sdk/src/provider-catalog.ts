@@ -41,3 +41,16 @@ export {
   isHiddenProviderId,
   REGIONAL_SUFFIX,
 } from "@houston/domain/provider-visibility";
+
+import { DEFAULT_MODEL } from "@houston/domain/provider-default-models";
+import { toCanonicalProviderIdOrNull } from "@houston/domain/provider-dialect";
+import type { ProviderError } from "@houston/protocol";
+
+/** The same-provider remedy for a plan that requires usage credits. */
+export function providerDefaultRemedy(
+  error: Pick<ProviderError, "kind" | "provider">,
+): string | null {
+  if (error.kind !== "usage_credits_required") return null;
+  const provider = toCanonicalProviderIdOrNull(error.provider);
+  return provider ? (DEFAULT_MODEL[provider] ?? null) : null;
+}

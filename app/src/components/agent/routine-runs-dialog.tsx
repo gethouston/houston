@@ -114,6 +114,8 @@ export function RoutineRunsHistory({
         return t("details.failure.modelUnavailable", { provider });
       case "no_model":
         return t("details.failure.noModel");
+      case "usage_credits_required":
+        return t("details.failure.usageCreditsRequired", { provider });
       case "usage_limit": {
         const resetsAt =
           run.failure?.code === "usage_limit" ? run.failure.resets_at : null;

@@ -74,6 +74,7 @@ const PROVIDER_ERROR_KINDS: Record<ProviderError["kind"], true> = {
   malformed_response: true,
   network_unreachable: true,
   usage_limit_paused: true,
+  usage_credits_required: true,
   unknown: true,
 };
 

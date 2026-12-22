@@ -44,6 +44,7 @@ import {
   NetworkUnreachableCard,
   ProviderInternalCard,
 } from "./provider-error-cards/transient";
+import { UsageCreditsRequiredCard } from "./provider-error-cards/usage-credits";
 
 interface ProviderErrorCardProps {
   error: ProviderError;
@@ -100,6 +101,14 @@ export function ProviderErrorCard({
         <RateLimitedCard
           error={error}
           onRetry={onRetry}
+          onSwitchModel={onSwitchModel}
+        />
+      );
+    case "usage_credits_required":
+      return (
+        <UsageCreditsRequiredCard
+          error={error}
+          onApplyModel={onApplyModel}
           onSwitchModel={onSwitchModel}
         />
       );

@@ -33,6 +33,7 @@ export type RoutineRunFailureCode =
   | RoutineAccountFailureCode
   | "no_model"
   | "usage_limit"
+  | "usage_credits_required"
   | "provider_error";
 
 export type RoutineRunFailure =
@@ -51,6 +52,7 @@ export type RoutineRunFailure =
       /** ISO 8601 instant the provider said the limit resets; null = unknown. */
       resets_at: string | null;
     }
+  | { code: "usage_credits_required"; provider: string }
   | { code: "provider_error"; provider: string };
 
 /**

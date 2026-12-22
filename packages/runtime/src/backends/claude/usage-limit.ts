@@ -1,3 +1,4 @@
+import { MODEL_DISPLAY } from "@houston/domain/model-display-names";
 import type { ProviderError } from "@houston/runtime-client";
 import { extractRetryAfterSeconds } from "../../ai/provider-error";
 import { resetFromText } from "./usage-limit-reset";
@@ -65,6 +66,8 @@ export function classifyClaudeRateLimit(
   ctx: ClaudeRateLimitContext,
   nowMs: number = Date.now(),
 ): ProviderError {
+  const credits = usageCreditsRequired(message, model);
+  if (credits) return credits;
   // Only a rejected event's reset is the instant requests resume; an allowed
   // event's resetsAt is just when its window rolls over (translate.ts).
   const rejected = isRejectedWindow(ctx.rateLimit);
@@ -133,4 +136,25 @@ export function isRejectedWindow(
 ): boolean {
   if (info?.status !== "rejected") return false;
   return info.isUsingOverage !== true && info.overageStatus !== "allowed";
+}
+
+/** A plan requirement does not clear when a usage window resets. */
+export function usageCreditsRequired(
+  message: string,
+  model: string | null,
+): Extract<ProviderError, { kind: "usage_credits_required" }> | null {
+  if (!/\brequires usage credits\b/i.test(message)) return null;
+  return {
+    kind: "usage_credits_required",
+    provider: PROVIDER,
+    model:
+      model && model !== SYNTHETIC_MODEL
+        ? model
+        : (Object.entries(MODEL_DISPLAY.anthropic ?? {}).find(([, label]) =>
+            message
+              .toLowerCase()
+              .includes(`${label.toLowerCase()} requires usage credits`),
+          )?.[0] ?? null),
+    message,
+  };
 }

@@ -14,6 +14,8 @@ import { teamSlugFromWorkspaceId } from "./workspaces-mixin";
 
 /** Account keys follow the person; the SDK owns workspace-device migration and ordering. */
 const ACCOUNT_PREF_KEYS = new Set([
+  "default_provider",
+  "default_model",
   "timezone",
   "next_step_suggestions",
   "locale",
@@ -90,16 +92,17 @@ export function ConfigPrefsMixin<TBase extends BaseCtor>(Base: TBase) {
         );
       }
       if (ACCOUNT_PREF_KEYS.has(key)) {
-        // The account-key READ is the SDK's too: the same `GET
-        // /v1/preferences/:key` over the same shared gateway fetch, which carries
-        // `cpFetch`'s read retry (`sdk-client.ts`), so this boot-path GET still
-        // rides out a rolling deploy or a waking pod. The lone wire difference is
-        // a `Content-Type: application/json` header cpFetch stamps on every
-        // request: a GET has no body to describe.
+        // The SDK shares the host/gateway fetch, including read retries.
         const value = await viaSdk(controlPlane.prefPath(key), () =>
           this.ctx.sdk.preferences.get(key),
         );
-        if (value !== null) return value;
+        // Device model picks belong to no known person or space. Never lift them.
+        if (
+          value !== null ||
+          key === "default_provider" ||
+          key === "default_model"
+        )
+          return value;
         // One-time lift of a pre-fix device-local copy: earlier builds kept
         // account keys in localStorage only, so the host never learned them.
         // Migrate the stored value up (and drop the local copy) rather than
@@ -125,13 +128,7 @@ export function ConfigPrefsMixin<TBase extends BaseCtor>(Base: TBase) {
      *  writing the string "null" is what a naive setItem would leave behind. */
     async setPreference(key: string, value: string | null): Promise<void> {
       if (ACCOUNT_PREF_KEYS.has(key)) {
-        // The account-key WRITE is the SDK's: its PreferencesClient issues the
-        // identical `PUT /v1/preferences/:key` with body `{value}` over the SAME
-        // shared gateway fetch (bearer + the route's org scope), and — unlike the
-        // agents/activities facades — does NOT refetch. The SDK echoes the
-        // stored value; this caller discards it, so the observable request and
-        // the `void` result match the control-plane helper byte for byte. PUTs
-        // only transient-retry for the idempotent workspace choice.
+        // Both local and hosted deployments serve this preference route.
         await viaSdk(controlPlane.prefPath(key), () =>
           this.ctx.sdk.preferences.set(key, value),
         );

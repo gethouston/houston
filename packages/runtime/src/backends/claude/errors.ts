@@ -15,6 +15,7 @@ import {
   type ClaudeRateLimitContext,
   classifyClaudeRateLimit,
   usageLimitFromText,
+  usageCreditsRequired,
 } from "./usage-limit";
 
 /** The pi provider id this backend runs as — every error is attributed to it. */
@@ -41,14 +42,10 @@ export interface SdkErrorContext extends ClaudeRateLimitContext {
 
 /**
  * Map a typed Claude Agent SDK error enum to Houston's `ProviderError` union so
- * the chat renders the matching inline card. Deterministic on the enum: the SDK
- * already classified the failure, so `rate_limit` is always a rate-limit card
- * regardless of the message text (unlike the pi path, which parses a flat string).
+ * the chat renders the matching inline card. Usage-credit requirements take
+ * precedence over the SDK enum and any rejected usage-window event.
  *
- * The verbatim provider text is logged AFTER it is reduced to a typed card
- * (parity with `pi/wire.ts`), through the severity-aware `logProviderError` —
- * the raw reason is otherwise lost once collapsed, and each failure logs
- * exactly once (the fall-through to `classifyText` used to double-log).
+ * Verbatim provider text is logged once through `logProviderError`.
  *
  * `invalid_request` / `max_output_tokens` / `unknown` have no clean card of their
  * own, so they fall through to the shared text classifier with the status the SDK
@@ -68,7 +65,9 @@ export function mapSdkError(
   // team account" (HOU-976 §5), on the provider whose limits users hit most.
   // A no-op without an acting identity, so desktop/self-host cards are
   // unchanged. The fall-through path is already stamped inside classifyText.
-  const enumMapped = mapSdkEnum(error, message, model, status, ctx);
+  const enumMapped =
+    usageCreditsRequired(message, model) ??
+    mapSdkEnum(error, message, model, status, ctx);
   const mapped = enumMapped ? stampCredentialScope(enumMapped) : null;
   // Fall-through cases delegate to classifyText, which logs for itself.
   if (mapped) {
@@ -173,7 +172,8 @@ export function classifyText(
 ): ProviderError {
   // A result-path error carries no enum, but Claude Code's limit sentence is
   // unmistakable; the shared classifier would read it as unknown.
-  const limit = usageLimitFromText(message, model);
+  const limit =
+    usageCreditsRequired(message, model) ?? usageLimitFromText(message, model);
   const classified = limit
     ? stampCredentialScope(limit)
     : classifyProviderError({

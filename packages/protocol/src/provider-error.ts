@@ -29,13 +29,18 @@ export type {
 /**
  * A typed provider/auth/model failure for a turn's model request. Mirrors the
  * relevant subset of the frontend `ProviderError` union (`@houston-ai/chat`) so
- * it renders as the matching inline card (UnauthenticatedCard / RateLimitedCard /
- * ProviderInternalCard / NetworkUnreachableCard / UnknownErrorCard). The runtime
+ * it renders as the matching inline card. The runtime
  * classifies pi's errored `AssistantMessage` (provider + model + errorMessage)
- * into one of these — see runtime `ai/provider-error.ts`. `provider` is the pi
- * provider id; the frontend maps it to its own id when rendering.
+ * into one of these. `provider` is the pi provider id.
  */
 export type ProviderError =
+  | {
+      kind: "usage_credits_required";
+      provider: string;
+      model: string | null;
+      message: string;
+      credential?: ProviderErrorCredential;
+    }
   | {
       kind: "plan_message_limit";
       provider: string;
@@ -95,13 +100,7 @@ export type ProviderError =
       credential?: ProviderErrorCredential;
     }
   | {
-      /**
-       * The account is out of credit / lacks the subscription for the requested
-       * model — the "pay or switch" outcome, distinct from a wait-out rate limit
-       * and from auth (the credential is valid). opencode.ai returns this as
-       * `401 CreditsError "Insufficient balance"`, so it must NOT render a
-       * reconnect card. Mirrors the frontend `quota_exhausted` card.
-       */
+      /** A valid credential with no credit or subscription for this model. */
       kind: "quota_exhausted";
       provider: string;
       model: string | null;
