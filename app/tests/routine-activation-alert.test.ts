@@ -65,6 +65,25 @@ describe("activationAlertView", () => {
     );
   });
 
+  it("offers another event or schedule for an unsupported connection, without Reconnect", () => {
+    deepStrictEqual(
+      activationAlertView(
+        item("error", {
+          reason: "connection_unsupported",
+          detail: "oauth_not_supported",
+        }),
+      ),
+      {
+        labelKey: "trigger.status.error",
+        detail: {
+          kind: "hint",
+          key: "trigger.statusConnectionUnsupportedHint",
+        },
+        showReconnect: false,
+      },
+    );
+  });
+
   it("keeps the host's detail, without Reconnect, for any other error", () => {
     for (const reason of [undefined, "rejected"] as const) {
       const view = activationAlertView(
@@ -101,10 +120,14 @@ describe("the chip renders the alert, and the locales carry the copy", () => {
     ok(alert.includes("view.showReconnect &&"));
   });
 
-  it("en, es and pt carry both hints, without em dashes", () => {
+  it("en, es and pt carry the remedy hints, without em dashes", () => {
     for (const [lang, bundle] of Object.entries({ en, es, pt })) {
       const trigger = (bundle as { trigger: Record<string, unknown> }).trigger;
-      for (const key of ["statusTriggerGoneHint", "statusConfigRejectedHint"]) {
+      for (const key of [
+        "statusTriggerGoneHint",
+        "statusConfigRejectedHint",
+        "statusConnectionUnsupportedHint",
+      ]) {
         const value = trigger[key];
         ok(typeof value === "string" && value.length > 0, `${lang}: ${key}`);
         ok(!value.includes("—"), `${lang}: ${key} has an em dash`);
