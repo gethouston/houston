@@ -9,6 +9,7 @@ import {
 import { sweepLegacySetupDirectives } from "../migrate/legacy-setup-directive";
 import { backfillRoutineCreatedBy } from "../migrate/routine-created-by";
 import { migrateSidebarLayout } from "../migrate/sidebar-layout";
+import { migrateSlackTriggers } from "../migrate/slack-trigger";
 import { severityLog } from "./host-log";
 import type { LocalHostOptions } from "./host-options";
 import type { LocalHostState } from "./host-state";
@@ -116,6 +117,12 @@ export async function runHostMigrations(
         err,
       );
     }
+  }
+  if (!opts.passive) {
+    migrateSlackTriggers({
+      workspacesRoot: opts.workspacesRoot,
+      log: severityLog,
+    });
   }
   // Managed pods: stamp the org owner as `created_by` on routines recorded
   // before gateway-fronted pods stamped acting identities. The control-plane
