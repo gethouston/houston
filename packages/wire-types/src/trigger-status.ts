@@ -33,12 +33,13 @@ export const TRIGGER_STATUS_REASONS = [
    */
   "trigger_type_gone",
   /**
-   * With `error`. The provider refused the trigger's setup (any bad-request
-   * answer: its own platform config, e.g. a missing secret, or settings the
-   * person chose). The gateway retries with backoff from 30 minutes up to 24
+   * With `error`. The app refused the event's settings or account configuration.
+   * The gateway retries with backoff from 30 minutes up to 24
    * hours; if it never starts working, the routine's settings need editing.
    */
   "config_rejected",
+  /** With `error`. This app's connection cannot send events. */
+  "connection_unsupported",
   /** With `paused_disconnected`. The connected account must be reauthorized. */
   "needs_reauth",
   /** With `error`. Any other permanent refusal, retried every 6 hours. */
