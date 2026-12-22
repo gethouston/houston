@@ -105,6 +105,7 @@ test("only a confirmed empty connection set emits provider_not_configured, once"
     },
   };
   await act(async () => root.render(<Init />));
+  fixture.statuses = { ...fixture.statuses };
   await act(async () => root.render(<Init />));
   expect(fixture.track).toHaveBeenCalledExactlyOnceWith(
     "provider_not_configured",
