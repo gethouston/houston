@@ -1,7 +1,13 @@
+import type { RoutineTriggerBinding } from "@houston/protocol";
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** Composio's replacement trigger names the channel field differently. */
+export function upgradeSlackTrigger(
+  trigger: RoutineTriggerBinding,
+): RoutineTriggerBinding;
+export function upgradeSlackTrigger(trigger: unknown): unknown;
 export function upgradeSlackTrigger(trigger: unknown): unknown {
   if (
     !isRecord(trigger) ||

@@ -119,10 +119,17 @@ export async function runHostMigrations(
     }
   }
   if (!opts.passive) {
-    migrateSlackTriggers({
-      workspacesRoot: opts.workspacesRoot,
-      log: severityLog,
-    });
+    try {
+      migrateSlackTriggers({
+        workspacesRoot: opts.workspacesRoot,
+        log: severityLog,
+      });
+    } catch (error) {
+      severityLog(
+        "[local-host] Slack trigger migration failed (continuing)",
+        error,
+      );
+    }
   }
   // Managed pods: stamp the org owner as `created_by` on routines recorded
   // before gateway-fronted pods stamped acting identities. The control-plane
