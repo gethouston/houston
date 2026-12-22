@@ -33,6 +33,7 @@ import { isPlanMinIntervalRefusal } from "@houston/sdk/routines/plan-floor-quiet
 import { isRoutineGone } from "@houston/sdk/routines/routine-gone";
 import { isWebhookKeyNotCreatorRefusal } from "@houston/sdk/routines/webhook-key-access";
 import { isBugIntakeUnavailable } from "./bug-report-failure.ts";
+import { isDamagedPdfError } from "./damaged-pdf-error.ts";
 import {
   isAgentDataBusyError,
   isEngineWakingError,
@@ -99,6 +100,9 @@ export type { QuietErrorClass } from "@houston/sdk/quiet-error-class";
  * upload reaches its bytes (`isUnreadableFileError`, HOUSTON-APP-5MQ): the
  * workspace upload has no call-site classifier for it, so this gate names it.
  *
+ * `pdf_damaged` is a file pdf.js cannot read as a PDF (`isDamagedPdfError`,
+ * HOUSTON-APP-5PN): the preview already shows its fallback with Download.
+ *
  * `agent_data_busy` is a read of a sleeping agent's data the gateway cannot
  * serve yet (HOUSTON-APP-5HP). Reads never wake the agent, so it is report-only:
  * no waking notice, one fingerprinted warning per burst.
@@ -127,6 +131,7 @@ export function classifyQuietError(err: unknown): QuietErrorClass | null {
   if (isEngineWakingError(err)) return "engine_waking";
   if (isUploadInterruptedError(err)) return "upload_interrupted";
   if (isUnreadableFileError(err)) return "file_unreadable";
+  if (isDamagedPdfError(err)) return "pdf_damaged";
   if (isNetworkTransportError(err)) return "offline";
   return null;
 }

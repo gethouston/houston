@@ -389,3 +389,64 @@ describe("the engine-call and rejection layers take waking from the quiet classi
     }
   });
 });
+
+// HOUSTON-APP-5PN: opening a file whose bytes are not a readable PDF makes
+// pdf.js reject `getDocument` with `InvalidPDFException: Invalid PDF
+// structure.`. The preview already shows its authored "cannot open" fallback
+// with Download and Retry, but `reportPdf` hands the rejection to
+// `logAndReportError`, whose gate (`classifyQuietError`) named no class for
+// it, so every damaged file filed an error-level Sentry issue. The runtime's
+// document reader already treats the same pdf.js errors as a damaged file
+// (`isDamagedPdfError` in packages/runtime/src/session/tools/read-documents.ts).
+
+/** pdf.js 6's `BaseException`: an `Error`-prototyped object whose `name` and
+ *  `message` are own properties, rebuilt on the main thread by `wrapReason`
+ *  from what the worker sent. */
+function pdfjsException(name: string, message: string, details?: string) {
+  const err = Object.create(new Error()) as Error & { details?: string };
+  err.message = message;
+  err.name = name;
+  if (details !== undefined) err.details = details;
+  return err;
+}
+
+describe("a PDF whose bytes pdf.js cannot read", () => {
+  it("is the quiet pdf_damaged class, not a bug", () => {
+    strictEqual(
+      classifyQuietError(
+        pdfjsException("InvalidPDFException", "Invalid PDF structure."),
+      ),
+      "pdf_damaged",
+    );
+  });
+
+  it("covers the parser errors pdf.js wraps as UnknownErrorException", () => {
+    for (const details of [
+      "FormatError: Bad FCHECK in flate stream: 120, 239",
+      "XRefParseException: ",
+      "ParserEOFException: End of file inside array.",
+    ]) {
+      strictEqual(
+        classifyQuietError(
+          pdfjsException("UnknownErrorException", "damaged", details),
+        ),
+        "pdf_damaged",
+        details,
+      );
+    }
+  });
+
+  it("leaves a pdf.js bug and unrelated errors to the bug path", () => {
+    for (const err of [
+      pdfjsException(
+        "UnknownErrorException",
+        "x is undefined",
+        "TypeError: x is undefined",
+      ),
+      pdfjsException("PasswordException", "No password given"),
+      new Error("Invalid PDF structure."),
+    ]) {
+      strictEqual(classifyQuietError(err), null, err.name);
+    }
+  });
+});
