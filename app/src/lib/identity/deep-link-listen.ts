@@ -5,8 +5,8 @@
 // loopback callback and the `houston://auth-callback` OS deep link onto one
 // channel. Kept in its own module so neither driver has to import the other.
 
-import { listen } from "@tauri-apps/api/event";
+import { legacyListen } from "../os-bridge/platform";
 import type { DeepLinkListen } from "./oauth-attempt-contract.ts";
 
 export const listenDeepLink: DeepLinkListen = (onPayload) =>
-  listen<string>("auth://deep-link", (event) => onPayload(event.payload));
+  legacyListen<string>("auth://deep-link", (event) => onPayload(event.payload));

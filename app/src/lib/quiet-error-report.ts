@@ -2,7 +2,7 @@ import {
   type QuietErrorClass,
   quietBurstKey,
 } from "@houston/sdk/quiet-error-class";
-import { classifyAnalyticsError } from "./analytics";
+import { classifyAnalyticsError } from "./analytics-error-kind";
 import { createBurstGate } from "./error-burst";
 import { agentKeyOf, quietErrorDetails } from "./quiet-error-class";
 import { captureQuietEvent } from "./sentry-quiet";

@@ -1,6 +1,8 @@
+import { osQuietUnlisten } from "./os-bridge/platform";
+
 type FullscreenWindow = {
   isFullscreen(): Promise<boolean>;
-  onResized(handler: () => void): Promise<() => void>;
+  onResized(handler: () => void): Promise<() => void | Promise<void>>;
 };
 
 /** Resize reads may settle out of order; only the latest live read applies. */
@@ -12,7 +14,7 @@ export function watchFullscreen(
   let disposed = false;
   let revision = 0;
   let fullscreenFailureReported = false;
-  let unlisten: (() => void) | undefined;
+  let unlisten: (() => Promise<void>) | undefined;
 
   const refresh = async () => {
     const current = ++revision;
@@ -39,8 +41,9 @@ export function watchFullscreen(
       void refresh();
     })
     .then((stop) => {
-      if (disposed) stop();
-      else unlisten = stop;
+      const release = osQuietUnlisten("tauri://resize", stop);
+      if (disposed) void release();
+      else unlisten = release;
     })
     .catch((err: unknown) => {
       report("window_controls_resize", err);
@@ -49,6 +52,6 @@ export function watchFullscreen(
 
   return () => {
     disposed = true;
-    unlisten?.();
+    void unlisten?.();
   };
 }

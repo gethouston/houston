@@ -12,6 +12,8 @@ import {
   type UnlistenFn,
 } from "@tauri-apps/api/event";
 
+import { reportQuietError } from "../quiet-error-report";
+
 /**
  * True when running inside the Tauri desktop shell, false in a plain
  * browser (the webapp / mobile PWA pointed at a remote engine).
@@ -69,7 +71,31 @@ export function legacyListen<T>(
   event: string,
   handler: (ev: Event<T>) => void,
 ): Promise<UnlistenFn> {
-  return listen<T>(event, handler);
+  return listen<T>(event, handler).then((unlisten) =>
+    osQuietUnlisten(event, unlisten),
+  );
+}
+
+export function osQuietUnlisten(
+  event: string,
+  unlisten: () => void | Promise<void>,
+): () => Promise<void> {
+  return async () => {
+    // Tauri types unlisten as void, but its IPC promise rejects after teardown.
+    try {
+      await unlisten();
+    } catch (error: unknown) {
+      console.warn(`[tauri_unlisten] Could not release ${event}`, error);
+      reportQuietError(
+        "tauri_unlisten",
+        "tauri_unlisten",
+        "Tauri event listener teardown failed",
+        error,
+        undefined,
+        { event },
+      );
+    }
+  };
 }
 
 export function legacyEmit(event: string, payload?: unknown): Promise<void> {

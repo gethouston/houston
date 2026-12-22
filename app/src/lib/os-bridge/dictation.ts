@@ -4,12 +4,13 @@
  * moves to the engine.
  */
 
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { UnlistenFn } from "@tauri-apps/api/event";
 import type {
   DictationModelProgress,
   DictationModelStatus,
 } from "../dictation/types";
 import { invokeNative } from "./invoke.ts";
+import { legacyListen } from "./platform.ts";
 
 /** Transcribe a recorded WAV clip. The raw bytes ride the IPC payload (same
  *  raw-payload pattern as `osSaveDownload`) so a multi-megabyte clip can't
@@ -46,7 +47,8 @@ export function osDownloadDictationModel(): Promise<void> {
 export function onDictationModelProgress(
   handler: (progress: DictationModelProgress) => void,
 ): Promise<UnlistenFn> {
-  return listen<DictationModelProgress>("dictation-model-progress", (ev) =>
-    handler(ev.payload),
+  return legacyListen<DictationModelProgress>(
+    "dictation-model-progress",
+    (ev) => handler(ev.payload),
   );
 }
