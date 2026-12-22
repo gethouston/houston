@@ -13,8 +13,8 @@ export type { TriggerStatusReason } from "@houston/wire-types";
  *   account changes nothing, so it must never be offered.
  * - `check_settings`: the app refused the setup. It is retried automatically;
  *   if it does not start working, the person edits the routine's settings.
- * - `change_event_or_schedule`: this event refuses the connection method.
- *   Reconnecting the same way cannot help; choose another event or a schedule.
+ * - `change_event_or_schedule`: this app's connection cannot send events.
+ *   Use a schedule or an event from another app; reconnecting cannot help.
  * - `none`: healthy, settling, or a failure with no known remedy.
  */
 export type TriggerRemedy =

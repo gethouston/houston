@@ -120,6 +120,17 @@ describe("the chip renders the alert, and the locales carry the copy", () => {
     ok(alert.includes("view.showReconnect &&"));
   });
 
+  it("points to a schedule or another app when the connection cannot send events", () => {
+    strictEqual(
+      en.trigger.statusConnectionUnsupportedHint,
+      "This app's connection can't send events. Use a schedule instead, or an event from another app.",
+    );
+    ok(es.trigger.statusConnectionUnsupportedHint.includes("horario"));
+    ok(es.trigger.statusConnectionUnsupportedHint.includes("otra app"));
+    ok(pt.trigger.statusConnectionUnsupportedHint.includes("horário"));
+    ok(pt.trigger.statusConnectionUnsupportedHint.includes("outro app"));
+  });
+
   it("en, es and pt carry the remedy hints, without em dashes", () => {
     for (const [lang, bundle] of Object.entries({ en, es, pt })) {
       const trigger = (bundle as { trigger: Record<string, unknown> }).trigger;

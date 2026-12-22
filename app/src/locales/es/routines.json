@@ -276,7 +276,7 @@
     "statusRevokedHint": "Esta app se desactivó para este empleado de IA.",
     "statusTriggerGoneHint": "La app ya no ofrece este evento. Edita esta rutina y elige otro evento.",
     "statusConfigRejectedHint": "La app rechazó la configuración de este evento. Seguiremos intentando; si no empieza a funcionar, edita la configuración de la rutina.",
-    "statusConnectionUnsupportedHint": "Este evento no se puede usar con la conexión de esta app. Elige otro evento o una programación.",
+    "statusConnectionUnsupportedHint": "La conexión de esta app no puede enviar eventos. Usa un horario en su lugar, o un evento de otra app.",
     "rowSummary": "Se activa con un evento en {{app}}",
     "loadFailed": "No se pudieron cargar los activadores de eventos",
     "webhookRowSummary": "Se activa cuando llaman a su dirección de webhook"

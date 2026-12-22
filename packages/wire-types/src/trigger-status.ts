@@ -38,7 +38,7 @@ export const TRIGGER_STATUS_REASONS = [
    * hours; if it never starts working, the routine's settings need editing.
    */
   "config_rejected",
-  /** With `error`. This event does not support the connection method. */
+  /** With `error`. This app's connection cannot send events. */
   "connection_unsupported",
   /** With `paused_disconnected`. The connected account must be reauthorized. */
   "needs_reauth",
