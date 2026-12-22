@@ -184,6 +184,24 @@ describe("the delegated per-agent policy", () => {
     expect(calls[0].url).toBe(`${BASE}/v1/agents/a1/trigger-status`);
   });
 
+  test("trigger status preserves the unsupported connection remedy", async () => {
+    const items = [
+      {
+        routine_id: "r1",
+        status: "error",
+        reason: "connection_unsupported",
+        detail: "Pick another event or a schedule.",
+      },
+    ];
+    stubFetch(() => json(200, { items }));
+    await expect(client().agentTriggerStatus("a 1")).resolves.toEqual(items);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`${BASE}/v1/agents/a%201/trigger-status`);
+    expect(calls[0].method).toBe("GET");
+    expect(calls[0].body).toBeNull();
+    expectGatewayHeaders(calls[0]);
+  });
+
   test("a 404 hides the model picker and the trigger badge, nothing else", async () => {
     stubFetch(() => json(404, { error: "not found" }));
 

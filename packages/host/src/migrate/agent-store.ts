@@ -15,6 +15,7 @@ import { sweepGatewayGroupNotes } from "./gateway-group-notes";
 import { sweepAgentLegacySetup } from "./legacy-setup-directive";
 import { backfillAgentRoutineCreatedBy } from "./routine-created-by";
 import { migrateSidebarLayout } from "./sidebar-layout";
+import { migrateAgentSlackTriggers } from "./slack-trigger";
 
 /**
  * The host's boot migrations (local/host-migrations.ts) for ONE agent's
@@ -28,7 +29,7 @@ import { migrateSidebarLayout } from "./sidebar-layout";
  * path also adds it to AGENT_STORE_MIGRATION_PATHS, or a pool worker never
  * hydrates it.
  */
-export const AGENT_STORE_MIGRATION_VERSION = 1;
+export const AGENT_STORE_MIGRATION_VERSION = 2;
 
 /** The `../migrate/*` modules this runner covers (agent-store.test.ts holds
  *  host-migrations.ts to it, so a new boot migration cannot skip the op). */
@@ -39,6 +40,7 @@ export const AGENT_STORE_MIGRATIONS = [
   "legacy-setup-directive",
   "routine-created-by",
   "sidebar-layout",
+  "slack-trigger",
 ] as const;
 
 /** Boot migrations that never apply to a managed agent's store, and why. */
@@ -110,6 +112,12 @@ export async function migrateAgentStore(opts: {
     setupSections: sweepAgentLegacySetup(agentRoot) ? 1 : 0,
     routinesStamped: 0,
   };
+  try {
+    migrateAgentSlackTriggers(agentRoot);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    log(`[slack-trigger] ${agentRoot}: routines doc is not JSON`, error);
+  }
   if (opts.ownerSub) {
     try {
       report.routinesStamped = backfillAgentRoutineCreatedBy(

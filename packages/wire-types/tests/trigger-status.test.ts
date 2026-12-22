@@ -10,6 +10,12 @@ describe("parseTriggerStatusReason", () => {
       expect(parseTriggerStatusReason(reason)).toBe(reason);
   });
 
+  it("keeps an unsupported connection distinct from editable settings", () => {
+    expect(parseTriggerStatusReason("connection_unsupported")).toBe(
+      "connection_unsupported",
+    );
+  });
+
   it("reads a reason from a newer gateway as no reason", () => {
     expect(parseTriggerStatusReason("quota_exhausted")).toBeUndefined();
     expect(parseTriggerStatusReason("")).toBeUndefined();

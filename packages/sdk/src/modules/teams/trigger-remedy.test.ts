@@ -39,6 +39,15 @@ describe("triggerRemedy", () => {
     );
   });
 
+  it("offers another event or schedule when the connection method cannot work", () => {
+    expect(triggerRemedy(item("error", "connection_unsupported"))).toBe(
+      "change_event_or_schedule",
+    );
+    expect(triggerRemedy(item("active", "connection_unsupported"))).toBe(
+      "none",
+    );
+  });
+
   it("has no remedy for any other error, reasoned or not", () => {
     expect(triggerRemedy(item("error", "rejected"))).toBe("none");
     expect(triggerRemedy(item("error"))).toBe("none");

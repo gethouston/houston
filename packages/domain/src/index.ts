@@ -43,6 +43,7 @@ export * from "./scan";
 export * from "./schedule";
 export * from "./schedule-gap";
 export * from "./schedule-interval";
+export * from "./slack-trigger";
 export * from "./skills";
 export * from "./skills-manifest";
 export * from "./store";
