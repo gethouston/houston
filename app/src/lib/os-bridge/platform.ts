@@ -71,7 +71,16 @@ export function legacyListen<T>(
   event: string,
   handler: (ev: Event<T>) => void,
 ): Promise<UnlistenFn> {
-  return listen<T>(event, handler).then((unlisten) => async () => {
+  return listen<T>(event, handler).then((unlisten) =>
+    osQuietUnlisten(event, unlisten),
+  );
+}
+
+export function osQuietUnlisten(
+  event: string,
+  unlisten: () => void | Promise<void>,
+): () => Promise<void> {
+  return async () => {
     // Tauri types unlisten as void, but its IPC promise rejects after teardown.
     try {
       await unlisten();
@@ -86,7 +95,7 @@ export function legacyListen<T>(
         { event },
       );
     }
-  });
+  };
 }
 
 export function legacyEmit(event: string, payload?: unknown): Promise<void> {
