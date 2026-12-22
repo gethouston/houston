@@ -1,3 +1,4 @@
+import { isSignedOutEngineError } from "@houston/engine-adapter";
 import { isAgentWarmingRefusal } from "./agent-warming-refusal";
 import { classifyAnalyticsError } from "./analytics";
 import { describeError } from "./describe-error";
@@ -48,6 +49,14 @@ export function reportError(
   originalError?: unknown,
   detail?: ReportDetail,
 ): void {
+  // The transport's synthetic signed-out 401: an expected lifecycle state the
+  // sign-in screen surfaces, so no capture, the same rule `showErrorToast`
+  // keeps. Handler catches and toast-less engine calls land here instead
+  // (HOUSTON-APP-5PT). A real rejected bearer never carries this body.
+  if (isSignedOutEngineError(originalError)) {
+    console.warn(`[report:${command}] suppressed: signed-out engine call`);
+    return;
+  }
   // The app's own warming-guard refusal: the "almost ready" dialog is already
   // open and nothing failed, so there is no bug to report (HOUSTON-APP-53K).
   if (isAgentWarmingRefusal(originalError)) {
