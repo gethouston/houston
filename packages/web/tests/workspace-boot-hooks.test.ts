@@ -4,6 +4,14 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
+vi.mock("../../../app/src/hooks/use-provider-statuses", () => ({
+  useProviderStatuses: () => ({
+    statuses: {},
+    isLoading: true,
+    isError: false,
+  }),
+}));
+
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   set: vi.fn(),

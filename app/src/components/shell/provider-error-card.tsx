@@ -93,6 +93,11 @@ export function ProviderErrorCard({
   // through (e.g. resumed sessions reading from history).
   if (error.kind === "cancelled") return null;
 
+  const fallbackError = {
+    kind: "unknown" as const,
+    provider: error.provider,
+    raw_excerpt: "message" in error ? error.message : "",
+  };
   switch (error.kind) {
     case "plan_message_limit":
       return <PlanMessageLimitCard error={error} />;
@@ -144,5 +149,7 @@ export function ProviderErrorCard({
       return <SpawnFailedCard error={error} />;
     case "unknown":
       return <UnknownErrorCard error={error} />;
+    default:
+      return <UnknownErrorCard error={fallbackError} />;
   }
 }

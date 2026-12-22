@@ -1,3 +1,4 @@
+import type { UnknownProviderError } from "./provider-error-unknown";
 /**
  * Provider failure taxonomy for a turn's model request — carried live on the
  * `provider_error` wire frame (see wire.ts) and persisted on the turn's
@@ -29,9 +30,11 @@ export type {
 /**
  * A typed provider/auth/model failure for a turn's model request. Mirrors the
  * relevant subset of the frontend `ProviderError` union (`@houston-ai/chat`) so
- * it renders as the matching inline card. The runtime
+ * it renders as the matching inline card (UnauthenticatedCard / RateLimitedCard /
+ * ProviderInternalCard / NetworkUnreachableCard / UnknownErrorCard). The runtime
  * classifies pi's errored `AssistantMessage` (provider + model + errorMessage)
- * into one of these. `provider` is the pi provider id.
+ * into one of these — see runtime `ai/provider-error.ts`. `provider` is the pi
+ * provider id; the frontend maps it to its own id when rendering.
  */
 export type ProviderError =
   | {
@@ -100,7 +103,13 @@ export type ProviderError =
       credential?: ProviderErrorCredential;
     }
   | {
-      /** A valid credential with no credit or subscription for this model. */
+      /**
+       * The account is out of credit / lacks the subscription for the requested
+       * model — the "pay or switch" outcome, distinct from a wait-out rate limit
+       * and from auth (the credential is valid). opencode.ai returns this as
+       * `401 CreditsError "Insufficient balance"`, so it must NOT render a
+       * reconnect card. Mirrors the frontend `quota_exhausted` card.
+       */
       kind: "quota_exhausted";
       provider: string;
       model: string | null;
@@ -179,22 +188,4 @@ export type ProviderError =
       /** WHOSE credential ran this turn (HOU-976); absent without an acting identity. */
       credential?: ProviderErrorCredential;
     }
-  | {
-      kind: "unknown";
-      provider: string;
-      raw_excerpt: string;
-      /**
-       * What the failed request ran on and how the provider answered, so a bug
-       * report on an unclassified failure can be traced without the person's
-       * words: the model id, the reasoning effort, the HTTP status and the
-       * provider's own request id (a response header such as
-       * `x-oai-request-id`, or a `request_id` in the body). Each is absent
-       * when the failure path never saw it.
-       */
-      model?: string;
-      effort?: string;
-      http_status?: number;
-      request_id?: string;
-      /** WHOSE credential ran this turn (HOU-976); absent without an acting identity. */
-      credential?: ProviderErrorCredential;
-    };
+  | UnknownProviderError;

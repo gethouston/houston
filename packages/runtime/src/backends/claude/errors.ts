@@ -10,10 +10,9 @@ import {
   noteQuotaExhausted,
 } from "../../auth/credential-health";
 import { reportRevokedServedToken } from "../../auth/report-revoked";
-import { authCause } from "./auth-cause";
+import { mapSdkEnum } from "./sdk-error-kind";
 import {
   type ClaudeRateLimitContext,
-  classifyClaudeRateLimit,
   usageLimitFromText,
   usageCreditsRequired,
 } from "./usage-limit";
@@ -42,10 +41,13 @@ export interface SdkErrorContext extends ClaudeRateLimitContext {
 
 /**
  * Map a typed Claude Agent SDK error enum to Houston's `ProviderError` union so
- * the chat renders the matching inline card. Usage-credit requirements take
- * precedence over the SDK enum and any rejected usage-window event.
+ * the chat renders the matching inline card. Usage-credit requirements outrank
+ * the enum; rate-limit events and limit sentences distinguish windows from 429s.
  *
- * Verbatim provider text is logged once through `logProviderError`.
+ * The verbatim provider text is logged AFTER it is reduced to a typed card
+ * (parity with `pi/wire.ts`), through the severity-aware `logProviderError` —
+ * the raw reason is otherwise lost once collapsed, and each failure logs
+ * exactly once (the fall-through to `classifyText` used to double-log).
  *
  * `invalid_request` / `max_output_tokens` / `unknown` have no clean card of their
  * own, so they fall through to the shared text classifier with the status the SDK
@@ -88,75 +90,6 @@ export function mapSdkError(
       noteQuotaExhausted(mapped.provider, mapped.resets_at);
   }
   return mapped ?? classifyText(message, model, status, ctx.usedAccessDigest);
-}
-
-/** The enum-determined mappings; null falls through to the text classifier. */
-function mapSdkEnum(
-  error: SDKAssistantMessageError,
-  message: string,
-  model: string | null,
-  status: number | null,
-  ctx: SdkErrorContext,
-): ProviderError | null {
-  switch (error) {
-    case "authentication_failed":
-      return {
-        kind: "unauthenticated",
-        provider: PROVIDER,
-        cause: authCause(message.toLowerCase()),
-        message,
-      };
-    case "oauth_org_not_allowed":
-      // Deliberately NOT the shared authentication_failed handling: this is
-      // Anthropic's org/policy enforcement (subscription access blocked for
-      // this environment), not a credential-lifecycle failure. Reconnecting
-      // cannot heal it — Anthropic's own remedy text says use an API key —
-      // so the text-derived cause (whose loose "log in again" phrasings read
-      // as token_revoked) would file it under the wrong family and render a
-      // reconnect CTA that can only fail (PRODUCT-1393).
-      return {
-        kind: "unauthenticated",
-        provider: PROVIDER,
-        cause: "org_policy_blocked",
-        message,
-      };
-    case "billing_error":
-      return {
-        kind: "quota_exhausted",
-        provider: PROVIDER,
-        model,
-        scope: "unknown",
-        resets_at: null,
-        message,
-      };
-    case "rate_limit":
-      // A subscription usage window and a 429 share this enum; the event
-      // beside it and the CLI's own sentence tell them apart (usage-limit.ts).
-      return classifyClaudeRateLimit(message, model, ctx);
-    case "overloaded":
-    case "server_error":
-      return {
-        kind: "provider_internal",
-        provider: PROVIDER,
-        http_status: status,
-        message,
-      };
-    case "model_not_found":
-      // `model_unavailable` needs a concrete model to name; without one it can't
-      // render the "switch model" card, so fall through to the text classifier.
-      if (model)
-        return {
-          kind: "model_unavailable",
-          provider: PROVIDER,
-          model,
-          reason: "unknown",
-          suggested_fallback: null,
-          message,
-        };
-      return null;
-    default:
-      return null;
-  }
 }
 
 /**

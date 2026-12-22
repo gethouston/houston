@@ -81,3 +81,23 @@ test("a routine paused for an untyped provider error asks to check its runs, nam
     pausedAt: at,
   });
 });
+
+test("a usage-credit auto-pause offers a model change through its compatible reason", () => {
+  expect(
+    routinePauseNotice({
+      enabled: false,
+      auto_paused: {
+        reason: "model_unavailable",
+        cause: "usage_credits_required",
+        provider: "anthropic",
+        failures: 10,
+        at,
+      },
+    }),
+  ).toEqual({
+    remedy: "change_model",
+    provider: "anthropic",
+    failures: 10,
+    pausedAt: at,
+  });
+});

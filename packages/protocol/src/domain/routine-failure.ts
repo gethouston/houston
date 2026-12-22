@@ -115,7 +115,7 @@ export interface RoutineAutoPause {
    * do not know and the gateway serves this file to every client version; a
    * client that knows `cause` reads it first (PRODUCT-1982).
    */
-  cause?: "no_model" | "provider_error";
+  cause?: "no_model" | "provider_error" | "usage_credits_required";
   /** How many runs in a row failed that way. */
   failures: number;
   /** ISO time the engine paused the routine. */

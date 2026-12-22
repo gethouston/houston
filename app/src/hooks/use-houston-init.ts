@@ -1,24 +1,49 @@
 import { useEffect, useRef } from "react";
 import { analytics } from "../lib/analytics";
 import { readBootPreference } from "../lib/boot-preference";
-import { providerNotConfirmedDisconnected } from "../lib/provider-connection";
-import { tauriProvider } from "../lib/tauri";
+import {
+  providerConnectionState,
+  providerNotConfirmedDisconnected,
+} from "../lib/provider-connection";
 import { useAgentCatalogStore } from "../stores/agent-catalog";
 import { useAgentStore } from "../stores/agents";
 import { useUIStore } from "../stores/ui";
 import { useWorkspaceStore } from "../stores/workspaces";
+import { useProviderStatuses } from "./use-provider-statuses";
 
 /**
  * App initialization hook. Called once in App.tsx.
  */
 export function useHoustonInit() {
   const initRef = useRef(false);
+  const providerSignalSent = useRef(false);
+  const { statuses, isLoading, isError } = useProviderStatuses();
   const loadConfigs = useAgentCatalogStore((s) => s.loadConfigs);
   const loadWorkspaces = useWorkspaceStore((s) => s.loadWorkspaces);
   const loadAgents = useAgentStore((s) => s.loadAgents);
   const settleAgentsEmpty = useAgentStore((s) => s.settleEmpty);
   const setCurrent = useAgentStore((s) => s.setCurrent);
   const setClaudeAvailable = useUIStore((s) => s.setClaudeAvailable);
+
+  useEffect(() => {
+    // Capabilities can still be loading when an empty provider scan settles.
+    if (isLoading || isError || Object.keys(statuses).length === 0) return;
+    // A missing last pick says nothing about the person's connections. The
+    // shared scan also defers while provider routing or the host is unsettled.
+    const available = Object.values(statuses).some(
+      providerNotConfirmedDisconnected,
+    );
+    setClaudeAvailable(available);
+    if (
+      providerSignalSent.current ||
+      Object.values(statuses).some(
+        (status) => providerConnectionState(status, false) === "checking",
+      )
+    )
+      return;
+    providerSignalSent.current = true;
+    if (!available) analytics.track("provider_not_configured");
+  }, [statuses, isLoading, isError, setClaudeAvailable]);
 
   useEffect(() => {
     if (initRef.current) return;
@@ -55,34 +80,8 @@ export function useHoustonInit() {
         // preferences. The desktop landing follows sidebar order separately.
         if (saved) setCurrent(saved);
       }
-
-      // Check if the default provider's CLI is available
-      try {
-        const defaultProv = await tauriProvider.getDefault();
-        if (defaultProv) {
-          const status = await tauriProvider.checkStatus(defaultProv);
-          // The PERMISSIVE read (not confirmed-connected): an "unknown" probe
-          // against a still-waking pod must not degrade first-load gating for
-          // a provider that is in fact connected server-side. This gate never
-          // paints a "Connected" badge, so leniency here is safe.
-          setClaudeAvailable(providerNotConfirmedDisconnected(status));
-        } else {
-          // No provider configured — track as activation drop-off signal
-          analytics.track("provider_not_configured");
-          setClaudeAvailable(false);
-        }
-      } catch {
-        setClaudeAvailable(false);
-      }
     }
 
     init();
-  }, [
-    loadConfigs,
-    loadWorkspaces,
-    loadAgents,
-    settleAgentsEmpty,
-    setCurrent,
-    setClaudeAvailable,
-  ]);
+  }, [loadConfigs, loadWorkspaces, loadAgents, settleAgentsEmpty, setCurrent]);
 }

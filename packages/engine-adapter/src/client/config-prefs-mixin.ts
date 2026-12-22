@@ -8,6 +8,7 @@ import { DEFAULT_AGENT_ID, DEFAULT_AGENT_NAME } from "../synthetic";
 // The device layout lives in ONE module: the SDK reads the same keys through its
 // `devicePreferences` port, and a store that refuses still throws from there.
 import { clearLocalPref, readLocalPref, writeLocalPref } from "./device-prefs";
+import { legacyLocalPref, dropLegacyLocalPref } from "./legacy-account-prefs";
 import type { BaseCtor } from "./mixin";
 import { viaSdk } from "./sdk-error";
 import { teamSlugFromWorkspaceId } from "./workspaces-mixin";
@@ -26,41 +27,6 @@ const ACCOUNT_PREF_KEYS = new Set([
   "first_message_sent",
   "last_workspace_id",
 ]);
-
-/** The raw diagnostic of a store that refused, for the two notes below. */
-function storageReason(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
-
-/**
- * The same two calls for an ACCOUNT key's pre-fix device copy, where the host
- * is the source of truth and has already answered: a store that refuses the
- * read holds no copy this build could lift anyway, and one that refuses the
- * removal leaves a copy nothing reads (the lift runs only when the host answers
- * null). Rejecting the account read or write over either would turn a
- * preference that DID land on the host into a failure the user cannot act on,
- * so both stay diagnostics.
- */
-function legacyLocalPref(key: string): string | null {
-  try {
-    return readLocalPref(key);
-  } catch (err) {
-    console.warn(
-      `[engine-adapter] device copy of "${key}" unreadable, nothing to lift: ${storageReason(err)}`,
-    );
-    return null;
-  }
-}
-
-function dropLegacyLocalPref(key: string): void {
-  try {
-    clearLocalPref(key);
-  } catch (err) {
-    console.warn(
-      `[engine-adapter] device copy of "${key}" left behind, the account value wins: ${storageReason(err)}`,
-    );
-  }
-}
 
 export function ConfigPrefsMixin<TBase extends BaseCtor>(Base: TBase) {
   class ConfigPrefs extends Base {
@@ -92,11 +58,16 @@ export function ConfigPrefsMixin<TBase extends BaseCtor>(Base: TBase) {
         );
       }
       if (ACCOUNT_PREF_KEYS.has(key)) {
-        // The SDK shares the host/gateway fetch, including read retries.
+        // The account-key READ is the SDK's too: the same `GET
+        // /v1/preferences/:key` over the same shared gateway fetch, which carries
+        // `cpFetch`'s read retry (`sdk-client.ts`), so this boot-path GET still
+        // rides out a rolling deploy or a waking pod. The lone wire difference is
+        // a `Content-Type: application/json` header cpFetch stamps on every
+        // request: a GET has no body to describe.
         const value = await viaSdk(controlPlane.prefPath(key), () =>
           this.ctx.sdk.preferences.get(key),
         );
-        // Device model picks belong to no known person or space. Never lift them.
+        // Device picks belong to no known person or space, so never lift them.
         if (
           value !== null ||
           key === "default_provider" ||
@@ -128,7 +99,13 @@ export function ConfigPrefsMixin<TBase extends BaseCtor>(Base: TBase) {
      *  writing the string "null" is what a naive setItem would leave behind. */
     async setPreference(key: string, value: string | null): Promise<void> {
       if (ACCOUNT_PREF_KEYS.has(key)) {
-        // Both local and hosted deployments serve this preference route.
+        // The account-key WRITE is the SDK's: its PreferencesClient issues the
+        // identical `PUT /v1/preferences/:key` with body `{value}` over the SAME
+        // shared gateway fetch (bearer + the route's org scope), and — unlike the
+        // agents/activities facades — does NOT refetch. The SDK echoes the
+        // stored value; this caller discards it, so the observable request and
+        // the `void` result match the control-plane helper byte for byte. PUTs
+        // only transient-retry for the idempotent workspace choice.
         await viaSdk(controlPlane.prefPath(key), () =>
           this.ctx.sdk.preferences.set(key, value),
         );
