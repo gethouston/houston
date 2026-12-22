@@ -1,4 +1,5 @@
 import type { NewRoutine, Routine, RoutineUpdate } from "@houston/protocol";
+import { upgradeSlackTrigger } from "./slack-trigger";
 
 /**
  * Materialize a NewRoutine. Caller supplies identity + clock (domain stays pure).
@@ -31,7 +32,7 @@ export function createRoutine(
     // carries no `trigger` and a trigger routine no `schedule` (normalizeRoutines
     // drops entries that end up with both or neither). The caller supplies one.
     ...(input.schedule ? { schedule: input.schedule } : {}),
-    ...(input.trigger ? { trigger: input.trigger } : {}),
+    ...(input.trigger ? { trigger: upgradeSlackTrigger(input.trigger) } : {}),
     // Only write the keys when known, so legacy routines stay absent (not "": …).
     ...(input.setup_activity_id
       ? { setup_activity_id: input.setup_activity_id }
@@ -104,5 +105,6 @@ export function applyRoutineUpdate(
     defined.provider !== undefined
   )
     delete next.snoozed;
+  if (next.trigger) next.trigger = upgradeSlackTrigger(next.trigger);
   return next;
 }

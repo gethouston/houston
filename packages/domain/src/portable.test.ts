@@ -350,3 +350,40 @@ test("machine/account-local routine keys never cross the share boundary", () => 
   expect(shared && "setup_activity_id" in shared).toBe(false);
   expect(shared && "created_by" in shared).toBe(false);
 });
+
+test("old Slack trigger archives install with the current slug and channel field", () => {
+  const routine = createRoutine(
+    {
+      name: "Slack",
+      prompt: "check",
+      trigger: {
+        toolkit: "slack",
+        trigger_slug: "SLACK_RECEIVE_MESSAGE",
+        trigger_config: { channel: "channel-old", extra: true },
+      },
+    },
+    "slack",
+    NOW,
+  );
+  const legacy = {
+    ...routine,
+    trigger: {
+      toolkit: "slack",
+      trigger_slug: "SLACK_RECEIVE_MESSAGE",
+      trigger_config: { channel: "channel-old", extra: true },
+    },
+  };
+  const pkg = unpackAgent(
+    packAgent({ skills: [], learnings: [], routines: [legacy] }, meta, NOW),
+  );
+  expect(pkg.routines[0]?.trigger).toEqual({
+    toolkit: "slack",
+    trigger_slug: "SLACK_CHANNEL_MESSAGE_RECEIVED",
+    trigger_config: { channel_id: "channel-old", extra: true },
+  });
+  expect(
+    JSON.parse(
+      packageSeed(pkg).seeds[".houston/routines/routines.json"] ?? "",
+    )[0].trigger,
+  ).toEqual(pkg.routines[0]?.trigger);
+});
