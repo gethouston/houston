@@ -132,3 +132,52 @@ test("reports failed native subscriptions and refuses to start unobserved", asyn
   expect(native.report).toHaveBeenCalled();
   expect(native.start).not.toHaveBeenCalled();
 });
+
+// HOUSTON-APP-5PP: Tauri's unlisten is typed `() => void` but returns the
+// promise of its `plugin:event|unlisten` invoke, which rejects once the
+// webview's IPC transport is gone. Teardown must route that rejection to the
+// bridge report funnel, never leave it unhandled.
+function deadIpcUnlisten() {
+  const failure = new TypeError(
+    "Cannot read properties of undefined (reading 'postMessage')",
+  );
+  return { failure, unlisten: vi.fn(() => Promise.reject(failure)) };
+}
+
+function expectReported(failure: unknown) {
+  return vi.waitFor(() =>
+    expect(native.report).toHaveBeenCalledWith(
+      "local_model_bridge",
+      "Local model connection failed",
+      failure,
+      expect.anything(),
+    ),
+  );
+}
+
+test("reports a failed unlisten when the controller is disposed", async () => {
+  const { failure, unlisten } = deadIpcUnlisten();
+  native.listen.mockResolvedValue(unlisten);
+  native.start.mockResolvedValue({ generation: 1, sessionExpiresAt: "later" });
+  const ports = desktopBridgePorts(management());
+  const off = ports.native.subscribe(vi.fn());
+  await ports.native.start(args);
+  off();
+  expect(unlisten).toHaveBeenCalledOnce();
+  await expectReported(failure);
+});
+
+test("reports a failed unlisten for a listener installed after disposal", async () => {
+  const { failure, unlisten } = deadIpcUnlisten();
+  let installed: (off: () => void) => void = () => {
+    throw new Error("listener missing");
+  };
+  native.listen.mockReturnValue(
+    new Promise<() => void>((resolve) => {
+      installed = resolve;
+    }),
+  );
+  desktopBridgePorts(management()).native.subscribe(vi.fn())();
+  installed(unlisten);
+  await expectReported(failure);
+});

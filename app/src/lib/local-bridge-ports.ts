@@ -72,6 +72,17 @@ export function reportLocalBridgeError(error: unknown): void {
   });
 }
 
+/**
+ * Tauri's unlisten is typed `() => void` but returns the promise of its
+ * `plugin:event|unlisten` invoke, which rejects once the webview's IPC
+ * transport is gone. Teardown cannot await it (the SDK port's unsubscribe is
+ * synchronous), so the rejection goes to the bridge report funnel instead of
+ * escaping as an unhandled rejection (HOUSTON-APP-5PP).
+ */
+function releaseListener(unlisten: () => void | Promise<void>): void {
+  Promise.resolve(unlisten()).catch(reportLocalBridgeError);
+}
+
 export function bridgeIdentityKey(identity: LocalBridgeIdentity): string {
   return JSON.stringify([
     identity.environment,
@@ -117,7 +128,7 @@ export function desktopBridgePorts(
             listener(payload);
         })
           .then((unlisten) => {
-            if (disposed) unlisten();
+            if (disposed) releaseListener(unlisten);
             else off = unlisten;
           })
           .catch((error: unknown) => {
@@ -126,7 +137,7 @@ export function desktopBridgePorts(
           });
         return () => {
           disposed = true;
-          off?.();
+          if (off) releaseListener(off);
         };
       },
     },
