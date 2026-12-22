@@ -126,6 +126,20 @@ describe("Slack trigger migration", () => {
     ).toBe("SLACK_CHANNEL_MESSAGE_RECEIVED");
     expect(readdirSync(agent)).toEqual([".houston"]);
   });
+  it("finishes the pool migration with a malformed routines file", async () => {
+    const { root, agent, path } = fixture("{not json");
+    const errors: unknown[] = [];
+    const report = await migrateAgentStore({
+      workspacesRoot: root,
+      agentRoot: agent,
+      log: (_message, error) => {
+        if (error) errors.push(error);
+      },
+    });
+    expect(report.routinesStamped).toBe(0);
+    expect(errors).toEqual([expect.any(SyntaxError)]);
+    expect(readFileSync(path, "utf8")).toBe("{not json");
+  });
   it("runs through the pool migration after copying legacy flat routines", async () => {
     const { root, agent, path } = fixture("[]");
     rmSync(path);

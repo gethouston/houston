@@ -365,8 +365,16 @@ test("old Slack trigger archives install with the current slug and channel field
     "slack",
     NOW,
   );
+  const legacy = {
+    ...routine,
+    trigger: {
+      toolkit: "slack",
+      trigger_slug: "SLACK_RECEIVE_MESSAGE",
+      trigger_config: { channel: "channel-old", extra: true },
+    },
+  };
   const pkg = unpackAgent(
-    packAgent({ skills: [], learnings: [], routines: [routine] }, meta, NOW),
+    packAgent({ skills: [], learnings: [], routines: [legacy] }, meta, NOW),
   );
   expect(pkg.routines[0]?.trigger).toEqual({
     toolkit: "slack",
