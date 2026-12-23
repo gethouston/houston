@@ -214,7 +214,7 @@ test("a non-string relPath 400s", async () => {
   expect(post.state.status).toBe(400);
 });
 
-test("traversal or dotfile in filename is rejected, never silently clamped", async () => {
+test("traversal in filename is rejected, never silently clamped", async () => {
   const vfs = new MemoryVfs();
   await expect(
     saveAttachments(vfs, ROOT, [
@@ -226,9 +226,49 @@ test("traversal or dotfile in filename is rejected, never silently clamped", asy
       { name: "sub/evil.txt", contentBase64: b64("x") },
     ]),
   ).rejects.toThrow(AttachmentError);
-  await expect(
-    saveAttachments(vfs, ROOT, [{ name: ".env", contentBase64: b64("x") }]),
-  ).rejects.toThrow(AttachmentError);
+});
+
+// A plain file named with leading dots is ordinary on the user's disk (Windows
+// allows `..report.pdf`); stored as a dotfile it would hide from the Files tab,
+// so the stored name drops the dots instead of failing the send (HOUSTON-APP-5PX).
+test("a leading-dot filename is stored under a visible name, not refused", async () => {
+  const vfs = new MemoryVfs();
+  const paths = await saveAttachments(vfs, ROOT, [
+    {
+      name: "..RESPUESTA RESOLUCION 0273.pdf",
+      contentBase64: b64("pdf bytes"),
+    },
+    { name: ".env", contentBase64: b64("KEY=1") },
+  ]);
+  expect(paths).toEqual([
+    "uploads/RESPUESTA RESOLUCION 0273.pdf",
+    "uploads/env",
+  ]);
+  expect(await vfs.readText(`${ROOT}/${paths[0]}`)).toBe("pdf bytes");
+  const listed = (await listWorkspace(vfs, ROOT)).map((f) => f.path);
+  expect(listed).toContain("uploads/RESPUESTA RESOLUCION 0273.pdf");
+});
+
+test("a renamed leading-dot file never overwrites an existing upload", async () => {
+  const vfs = new MemoryVfs();
+  await saveAttachments(vfs, ROOT, [
+    { name: "report.pdf", contentBase64: b64("first") },
+  ]);
+  const second = await saveAttachments(vfs, ROOT, [
+    { name: ".report.pdf", contentBase64: b64("second") },
+  ]);
+  expect(second).toEqual(["uploads/report (1).pdf"]);
+  expect(await vfs.readText(`${ROOT}/uploads/report.pdf`)).toBe("first");
+});
+
+test("a name made only of dots is still refused", async () => {
+  const vfs = new MemoryVfs();
+  for (const name of [".", "..", "..."]) {
+    await expect(
+      saveAttachments(vfs, ROOT, [{ name, contentBase64: b64("x") }]),
+    ).rejects.toThrow(AttachmentError);
+  }
+  expect(await vfs.list(ROOT)).toEqual([]);
 });
 
 // --- HTTP handler ---

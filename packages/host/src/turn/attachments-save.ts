@@ -26,6 +26,15 @@ function safeFilename(name: string): string {
   return name;
 }
 
+/**
+ * A plain file's stored name. Leading dots are dropped rather than refused: a
+ * name like `..report.pdf` is an ordinary file on the user's disk (Windows
+ * allows it), and refusing it fails the whole send with no remedy. A name made
+ * only of dots leaves nothing and is still refused by `safeFilename`.
+ */
+const visibleFilename = (name: string): string =>
+  safeFilename(name.replace(/^\.+/, ""));
+
 /** Folder uploads can nest, but not absurdly: a runaway path is a client bug. */
 const MAX_RELPATH_SEGMENTS = 32;
 const MAX_RELPATH_LENGTH = 1024;
@@ -82,7 +91,7 @@ export async function saveAttachments(
   // the request without leaving earlier files half-persisted (their paths
   // would never be returned and no FilesChanged would fire).
   const paths = files.map((f) => {
-    const target = f.relPath ? safeRelPath(f.relPath) : safeFilename(f.name);
+    const target = f.relPath ? safeRelPath(f.relPath) : visibleFilename(f.name);
     return `${UPLOADS_DIR}/${dedupe(target, used)}`;
   });
   const staged = await prepareFiles(files, uploads);
