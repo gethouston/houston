@@ -13,7 +13,12 @@ import type { ProviderError } from "@houston-ai/chat";
 import { AlertTriangleIcon, ServerCrashIcon, WifiOffIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RowCard } from "../../cards/row-card";
-import { providerLabel, RetryButton, StatusPageButton } from "./shared";
+import {
+  providerLabel,
+  RetryButton,
+  StatusPageButton,
+  statusPageUrl,
+} from "./shared";
 
 interface BaseProps {
   onRetry?: () => Promise<void> | void;
@@ -46,18 +51,20 @@ export function NetworkUnreachableCard({
             : t("providerError.networkUnreachable.body", { provider })
         }
         action={
-          <>
-            {onRetry && (
-              <RetryButton
-                onRetry={onRetry}
-                label={t("providerError.networkUnreachable.retry")}
+          onRetry || statusPageUrl(error.provider) ? (
+            <>
+              {onRetry && (
+                <RetryButton
+                  onRetry={onRetry}
+                  label={t("providerError.networkUnreachable.retry")}
+                />
+              )}
+              <StatusPageButton
+                provider={error.provider}
+                label={t("providerError.networkUnreachable.checkStatus")}
               />
-            )}
-            <StatusPageButton
-              provider={error.provider}
-              label={t("providerError.networkUnreachable.checkStatus")}
-            />
-          </>
+            </>
+          ) : undefined
         }
       />
     </div>
@@ -79,18 +86,20 @@ export function ProviderInternalCard({
         title={t("providerError.providerInternal.title", { provider })}
         description={t("providerError.providerInternal.body", { provider })}
         action={
-          <>
-            {onRetry && (
-              <RetryButton
-                onRetry={onRetry}
-                label={t("providerError.providerInternal.retry")}
+          onRetry || statusPageUrl(error.provider) ? (
+            <>
+              {onRetry && (
+                <RetryButton
+                  onRetry={onRetry}
+                  label={t("providerError.providerInternal.retry")}
+                />
+              )}
+              <StatusPageButton
+                provider={error.provider}
+                label={t("providerError.providerInternal.checkStatus")}
               />
-            )}
-            <StatusPageButton
-              provider={error.provider}
-              label={t("providerError.providerInternal.checkStatus")}
-            />
-          </>
+            </>
+          ) : undefined
         }
       />
     </div>
