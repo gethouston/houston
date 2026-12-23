@@ -19,7 +19,6 @@ interface KickoffPinInput {
   provider: string;
   model: string;
   lastUsedProvider: string | null | undefined;
-  lastUsedModel: string | null | undefined;
   /** Confirmed connected ids, or `null` when the scan could not answer. */
   connected: readonly string[] | null;
 }
@@ -29,11 +28,8 @@ export function resolveKickoffPin({
   provider,
   model,
   lastUsedProvider,
-  lastUsedModel,
   connected,
 }: KickoffPinInput): KickoffPin {
   if (userPickedModel) return { provider, model };
-  return (
-    kickoffPinFromScan({ connected, lastUsedProvider, lastUsedModel }) ?? {}
-  );
+  return kickoffPinFromScan({ connected, lastUsedProvider }) ?? {};
 }

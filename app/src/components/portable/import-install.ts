@@ -16,7 +16,6 @@ import { tauriProvider } from "../../lib/tauri";
 import {
   type InstallImportedAgentArgs,
   importInstallRequest,
-  lastUsedFromPin,
 } from "./import-install-request";
 
 /**
@@ -36,11 +35,8 @@ export async function installImportedAgent(
   const installed = await getEngine().importInstall(request);
   // Before the reveal adopts it: the first-day offer is on its board at once.
   seedBornConfig(queryClient, installed.agent.folderPath, request.config);
-  // Keep the sticky last-used in sync (local, so it's cheap to await).
-  const lastUsed = lastUsedFromPin(kickoffPin);
-  if (lastUsed) {
-    await tauriProvider.setLastUsed(lastUsed.provider, lastUsed.model);
-  }
+  // Keep the account provider preference in sync.
+  if (kickoffPin.provider) await tauriProvider.setDefault(kickoffPin.provider);
   analytics.track("agent_imported", { agent_slug: installed.agentName });
   return installed;
 }

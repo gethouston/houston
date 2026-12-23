@@ -33,6 +33,7 @@ export type RoutineRunFailureCode =
   | RoutineAccountFailureCode
   | "no_model"
   | "usage_limit"
+  | "usage_credits_required"
   | "provider_error";
 
 export type RoutineRunFailure =
@@ -51,6 +52,7 @@ export type RoutineRunFailure =
       /** ISO 8601 instant the provider said the limit resets; null = unknown. */
       resets_at: string | null;
     }
+  | { code: "usage_credits_required"; provider: string }
   | { code: "provider_error"; provider: string };
 
 /**
@@ -113,7 +115,7 @@ export interface RoutineAutoPause {
    * do not know and the gateway serves this file to every client version; a
    * client that knows `cause` reads it first (PRODUCT-1982).
    */
-  cause?: "no_model" | "provider_error";
+  cause?: "no_model" | "provider_error" | "usage_credits_required";
   /** How many runs in a row failed that way. */
   failures: number;
   /** ISO time the engine paused the routine. */

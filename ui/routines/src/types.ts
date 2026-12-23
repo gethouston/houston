@@ -113,6 +113,7 @@ export type RoutineRunFailure =
       model: string | null;
       resets_at: string | null;
     }
+  | { code: "usage_credits_required"; provider: string }
   | { code: "provider_error"; provider: string };
 
 export interface RoutineRun {

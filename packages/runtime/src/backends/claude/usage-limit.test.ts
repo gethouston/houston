@@ -229,3 +229,27 @@ test("a rejected window carried past by overage leaves a 429 a plain rate limit"
       ),
     ).toMatchObject({ kind: "rate_limited", retry_after_seconds: null });
 });
+
+test("usage credits are a model requirement, even beside a rejected window", () => {
+  const message =
+    "Fable 5.2 requires usage credits. Switch to another model, or manage usage credits in your Claude account.";
+  for (const model of ["claude-fable-5-2", "<synthetic>", null]) {
+    const expected = {
+      kind: "usage_credits_required",
+      provider: "anthropic",
+      model: "claude-fable-5-2",
+      message,
+    };
+    expect(
+      classifyClaudeRateLimit(message, model, {
+        rateLimit: {
+          status: "rejected",
+          resetsAt: Date.parse("2027-01-01T00:00:00Z"),
+        },
+      }),
+    ).toEqual(expected);
+    expect(classifyText(message, model, null)).toEqual(expected);
+    for (const kind of ["rate_limit", "billing_error", "unknown"] as const)
+      expect(mapSdkError(kind, { message, model })).toEqual(expected);
+  }
+});

@@ -563,6 +563,11 @@
     "authRequiredBody": "Esta versión se conecta al motor alojado de Houston, pero no tiene inicio de sesión configurado. Define FIREBASE_API_KEY y FIREBASE_PROJECT_ID en esta versión para habilitar el inicio de sesión."
   },
   "providerError": {
+    "usageCreditsRequired": {
+      "title": "{{model}} necesita Claude Max",
+      "body": "En Claude Pro, necesita créditos de uso.",
+      "switchModel": "Cambiar a {{default}}"
+    },
     "rateLimited": {
       "title": "Alcanzaste un límite de velocidad",
       "body": "La API de {{provider}} está limitando las solicitudes. Espera un momento e inténtalo de nuevo.",

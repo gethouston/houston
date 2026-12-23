@@ -563,6 +563,11 @@
     "authRequiredBody": "This build connects to Houston's hosted engine, but no sign-in is configured. Set FIREBASE_API_KEY and FIREBASE_PROJECT_ID for this build to enable sign-in."
   },
   "providerError": {
+    "usageCreditsRequired": {
+      "title": "{{model}} needs Claude Max",
+      "body": "On Claude Pro, it needs usage credits.",
+      "switchModel": "Switch to {{default}}"
+    },
     "rateLimited": {
       "title": "Hit a rate limit",
       "body": "The {{provider}} API is throttling requests. Wait a moment and try again.",

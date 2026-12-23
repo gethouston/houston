@@ -14,6 +14,7 @@ import { isCodexTerseRefusal } from "./codex-terse-refusal";
 const EXPECTED_KINDS: ReadonlySet<ProviderError["kind"]> = new Set([
   "rate_limited",
   "usage_limit_paused",
+  "usage_credits_required",
   "quota_exhausted",
   "model_unavailable",
   "context_overflow",

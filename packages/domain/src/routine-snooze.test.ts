@@ -208,3 +208,66 @@ test("changing the model or provider, or resuming, clears the snooze; a rename k
   const update = { name: "x", snoozed: snoozed.snoozed };
   expect(applyRoutineUpdate(routine(), update, NOW).snoozed).toBeUndefined();
 });
+
+test("a usage-credit requirement never snoozes and pauses after the failure threshold", () => {
+  const failure = routineRunFailure({
+    kind: "usage_credits_required",
+    provider: "anthropic",
+    model: "claude-fable-5-2",
+    message: "Fable 5.2 requires usage credits.",
+  });
+  expect(failure).toEqual({
+    code: "usage_credits_required",
+    provider: "anthropic",
+  });
+  if (!failure) throw new Error("expected a typed failure");
+  expect(routineSnooze(failure, NOW)).toBeNull();
+  expect(
+    routineAutoPause(
+      routine(),
+      errors(
+        Array.from({ length: ROUTINE_AUTO_PAUSE_AFTER - 1 }, () => failure),
+      ),
+      NOW,
+    ),
+  ).toBeNull();
+  const pause = routineAutoPause(
+    routine(),
+    errors(Array.from({ length: ROUTINE_AUTO_PAUSE_AFTER }, () => failure)),
+    NOW,
+  );
+  expect(pause).toEqual({
+    reason: "model_unavailable",
+    cause: "usage_credits_required",
+    provider: "anthropic",
+    failures: ROUTINE_AUTO_PAUSE_AFTER,
+    at: NOW,
+  });
+});
+
+test("changing the model clears a usage-credit auto-pause and resumes firing", () => {
+  const paused = routine({
+    enabled: false,
+    auto_paused: {
+      reason: "model_unavailable",
+      cause: "usage_credits_required",
+      provider: "anthropic",
+      failures: ROUTINE_AUTO_PAUSE_AFTER,
+      at: NOW,
+    },
+  });
+  const changed = applyRoutineUpdate(
+    paused,
+    { model: "claude-sonnet-5-6" },
+    NOW,
+  );
+  expect(changed.auto_paused).toBeUndefined();
+  expect(changed.enabled).toBe(true);
+  const disabled = applyRoutineUpdate(
+    paused,
+    { model: "claude-sonnet-5-6", enabled: false },
+    NOW,
+  );
+  expect(disabled.auto_paused).toBeUndefined();
+  expect(disabled.enabled).toBe(false);
+});

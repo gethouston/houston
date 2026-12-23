@@ -131,7 +131,7 @@ describe("a create is reported and lands at the top level", () => {
 
   it("catches the last-used lookup rather than floating the promise", () => {
     assert.ok(hook.includes("useKickoffPinResolver(open)"));
-    assert.ok(/getLastUsed\(\)[\s\S]{0,600}\.catch\(/.test(pin));
+    assert.ok(/getDefault\(\)[\s\S]{0,600}\.catch\(/.test(pin));
   });
 });
 

@@ -3,6 +3,22 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
+## v162 - 2026-12-22
+
+Described block RowCards place actions below the text on phones. Desktop and
+inline rows keep their existing layout. Credit copy names the model in the title
+and leaves the switch instruction to its action.
+
+## v161 - 2026-12-22
+
+The usage-credit card names Claude Max and the Claude Pro credit option.
+New agents use the SDK-selected provider catalog default, independently of prior model picks.
+
+## v160 - 2026-12-22
+
+The usage-credit requirement card offers a direct switch to the provider default.
+Desktop, web and the mobile wrapper share this card and SDK remedy.
+
 ## v159 - 2026-12-02
 
 Partial question skips name each unanswered question without granting permission.

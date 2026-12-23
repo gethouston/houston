@@ -96,6 +96,15 @@ export function applyRoutineUpdate(
   if (clearsTrigger) delete next.trigger;
   if (clearsSchedule) delete next.schedule;
   if (defined.enabled === true) delete next.auto_paused;
+  // A credit requirement belongs to the old model. Changing the pin remedies
+  // that pause, while an explicit disable still means keep the routine off.
+  if (
+    current.auto_paused?.cause === "usage_credits_required" &&
+    (defined.model !== undefined || defined.provider !== undefined)
+  ) {
+    delete next.auto_paused;
+    if (defined.enabled === undefined) next.enabled = true;
+  }
   // The snooze names one account's limit on one model: a routine moved to
   // another model or provider is no longer behind it, and a resume is the
   // person asking for fires again.

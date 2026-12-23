@@ -12,14 +12,13 @@ import { getDefaultModel } from "../src/lib/providers.ts";
  */
 
 describe("kickoffPinFromScan", () => {
-  it("pins the last-used pair while its provider is connected", () => {
+  it("pins the last-used provider with its catalog default while connected", () => {
     deepStrictEqual(
       kickoffPinFromScan({
         connected: ["anthropic", "openrouter"],
         lastUsedProvider: "openrouter",
-        lastUsedModel: "custom/live-model",
       }),
-      { provider: "openrouter", model: "custom/live-model" },
+      { provider: "openrouter", model: getDefaultModel("openrouter") },
     );
   });
 
@@ -28,7 +27,6 @@ describe("kickoffPinFromScan", () => {
       kickoffPinFromScan({
         connected: ["openrouter"],
         lastUsedProvider: "anthropic",
-        lastUsedModel: getDefaultModel("anthropic"),
       }),
       { provider: "openrouter", model: getDefaultModel("openrouter") },
     );
@@ -42,7 +40,6 @@ describe("kickoffPinFromScan", () => {
       kickoffPinFromScan({
         connected: [],
         lastUsedProvider: "anthropic",
-        lastUsedModel: getDefaultModel("anthropic"),
       }),
       {},
     );
@@ -53,7 +50,6 @@ describe("kickoffPinFromScan", () => {
       kickoffPinFromScan({
         connected: null,
         lastUsedProvider: "anthropic",
-        lastUsedModel: getDefaultModel("anthropic"),
       }),
       null,
     );

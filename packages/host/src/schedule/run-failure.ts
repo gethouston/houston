@@ -46,6 +46,8 @@ export function routineRunFailureSummary(
       return `The ${name} account is out of credits.`;
     case "model_unavailable":
       return `The ${name} account can't use the model this routine runs on.`;
+    case "usage_credits_required":
+      return `This routine's model requires usage credits on the ${name} plan. Choose another model to continue.`;
     case "usage_limit":
       // The reset instant is left to the surface, which knows the reader's
       // zone and language; this sentence is the history's verbatim fallback.

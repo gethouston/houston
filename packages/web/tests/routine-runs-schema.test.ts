@@ -107,3 +107,22 @@ test("the schema accepts a no-model failure, which names no provider", () => {
     validate([{ ...legacy, failure: { code: "no_model", provider: "x" } }]),
   ).toBe(false);
 });
+
+test("the schema accepts a usage-credit requirement without a reset", () => {
+  const failed = {
+    ...legacy,
+    failure: { code: "usage_credits_required", provider: "anthropic" },
+  } satisfies RoutineRun & WireRoutineRun;
+  expect(validate([failed]), JSON.stringify(validate.errors)).toBe(true);
+  expect(
+    validate([{ ...failed, failure: { code: "usage_credits_required" } }]),
+  ).toBe(false);
+  expect(
+    validate([
+      {
+        ...failed,
+        failure: { ...failed.failure, resets_at: "2027-01-01T00:00:00Z" },
+      },
+    ]),
+  ).toBe(false);
+});

@@ -44,6 +44,7 @@ import {
   NetworkUnreachableCard,
   ProviderInternalCard,
 } from "./provider-error-cards/transient";
+import { UsageCreditsRequiredCard } from "./provider-error-cards/usage-credits";
 
 interface ProviderErrorCardProps {
   error: ProviderError;
@@ -92,6 +93,11 @@ export function ProviderErrorCard({
   // through (e.g. resumed sessions reading from history).
   if (error.kind === "cancelled") return null;
 
+  const fallbackError = {
+    kind: "unknown" as const,
+    provider: error.provider,
+    raw_excerpt: "message" in error ? error.message : "",
+  };
   switch (error.kind) {
     case "plan_message_limit":
       return <PlanMessageLimitCard error={error} />;
@@ -100,6 +106,14 @@ export function ProviderErrorCard({
         <RateLimitedCard
           error={error}
           onRetry={onRetry}
+          onSwitchModel={onSwitchModel}
+        />
+      );
+    case "usage_credits_required":
+      return (
+        <UsageCreditsRequiredCard
+          error={error}
+          onApplyModel={onApplyModel}
           onSwitchModel={onSwitchModel}
         />
       );
@@ -135,5 +149,7 @@ export function ProviderErrorCard({
       return <SpawnFailedCard error={error} />;
     case "unknown":
       return <UnknownErrorCard error={error} />;
+    default:
+      return <UnknownErrorCard error={fallbackError} />;
   }
 }

@@ -11,15 +11,10 @@ import {
   useProviderStatuses,
 } from "./use-provider-statuses";
 
-interface LastUsed {
-  provider: string | null;
-  model: string | null;
-}
-
 /**
  * The provider/model pin for a newly hired AI Employee, shared by every hiring
- * surface (the create dialog and the onboarding team card): the last-used pair
- * when a connection confirms it, else the first connected provider, and
+ * surface (the create dialog and the onboarding team card): the last-used provider
+ * with its catalog default when a connection confirms it, else the first connected provider, and
  * nothing at all when no scan can confirm one.
  *
  * The shared status query is cached and the AI hub's sign-out repaints only
@@ -31,13 +26,13 @@ interface LastUsed {
  *
  * `active` scopes the last-used lookup to when the surface is on screen: it is
  * read each time `active` turns true and dropped when it turns false, so a
- * dialog reopened after a model switch never pins the stale pair.
+ * dialog reopened after a provider switch never pins the stale provider.
  */
 export function useKickoffPinResolver(
   active = true,
 ): () => Promise<KickoffPin> {
   const providerScan = useProviderStatuses();
-  const [lastUsed, setLastUsed] = useState<LastUsed | null>(null);
+  const [lastUsed, setLastUsed] = useState<string | null>(null);
 
   useEffect(() => {
     if (!active) {
@@ -46,9 +41,9 @@ export function useKickoffPinResolver(
     }
     let cancelled = false;
     tauriProvider
-      .getLastUsed()
-      .then((pair) => {
-        if (!cancelled) setLastUsed(pair);
+      .getDefault()
+      .then((provider) => {
+        if (!cancelled) setLastUsed(provider);
       })
       // Hiring still works without it: the pin falls back to a connected
       // provider. Nothing to tell the person, but it must reach us.
@@ -62,8 +57,7 @@ export function useKickoffPinResolver(
     const decide = (scan: ProviderStatusScan): KickoffPin | null =>
       kickoffPinFromScan({
         connected: connectedProviderIds(confirmedConnectedProviders(scan)),
-        lastUsedProvider: lastUsed?.provider,
-        lastUsedModel: lastUsed?.model,
+        lastUsedProvider: lastUsed,
       });
     return decide(providerScan) ?? decide(await providerScan.refetch()) ?? {};
   };

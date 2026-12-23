@@ -580,7 +580,7 @@ export function useAgentChatPanel({
     },
     [path, queryClient],
   );
-  // Last-used provider preference (`default_provider`, written by setLastUsed
+  // Last-used provider preference (`default_provider`, written by setDefault
   // on every provider pick). The fallback when neither the activity nor the
   // agent config names a provider, so an OpenAI-only user opening a no-provider
   // agent sees their own provider in the dropdown and forwards it on send,
@@ -1023,7 +1023,7 @@ export function useAgentChatPanel({
             });
           }
         }
-        await tauriProvider.setLastUsed(prov, mod);
+        await tauriProvider.setDefault(prov);
       } catch (err) {
         // A ceiling that moved under the user is already surfaced by the
         // model-choice mutation as an expected state; a red toast on top would
@@ -1133,11 +1133,11 @@ export function useAgentChatPanel({
           model: mod,
           effort: validEffortOrDefault(prov, mod, displayModelPin.effort),
         });
-        // The device's sticky default too: the create-agent dialog seeds from
+        // The space's last provider too: the create-agent dialog seeds from
         // it, so a hosted pick must register as "last used" like a shared-mode
         // pick does (applyProviderModel writes it on the other branches).
         reportRejection(
-          tauriProvider.setLastUsed(prov, mod),
+          tauriProvider.setDefault(prov),
           "chat.save-last-model",
           logAndReportError,
         );

@@ -100,6 +100,7 @@ export function routinePauseNotice(
   const fix =
     reason === "no_model" ||
     reason === "usage_limit" ||
+    reason === "usage_credits_required" ||
     reason === "provider_error"
       ? undefined
       : REMEDY[reason];

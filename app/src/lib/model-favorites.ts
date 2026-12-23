@@ -4,7 +4,7 @@
  * Both lists live in the general per-user key-value store (`tauriPreferences` →
  * host `getPreference`/`setPreference` → `preferences.json`), which stores
  * STRINGS only, so each list is JSON-encoded under its own key. Mirrors the
- * scalar-preference precedent of `tauriProvider.getLastUsed/setLastUsed`.
+ * scalar-preference precedent of `tauriProvider.getDefault/setDefault`.
  *
  * The list-transform logic lives in `./model-favorites-core` (pure, no I/O) so
  * it is unit-testable; this module is only the read-modify-write layer over

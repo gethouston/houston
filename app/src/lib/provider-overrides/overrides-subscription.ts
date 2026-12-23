@@ -64,7 +64,7 @@ export const SUBSCRIPTION_OVERRIDES: Record<string, ProviderOverride> = {
       },
       "claude-fable-5-2": {
         description:
-          "Most capable. Uses up your Claude limits faster than Opus.",
+          "Most capable. Needs usage credits on Claude Pro, and uses up Max limits faster.",
       },
       "claude-haiku-5-5": {
         description: "Fastest and lightest. Good for quick, simple tasks.",

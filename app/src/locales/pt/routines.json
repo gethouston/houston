@@ -138,6 +138,7 @@
       "runsAsCreatorProvider": "Roda na conta de {{provider}} de quem criou a rotina"
     },
     "failure": {
+      "usageCreditsRequired": "O modelo precisa de créditos de uso no seu plano do {{provider}}. Escolha outro modelo para continuar.",
       "creatorNotConnected": "Quem criou a rotina não tem uma conta {{provider}} conectada.",
       "teamNotConnected": "Esta equipe não tem uma conta {{provider}} conectada.",
       "creatorNeedsReconnect": "Quem criou a rotina precisa reconectar o {{provider}}.",

@@ -93,7 +93,6 @@ import { surfacePlanMessageLimit } from "./plan-message-limit";
 import { surfacePlanMinInterval } from "./plan-min-interval";
 import { isProviderLoginSessionLostError } from "./provider-login-session-lost";
 import { toDisplayProviderIdOrNull } from "./provider-overrides";
-import { normalizeLegacyModel } from "./providers";
 import { canPurchaseInApp } from "./purchase-policy";
 import { classifyQuietError } from "./quiet-error-class";
 import { healStaleRosterFromError } from "./roster-heal";
@@ -1377,7 +1376,6 @@ async function storedDefaultProvider(): Promise<string | null> {
     await getEngine().getPreference(DEFAULT_PROVIDER_PREF_KEY),
   );
 }
-const DEFAULT_MODEL_PREF_KEY = "default_model";
 
 export const tauriProvider = {
   checkStatus: (provider: string) =>
@@ -1470,46 +1468,13 @@ export const tauriProvider = {
       },
     ),
   /**
-   * The provider the next chat opens on, in the DISPLAY dialect — the same
-   * value `getLastUsed` answers with, read the same way (see
-   * {@link storedDefaultProvider}). `""` when nothing is stored.
+   * The last selected provider, in the DISPLAY dialect. New agents combine
+   * this provider with its catalog default model. `""` when nothing is stored.
    */
   getDefault: () =>
     call<string>(
       "get_default_provider",
       async () => (await storedDefaultProvider()) ?? "",
-    ),
-  /**
-   * Last (provider, model) pair the user picked anywhere — agent creation
-   * dialog, AI-assist step, or chat-tab model picker. Used as the default
-   * for the next new agent. Returns `(null, null)` on a fresh install.
-   *
-   * Provider is stored under the existing `default_provider` key so an
-   * already-onboarded install carries its old preference forward without a
-   * migration step. The companion model key is new (no upgrade path needed
-   * because a missing value just falls back to the provider's
-   * `defaultModel`).
-   *
-   * The stored model is normalized through `normalizeLegacyModel` on the way
-   * out: an install that last picked a model before the catalog pinned
-   * versions has a bare `"opus"`/`"sonnet"` in this preference, and creation
-   * dialogs seed a new agent's config from this value. Normalizing here means
-   * they never write a retired alias into a fresh config.
-   */
-  getLastUsed: () =>
-    call<{ provider: string | null; model: string | null }>(
-      "get_last_used_provider",
-      async () => {
-        // Both halves are normalized on the way out: the provider through the
-        // id dialect (`storedDefaultProvider`), the model through the
-        // legacy-alias table, so a value stored by any older build seeds a
-        // creation dialog as the pair the catalog is keyed by.
-        const [provider, model] = await Promise.all([
-          storedDefaultProvider(),
-          getEngine().getPreference(DEFAULT_MODEL_PREF_KEY),
-        ]);
-        return { provider, model: normalizeLegacyModel(model, provider) };
-      },
     ),
   /**
    * Live per-account usage for every connected provider (rate-limit windows +
@@ -1533,12 +1498,10 @@ export const tauriProvider = {
       undefined,
       { toast: false, capture: false },
     ),
-  setLastUsed: (provider: string, model: string) =>
-    call<void>("set_last_used_provider", async () => {
-      const eng = getEngine();
-      await eng.setPreference(DEFAULT_PROVIDER_PREF_KEY, provider);
-      await eng.setPreference(DEFAULT_MODEL_PREF_KEY, model);
-    }),
+  setDefault: (provider: string) =>
+    call<void>("set_default_provider", () =>
+      getEngine().setPreference(DEFAULT_PROVIDER_PREF_KEY, provider),
+    ),
   launchLogin: (
     provider: string,
     opts?: { deviceAuth?: boolean; toast?: boolean; enterpriseDomain?: string },

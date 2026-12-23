@@ -5,7 +5,6 @@
  */
 
 import type { PortableInstallRequest } from "@houston/engine-adapter";
-import type { KickoffPin } from "../../lib/kickoff-pin";
 
 export interface InstallImportedAgentArgs {
   packageId: string;
@@ -42,17 +41,4 @@ export function importInstallRequest({
       includeLearningIds: include.learningIds,
     },
   };
-}
-
-/**
- * The sticky last-used preference is a PAIR: half of one (a provider with no
- * model) would seed the next creation flow with a provider whose model has to
- * be guessed, so an incomplete pin writes nothing.
- */
-export function lastUsedFromPin(
-  pin: KickoffPin,
-): { provider: string; model: string } | null {
-  return pin.provider && pin.model
-    ? { provider: pin.provider, model: pin.model }
-    : null;
 }

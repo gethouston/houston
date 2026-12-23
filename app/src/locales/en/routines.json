@@ -138,6 +138,7 @@
       "runsAsCreatorProvider": "Runs on the creator's {{provider}} account"
     },
     "failure": {
+      "usageCreditsRequired": "The model needs usage credits on your {{provider}} plan. Choose another model to continue.",
       "creatorNotConnected": "The routine's creator has no {{provider}} account connected.",
       "teamNotConnected": "This team has no {{provider}} account connected.",
       "creatorNeedsReconnect": "{{provider}} needs to be reconnected by the routine's creator.",

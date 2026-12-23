@@ -41,3 +41,54 @@ export {
   isHiddenProviderId,
   REGIONAL_SUFFIX,
 } from "@houston/domain/provider-visibility";
+
+import { DEFAULT_MODEL } from "@houston/domain/provider-default-models";
+import {
+  toCanonicalProviderIdOrNull,
+  toDisplayProviderId,
+  toDisplayProviderIdOrNull,
+} from "@houston/domain/provider-dialect";
+import type { ProviderError } from "@houston/protocol";
+
+/** The same-provider remedy for a plan that requires usage credits. */
+export function providerDefaultRemedy(
+  error: Pick<ProviderError, "kind" | "provider">,
+): string | null {
+  if (error.kind !== "usage_credits_required") return null;
+  const provider = toCanonicalProviderIdOrNull(error.provider);
+  return provider ? (DEFAULT_MODEL[provider] ?? null) : null;
+}
+
+/**
+ * New agents inherit a provider choice, never another agent's model pick.
+ * Normalize both stored and connected ids into the display dialect: a stored
+ * `openai-codex` must match the display catalog's `openai` row rather than
+ * acquire a model belonging to a different provider. Catalog order breaks
+ * ties among confirmed providers; custom providers supply their own default.
+ */
+export function pickNewAgentModel({
+  lastUsedProvider,
+  connectedProviders,
+  catalog,
+}: {
+  lastUsedProvider: string | null | undefined;
+  connectedProviders: ReadonlySet<string> | readonly string[];
+  catalog: readonly { id: string; defaultModel: string }[];
+}): { provider: string; model: string; confirmed: boolean } {
+  const connected = new Set([...connectedProviders].map(toDisplayProviderId));
+  const lastUsed = toDisplayProviderIdOrNull(lastUsedProvider);
+  const confirmedProvider =
+    lastUsed && connected.has(lastUsed)
+      ? lastUsed
+      : catalog.find((row) => connected.has(row.id))?.id;
+  const provider = confirmedProvider ?? lastUsed ?? "anthropic";
+  const canonical = toCanonicalProviderIdOrNull(provider);
+  return {
+    provider,
+    model:
+      (canonical ? DEFAULT_MODEL[canonical] : undefined) ??
+      catalog.find((row) => row.id === provider)?.defaultModel ??
+      "",
+    confirmed: confirmedProvider !== undefined,
+  };
+}
