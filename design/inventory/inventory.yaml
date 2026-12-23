@@ -36,7 +36,7 @@
 #   a11y     roles / labels / focus expectations the surface must honor
 #   since    inventory version this component first appeared in
 
-version: 160
+version: 161
 
 components:
   - id: agent-delegation-settings
@@ -320,7 +320,8 @@ components:
       provider_error feed items carry a typed ProviderError (cause/scope). The
       card maps each taxonomy variant to its reconnect/upgrade/retry affordance.
       The personal weekly limit shows a local reset time and a Plan action.
-      A usage-credit requirement offers the SDK-selected provider default model.
+      A usage-credit requirement names Claude Max and the Claude Pro credit option,
+      and offers the SDK-selected provider default model.
     a11y: alert role; each action a labeled button; status-page link where relevant.
     since: 1
 

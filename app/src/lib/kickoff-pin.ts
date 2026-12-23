@@ -23,7 +23,6 @@ export interface KickoffPinFromScanOptions {
    */
   connected: readonly string[] | null;
   lastUsedProvider: string | null | undefined;
-  lastUsedModel: string | null | undefined;
 }
 
 /**
@@ -45,12 +44,10 @@ export interface KickoffPinFromScanOptions {
 export function kickoffPinFromScan({
   connected,
   lastUsedProvider,
-  lastUsedModel,
 }: KickoffPinFromScanOptions): KickoffPin | null {
   if (connected === null) return null;
   const resolved = pickDefaultProviderModel({
     lastUsedProvider,
-    lastUsedModel,
     connectedProviders: connected,
   });
   return resolved.confirmed

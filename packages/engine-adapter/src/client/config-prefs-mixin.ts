@@ -16,7 +16,6 @@ import { teamSlugFromWorkspaceId } from "./workspaces-mixin";
 /** Account keys follow the person; the SDK owns workspace-device migration and ordering. */
 const ACCOUNT_PREF_KEYS = new Set([
   "default_provider",
-  "default_model",
   "timezone",
   "next_step_suggestions",
   "locale",
@@ -68,12 +67,7 @@ export function ConfigPrefsMixin<TBase extends BaseCtor>(Base: TBase) {
           this.ctx.sdk.preferences.get(key),
         );
         // Device picks belong to no known person or space, so never lift them.
-        if (
-          value !== null ||
-          key === "default_provider" ||
-          key === "default_model"
-        )
-          return value;
+        if (value !== null || key === "default_provider") return value;
         // One-time lift of a pre-fix device-local copy: earlier builds kept
         // account keys in localStorage only, so the host never learned them.
         // Migrate the stored value up (and drop the local copy) rather than

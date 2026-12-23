@@ -4,16 +4,15 @@ import { pickDefaultProviderModel } from "../src/lib/default-provider-model.ts";
 import { getDefaultModel, PROVIDERS } from "../src/lib/providers.ts";
 
 describe("pickDefaultProviderModel", () => {
-  it("keeps a connected last-used provider and valid model", () => {
+  it("keeps a connected last-used provider and uses its catalog default", () => {
     deepStrictEqual(
       pickDefaultProviderModel({
         lastUsedProvider: "openrouter",
-        lastUsedModel: "custom/live-model",
         connectedProviders: ["anthropic", "openrouter"],
       }),
       {
         provider: "openrouter",
-        model: "custom/live-model",
+        model: getDefaultModel("openrouter"),
         confirmed: true,
       },
     );
@@ -29,7 +28,6 @@ describe("pickDefaultProviderModel", () => {
     deepStrictEqual(
       pickDefaultProviderModel({
         lastUsedProvider: "openrouter",
-        lastUsedModel: "custom/live-model",
         connectedProviders,
       }),
       {
@@ -40,11 +38,10 @@ describe("pickDefaultProviderModel", () => {
     );
   });
 
-  it("replaces an invalid last-used model with the provider default", () => {
+  it("uses the Anthropic catalog default", () => {
     deepStrictEqual(
       pickDefaultProviderModel({
         lastUsedProvider: "anthropic",
-        lastUsedModel: "retired-model",
         connectedProviders: ["anthropic"],
       }),
       {
@@ -59,7 +56,6 @@ describe("pickDefaultProviderModel", () => {
     deepStrictEqual(
       pickDefaultProviderModel({
         lastUsedProvider: null,
-        lastUsedModel: null,
         connectedProviders: [],
       }),
       {
@@ -70,18 +66,30 @@ describe("pickDefaultProviderModel", () => {
     );
   });
 
-  it("retains the legacy last-used fallback while statuses are empty", () => {
+  it("retains the provider fallback with its catalog default while statuses are empty", () => {
     deepStrictEqual(
       pickDefaultProviderModel({
         lastUsedProvider: "openrouter",
-        lastUsedModel: "custom/live-model",
         connectedProviders: new Set<string>(),
       }),
       {
         provider: "openrouter",
-        model: "custom/live-model",
+        model: getDefaultModel("openrouter"),
         confirmed: false,
       },
     );
+  });
+});
+
+it("a new agent uses Sonnet even after the last pick was Fable", () => {
+  const previousPick = {
+    lastUsedProvider: "anthropic",
+    lastUsedModel: "claude-fable-5-2",
+    connectedProviders: ["anthropic"],
+  };
+  deepStrictEqual(pickDefaultProviderModel(previousPick), {
+    provider: "anthropic",
+    model: "claude-sonnet-5-6",
+    confirmed: true,
   });
 });

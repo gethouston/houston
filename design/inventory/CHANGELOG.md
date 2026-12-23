@@ -3,6 +3,11 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
+## v161 - 2026-12-22
+
+The usage-credit card names Claude Max and the Claude Pro credit option.
+New agents use the SDK-selected provider catalog default, independently of prior model picks.
+
 ## v160 - 2026-12-22
 
 The usage-credit requirement card offers a direct switch to the provider default.

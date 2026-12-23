@@ -33,18 +33,14 @@ for (const controlPlane of [false, true]) {
     });
     client.setActiveOrg("space-a");
     expect(await client.getPreference("default_provider")).toBeNull();
-    expect(await client.getPreference("default_model")).toBeNull();
-    expect(calls).toEqual(["GET", "GET"]);
+    expect(calls).toEqual(["GET"]);
     await client.setPreference("default_provider", "anthropic");
-    await client.setPreference("default_model", "claude-fable-5-2");
-    expect(await client.getPreference("default_model")).toBe(
-      "claude-fable-5-2",
-    );
+    expect(await client.getPreference("default_provider")).toBe("anthropic");
     client.setActiveOrg("space-b");
-    expect(await client.getPreference("default_model")).toBe(
-      controlPlane ? null : "claude-fable-5-2",
+    expect(await client.getPreference("default_provider")).toBe(
+      controlPlane ? null : "anthropic",
     );
     client.setEndpoint({ baseUrl: "http://host", token: "person-b" });
-    expect(await client.getPreference("default_model")).toBeNull();
+    expect(await client.getPreference("default_provider")).toBeNull();
   });
 }

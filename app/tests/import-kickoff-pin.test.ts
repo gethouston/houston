@@ -17,7 +17,6 @@ describe("resolveKickoffPin", () => {
         provider: "openrouter",
         model: "custom/live-model",
         lastUsedProvider: "anthropic",
-        lastUsedModel: getDefaultModel("anthropic"),
         connected: [],
       }),
       { provider: "openrouter", model: "custom/live-model" },
@@ -31,24 +30,22 @@ describe("resolveKickoffPin", () => {
         provider: "anthropic",
         model: getDefaultModel("anthropic"),
         lastUsedProvider: "openrouter",
-        lastUsedModel: null,
         connected: ["openrouter"],
       }),
       { provider: "openrouter", model: getDefaultModel("openrouter") },
     );
   });
 
-  it("keeps a still-valid last-used model on its confirmed provider", () => {
+  it("uses the catalog default on its confirmed provider", () => {
     deepStrictEqual(
       resolveKickoffPin({
         userPickedModel: false,
         provider: "anthropic",
         model: getDefaultModel("anthropic"),
         lastUsedProvider: "openrouter",
-        lastUsedModel: "custom/live-model",
         connected: ["openrouter"],
       }),
-      { provider: "openrouter", model: "custom/live-model" },
+      { provider: "openrouter", model: getDefaultModel("openrouter") },
     );
   });
 
@@ -59,7 +56,6 @@ describe("resolveKickoffPin", () => {
         provider: "anthropic",
         model: getDefaultModel("anthropic"),
         lastUsedProvider: "anthropic",
-        lastUsedModel: getDefaultModel("anthropic"),
         connected: [],
       }),
       {},
@@ -73,7 +69,6 @@ describe("resolveKickoffPin", () => {
         provider: "anthropic",
         model: getDefaultModel("anthropic"),
         lastUsedProvider: null,
-        lastUsedModel: null,
         connected: [],
       }),
       {},
@@ -90,7 +85,6 @@ describe("resolveKickoffPin", () => {
         provider: "anthropic",
         model: getDefaultModel("anthropic"),
         lastUsedProvider: "anthropic",
-        lastUsedModel: getDefaultModel("anthropic"),
         connected: null,
       }),
       {},
@@ -104,7 +98,6 @@ describe("resolveKickoffPin", () => {
         provider: "openrouter",
         model: "custom/live-model",
         lastUsedProvider: null,
-        lastUsedModel: null,
         connected: null,
       }),
       { provider: "openrouter", model: "custom/live-model" },

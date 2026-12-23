@@ -564,9 +564,9 @@
   },
   "providerError": {
     "usageCreditsRequired": {
-      "title": "Créditos de uso necessários",
-      "body": "{{model}} precisa de créditos de uso no seu plano do Claude. Mude para {{fallback}} para continuar.",
-      "switchModel": "Mudar para {{model}}"
+      "title": "Requer Claude Max",
+      "body": "{{model}} requer o Claude Max. No Claude Pro, precisa de créditos de uso. Mude para o {{default}} para continuar.",
+      "switchModel": "Mudar para o {{default}}"
     },
     "rateLimited": {
       "title": "Atingiu um limite de uso",

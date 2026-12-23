@@ -3,10 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  importInstallRequest,
-  lastUsedFromPin,
-} from "../src/components/portable/import-install-request.ts";
+import { importInstallRequest } from "../src/components/portable/import-install-request.ts";
 
 /**
  * What the "From a friend" install actually decides, pinned away from the
@@ -63,18 +60,6 @@ describe("importInstallRequest", () => {
         includeLearningIds: [],
       },
     });
-  });
-});
-
-describe("lastUsedFromPin", () => {
-  it("writes the sticky pair only when BOTH halves are pinned", () => {
-    deepStrictEqual(lastUsedFromPin({ provider: "anthropic", model: "opus" }), {
-      provider: "anthropic",
-      model: "opus",
-    });
-    strictEqual(lastUsedFromPin({ provider: "anthropic" }), null);
-    strictEqual(lastUsedFromPin({ model: "opus" }), null);
-    strictEqual(lastUsedFromPin({}), null);
   });
 });
 

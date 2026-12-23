@@ -30,13 +30,13 @@ export function UsageCreditsRequiredCard({
         title={t("providerError.usageCreditsRequired.title")}
         description={t("providerError.usageCreditsRequired.body", {
           model,
-          fallback: fallbackLabel,
+          default: fallbackLabel,
         })}
         action={
           fallback && onApplyModel ? (
             <RowCardButton
               label={t("providerError.usageCreditsRequired.switchModel", {
-                model: fallbackLabel,
+                default: fallbackLabel,
               })}
               onClick={() => onApplyModel(fallback)}
             />

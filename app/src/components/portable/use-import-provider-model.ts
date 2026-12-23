@@ -1,7 +1,7 @@
 /**
  * Provider + model defaulting for the import flow.
  *
- * The pair resolves twice: the sticky last-used pair lands first as a
+ * The pair resolves twice: the last-used provider and its default model lands first as a
  * non-blocking fallback while provider statuses are still unknown, then again
  * against confirmed connections once those statuses arrive. A model the user
  * picked by hand outranks both; which pair is worth PERSISTING onto the new
@@ -33,10 +33,7 @@ export interface ImportProviderModel {
 export function useImportProviderModel(open: boolean): ImportProviderModel {
   const [provider, setProvider] = useState<string>("anthropic");
   const [model, setModel] = useState<string>(getDefaultModel("anthropic"));
-  const [lastUsed, setLastUsed] = useState<{
-    provider: string | null;
-    model: string | null;
-  } | null>(null);
+  const [lastUsed, setLastUsed] = useState<string | null>(null);
   const userPickedModelRef = useRef(false);
   const {
     statuses: providerStatuses,
@@ -69,12 +66,12 @@ export function useImportProviderModel(open: boolean): ImportProviderModel {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    tauriProvider.getLastUsed().then(({ provider: p, model: m }) => {
+    tauriProvider.getDefault().then((p) => {
       if (cancelled) return;
-      setLastUsed({ provider: p, model: m });
+      setLastUsed(p);
       if (!userPickedModelRef.current && p) {
         setProvider(p);
-        setModel(m ?? getDefaultModel(p));
+        setModel(getDefaultModel(p));
       }
     });
     return () => {
@@ -86,8 +83,7 @@ export function useImportProviderModel(open: boolean): ImportProviderModel {
     if (!open || userPickedModelRef.current) return;
     if (Object.keys(providerStatuses).length === 0) return;
     const next = pickDefaultProviderModel({
-      lastUsedProvider: lastUsed?.provider,
-      lastUsedModel: lastUsed?.model,
+      lastUsedProvider: lastUsed,
       connectedProviders,
     });
     setProvider(next.provider);
@@ -114,8 +110,7 @@ export function useImportProviderModel(open: boolean): ImportProviderModel {
         userPickedModel: userPickedModelRef.current,
         provider,
         model,
-        lastUsedProvider: lastUsed?.provider,
-        lastUsedModel: lastUsed?.model,
+        lastUsedProvider: lastUsed,
         connected: confirmedConnected,
       }),
     [confirmedConnected, lastUsed, model, provider],
