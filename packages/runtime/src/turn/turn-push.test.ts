@@ -67,12 +67,9 @@ test("pooled turns stamp contributors and mentions, then post through the turn g
     filesystem,
     resolved: { store: agent.store, prefix: PREFIX },
   };
-  const stamped = await Promise.race([
-    stampPooledTurn(input),
-    new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("stamp blocked on push")), 50),
-    ),
-  ]);
+  // The mention post stays unanswered until releaseMention, so a stamp that
+  // waited on it would never resolve and the test would time out.
+  const stamped = await stampPooledTurn(input);
   expect(stamped.mentionReport).toBeDefined();
   const stored = JSON.parse(
     await readFile(join(agent.prefixRoot, board), "utf8"),
@@ -91,8 +88,8 @@ test("pooled turns stamp contributors and mentions, then post through the turn g
     },
     stamped.mentionReport,
   );
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  expect(posts).toHaveLength(1);
+  await vi.waitFor(() => expect(posts).toHaveLength(1));
+  expect(posts[0]?.body.kind).toBe("mentioned");
   releaseMention();
   await reporting;
   expect(posts.map((post) => post.body.kind)).toEqual([
