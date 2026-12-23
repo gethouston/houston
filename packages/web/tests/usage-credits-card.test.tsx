@@ -38,7 +38,16 @@ for (const [language, copy] of Object.entries({ en, es, pt })) {
           />,
         ),
       );
-      expect(host.textContent).toContain("Fable 5.2");
+      expect(host.textContent).toContain(
+        copy.providerError.usageCreditsRequired.title.replace(
+          "{{model}}",
+          "Fable 5.2",
+        ),
+      );
+      expect(host.textContent).toContain(
+        copy.providerError.usageCreditsRequired.body,
+      );
+      expect(host.textContent?.match(/Sonnet 5.6/g)).toHaveLength(1);
       expect(host.textContent).toContain("Sonnet 5.6");
       expect(host.textContent).not.toContain("claude-");
       const button = host.querySelector("button");

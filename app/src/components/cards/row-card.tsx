@@ -2,7 +2,8 @@
  * RowCard — the single inline card shape used across the chat feed and
  * integration surfaces. Modeled on the integration / Composio sign-in card:
  * a small logo on the LEFT, a title + (optional) description in the middle,
- * and a single action area on the RIGHT, on a grey (`bg-chip`) slab.
+ * and an action area on a grey (`bg-chip`) slab. Described block cards place
+ * actions below the text on phones and on the right from desktop width.
  *
  * One component, two render shapes:
  *  - block (default): a full-width `<div>` row — feed cards (reconnect,
@@ -71,7 +72,13 @@ export function RowCard({
     ? "rounded-2xl border border-line/50 bg-input"
     : "rounded-xl bg-chip";
   const mediaTone = raised ? "bg-chip" : "bg-input";
-  const rowClass = `${inline ? "inline-flex" : "flex w-full"} items-center gap-3 ${slabTone} px-3 py-2.5 min-w-0`;
+  // Described block cards give actions their own phone row, so the action
+  // cannot squeeze the explanation. Inline prose and desktop retain one row.
+  const stackedAction = !inline && description != null && action != null;
+  const layout = stackedAction
+    ? "grid w-full grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 md:flex md:gap-3"
+    : `${inline ? "inline-flex" : "flex w-full"} gap-3`;
+  const rowClass = `${layout} items-center ${slabTone} px-3 py-2.5 min-w-0`;
   const titleSize =
     size === "md" ? "text-[15px] font-semibold" : "text-[13px] font-medium";
   const bodySize = size === "md" ? "text-[13px]" : "text-[11px]";
@@ -92,7 +99,15 @@ export function RowCard({
         )}
       </span>
       {action != null && (
-        <span className="flex shrink-0 items-center gap-2">{action}</span>
+        <span
+          className={
+            stackedAction
+              ? "col-start-2 flex min-w-0 flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap"
+              : "flex shrink-0 items-center gap-2"
+          }
+        >
+          {action}
+        </span>
       )}
     </Wrapper>
   );

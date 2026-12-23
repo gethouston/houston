@@ -3,6 +3,12 @@
 Every `version` bump in `inventory.yaml` needs a matching entry here (enforced by
 `pnpm check:parity`). Newest first. Use `## vN` headings.
 
+## v162 - 2026-12-22
+
+Described block RowCards place actions below the text on phones. Desktop and
+inline rows keep their existing layout. Credit copy names the model in the title
+and leaves the switch instruction to its action.
+
 ## v161 - 2026-12-22
 
 The usage-credit card names Claude Max and the Claude Pro credit option.

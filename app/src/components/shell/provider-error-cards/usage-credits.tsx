@@ -27,11 +27,8 @@ export function UsageCreditsRequiredCard({
     <div className="w-full px-1 py-2">
       <RowCard
         media={<AlertTriangleIcon className="size-5" />}
-        title={t("providerError.usageCreditsRequired.title")}
-        description={t("providerError.usageCreditsRequired.body", {
-          model,
-          default: fallbackLabel,
-        })}
+        title={t("providerError.usageCreditsRequired.title", { model })}
+        description={t("providerError.usageCreditsRequired.body")}
         action={
           fallback && onApplyModel ? (
             <RowCardButton

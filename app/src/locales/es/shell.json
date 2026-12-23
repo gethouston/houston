@@ -564,8 +564,8 @@
   },
   "providerError": {
     "usageCreditsRequired": {
-      "title": "Requiere Claude Max",
-      "body": "{{model}} requiere Claude Max. En Claude Pro necesita créditos de uso. Cambia a {{default}} para seguir.",
+      "title": "{{model}} necesita Claude Max",
+      "body": "En Claude Pro, necesita créditos de uso.",
       "switchModel": "Cambiar a {{default}}"
     },
     "rateLimited": {
