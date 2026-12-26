@@ -11,10 +11,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@houston-ai/core";
-import { cjk } from "@streamdown/cjk";
-import { code } from "@streamdown/code";
-import { math } from "@streamdown/math";
-import { mermaid } from "@streamdown/mermaid";
 import type { UIMessage } from "ai";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type {
@@ -33,8 +29,9 @@ import {
   useMemo,
   useState,
 } from "react";
-import { defaultRehypePlugins, Streamdown } from "streamdown";
+import { defaultRehypePlugins } from "streamdown";
 import { Autolink } from "../autolink";
+import { DeferredStreamdown as Streamdown } from "../deferred-streamdown";
 import { FileChip } from "../file-chip";
 import { FILE_PATH_ATTR, fileLinkRehypePlugin } from "../file-link-rehype";
 import { fileNameOf, labelExtensionSuffix } from "../file-path";
@@ -446,8 +443,6 @@ export type MessageResponseProps = ComponentProps<typeof Streamdown> & {
   mentions?: readonly MentionTarget[];
 };
 
-const streamdownPlugins = { cjk, code, math, mermaid };
-
 export const MessageResponse = memo(
   ({
     className,
@@ -607,7 +602,6 @@ export const MessageResponse = memo(
             "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
             className,
           )}
-          plugins={streamdownPlugins}
           components={components}
           rehypePlugins={rehypePlugins}
           // streamdown 2.7 boxes tables at 300px with their own scroll; replies keep full-height tables.
