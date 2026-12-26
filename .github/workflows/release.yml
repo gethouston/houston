@@ -1192,6 +1192,47 @@ jobs:
       - name: Wait for the per-arch updater apps' notarization
         wait: notarize-updater-apps
 
+      - name: Compare per-arch updater apps with the universal app
+        if: ${{ matrix.flavor != 'staging' }}
+        env:
+          UNIVERSAL_APP: ${{ steps.artifacts.outputs.app }}
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          for ARCH in aarch64 x86_64; do
+            APP="target/$ARCH-apple-darwin/release/bundle/macos/Houston.app"
+            SLICE=$ARCH; [ "$ARCH" = aarch64 ] && SLICE=arm64
+            for KEY in CFBundleIdentifier CFBundleShortVersionString; do
+              EXPECTED=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$UNIVERSAL_APP/Contents/Info.plist")
+              ACTUAL=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$APP/Contents/Info.plist")
+              if [ "$ACTUAL" != "$EXPECTED" ]; then
+                echo "::error::$ARCH $KEY '$ACTUAL' differs from universal '$EXPECTED'"
+                exit 1
+              fi
+            done
+            for TARGET in "$APP" "$APP"/Contents/MacOS/*; do
+              REFERENCE="$UNIVERSAL_APP${TARGET#"$APP"}"
+              EXPECTED=$(codesign -d --arch "$SLICE" -vv "$REFERENCE" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+              ACTUAL=$(codesign -d -vv "$TARGET" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+              if [ -z "$EXPECTED" ] || [ "$ACTUAL" != "$EXPECTED" ]; then
+                echo "::error::$TARGET team '$ACTUAL' differs from universal '$EXPECTED'"
+                exit 1
+              fi
+              [ "$TARGET" != "$APP" ] || continue
+              # Read the matching universal slice: Bun and claude need their JIT entitlements.
+              codesign -d --arch "$SLICE" --entitlements :- "$REFERENCE" > "$WORK/universal.plist"
+              codesign -d --entitlements :- "$TARGET" > "$WORK/per-arch.plist"
+              plutil -convert json -o - "$WORK/universal.plist" | jq -S . > "$WORK/universal.json"
+              plutil -convert json -o - "$WORK/per-arch.plist" | jq -S . > "$WORK/per-arch.json"
+              if ! diff -u "$WORK/universal.json" "$WORK/per-arch.json"; then
+                echo "::error::$TARGET entitlements differ from universal"
+                exit 1
+              fi
+              echo "$ARCH $(basename "$TARGET"): identifier, version, team and entitlements match"
+            done
+          done
+
       # tauri built and signed each Houston.app.tar.gz before notarization, so
       # it holds the unstapled .app. Rebuild it from the stapled .app as
       # target/updater/Houston_<arch>.app.tar.gz (distinct names, since both
@@ -1322,6 +1363,10 @@ jobs:
             node scripts/ci/verify-updater-signature.mjs \
               "$TAR" "$TAR.sig" app/src-tauri/tauri.conf.json
           done
+
+      - name: Remove per-arch notarization copies
+        if: ${{ matrix.flavor != 'staging' }}
+        run: rm -rf "$RUNNER_TEMP/updater-apps" "$RUNNER_TEMP/updater-apps.zip"
 
       # Staging is a QA-only DMG: it must never enter the checksums file (nor any
       # updater manifest or Sentry upload — see the job header). Prod flavor only.
