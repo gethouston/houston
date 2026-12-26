@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Usage: notarize-dmg.sh <dmg> <app>
-# Sends <dmg> to Apple's notary service once, waits for the verdict, then
-# staples the DMG and <app> (the standalone copy of the .app inside it; the
-# DMG submission issues its ticket too).
+# Usage: notarize.sh <submission> <staple-target>...
+# Sends <submission> (a DMG or a zip) to Apple's notary service once, waits
+# for the verdict, then staples each <staple-target>. Apple issues a ticket
+# for the submission and for every signed bundle inside it, so a target is
+# either the submission itself (a DMG) or a bundle it holds. A zip cannot be
+# stapled, so a zip submission lists only the bundles.
 #
 # Retry rules:
 # - Upload: retried only while no submission id came back.
 # - Wait: a dropped connection or an expired `wait` waits again on the SAME
-#   id, so the DMG keeps its place in Apple's queue. Everything stops at the
+#   id, so the submission keeps its place in Apple's queue. Everything stops at the
 #   deadline (NOTARY_DEADLINE_SECONDS, default 85 min, inside the 90 min step
 #   cap), not after a fixed number of tries.
 # - Invalid/Rejected fails at once: it is Apple's answer for these bytes.
@@ -18,12 +20,13 @@
 # NOTARY_STAPLE_ATTEMPTS (5).
 set -euo pipefail
 
-if [ $# -ne 2 ]; then
-  echo "usage: $0 <dmg> <app>" >&2
+if [ $# -lt 2 ]; then
+  echo "usage: $0 <submission> <staple-target>..." >&2
   exit 2
 fi
-DMG="$1"
-APP="$2"
+SUBMISSION="$1"
+shift
+NAME=$(basename "$SUBMISSION")
 KEY="${APPLE_API_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${APPLE_API_KEY}.p8}"
 DEADLINE=$((SECONDS + ${NOTARY_DEADLINE_SECONDS:-5100}))
 BASE="${NOTARY_RETRY_BASE_SECONDS:-15}"
@@ -53,13 +56,13 @@ attempt=0
 while [ -z "$ID" ]; do
   attempt=$((attempt + 1))
   echo "=== Upload attempt $attempt ==="
-  notary submit "$DMG" --output-format json > "$WORK/submit.json" \
+  notary submit "$SUBMISSION" --output-format json > "$WORK/submit.json" \
     || echo "notarytool submit exited $?"
   cat "$WORK/submit.json"; echo
   ID=$(json_field id "$WORK/submit.json")
   if [ -z "$ID" ]; then
     if [ "$(remaining)" -le 0 ]; then
-      echo "::error::Could not upload the DMG to Apple's notary service before the deadline"
+      echo "::error::Could not upload $NAME to Apple's notary service before the deadline"
       exit 1
     fi
     backoff "$attempt"
@@ -84,7 +87,7 @@ while :; do
     Accepted) break ;;
     Invalid | Rejected)
       notary log "$ID" || echo "::warning::could not fetch the notary log for $ID"
-      echo "::error::Apple returned $STATUS for the DMG; the notary log above names the offending files"
+      echo "::error::Apple returned $STATUS for $NAME; the notary log above names the offending files"
       exit 1
       ;;
   esac
@@ -108,5 +111,6 @@ staple() {
   echo "::error::Could not staple $1: Apple accepted submission $ID but its ticket never became fetchable"
   return 1
 }
-staple "$DMG"
-staple "$APP"
+for TARGET in "$@"; do
+  staple "$TARGET"
+done

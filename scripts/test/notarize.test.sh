@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Drives scripts/ci/notarize-dmg.sh against a fake `xcrun` that replays
+# Drives scripts/ci/notarize.sh against a fake `xcrun` that replays
 # scripted notarytool/stapler answers, one line per call (the last line
 # repeats). Runs anywhere bash and jq exist; no Apple tools needed.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-NOTARIZE="$ROOT/scripts/ci/notarize-dmg.sh"
+NOTARIZE="$ROOT/scripts/ci/notarize.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
@@ -38,7 +38,8 @@ ACCEPTED='{"id":"abc-123","status":"Accepted","message":"Processing complete"}'
 IN_PROGRESS='{"id":"abc-123","status":"In Progress"}'
 INVALID='{"id":"abc-123","status":"Invalid","message":"Processing complete"}'
 
-# scenario <name> <expected exit> <deadline s> then queue files as "<queue>=<lines>"
+# scenario <name> <expected exit> <deadline s> then queue files as "<queue>=<lines>".
+# ARGS (submission, then staple targets) defaults to the DMG leg's call.
 scenario() {
   local name="$1" want="$2" deadline="$3"
   shift 3
@@ -48,10 +49,11 @@ scenario() {
   for spec in "$@"; do
     printf '%b\n' "${spec#*=}" >"$FAKE/${spec%%=*}"
   done
-  local got=0
+  local got=0 args
+  read -ra args <<<"${ARGS:-$TMP/Houston.dmg $TMP/Houston.dmg}"
   PATH="$TMP/bin:$PATH" APPLE_API_KEY=k APPLE_API_ISSUER=i APPLE_API_KEY_PATH=/dev/null \
     NOTARY_DEADLINE_SECONDS="$deadline" NOTARY_RETRY_BASE_SECONDS="${BASE:-0}" NOTARY_STAPLE_ATTEMPTS=3 \
-    "$NOTARIZE" "$TMP/Houston.dmg" "$TMP/Houston.app" >"$FAKE/out" 2>&1 || got=$?
+    "$NOTARIZE" "${args[@]}" >"$FAKE/out" 2>&1 || got=$?
   if [ "$got" -ne "$want" ]; then
     echo "FAIL $name: exit $got, want $want"
     cat "$FAKE/out"
@@ -77,16 +79,14 @@ expect_out() {
 }
 
 # Upload fails once; the wait drops twice and expires once; the DMG ticket
-# lags once. One submission, the wait retried on the same id, both stapled.
+# lags once. One submission, the wait retried on the same id, DMG stapled.
 scenario flaky 0 60 \
   "submit=1 -\n0 $ID" \
   "wait=1 -\n1 -\n1 $IN_PROGRESS\n0 $ACCEPTED" \
-  "staple-Houston.dmg=65 -\n0 -" \
-  "staple-Houston.app=0 -"
+  "staple-Houston.dmg=65 -\n0 -"
 expect_calls flaky submit 2
 expect_calls flaky wait 4
 expect_calls flaky staple-Houston.dmg 2
-expect_calls flaky staple-Houston.app 1
 # Every wait is on the submission id, with the time left as its timeout.
 if grep "^notarytool wait" "$TMP/flaky/argv" | grep -vqE '^notarytool wait abc-123 --timeout [0-9]+ '; then
   echo "FAIL flaky: a wait was not on abc-123 with --timeout"
@@ -119,15 +119,30 @@ if [ "$ELAPSED" -lt 3 ] || [ "$ELAPSED" -gt 5 ]; then
 fi
 expect_out capped "before the deadline"
 
-# The .app ticket never appears: fail after the staple retries.
-scenario no-app-ticket 1 60 "submit=0 $ID" "wait=0 $ACCEPTED" \
-  "staple-Houston.dmg=0 -" "staple-Houston.app=65 -"
-expect_calls no-app-ticket staple-Houston.app 3
+# The per-arch updater leg: a zip goes up, the two apps inside it are
+# stapled, and the zip itself never is.
+ARGS="$TMP/updater-apps.zip $TMP/aarch64.app $TMP/x86_64.app" \
+  scenario zip 0 60 "submit=0 $ID" "wait=0 $ACCEPTED" \
+  "staple-aarch64.app=0 -" "staple-x86_64.app=0 -"
+expect_calls zip staple-updater-apps.zip 0
+expect_calls zip staple-aarch64.app 1
+expect_calls zip staple-x86_64.app 1
+if ! grep -qE '^notarytool submit [^ ]*/updater-apps\.zip ' "$TMP/zip/argv"; then
+  echo "FAIL zip: the zip was not the submission"
+  cat "$TMP/zip/argv"
+  exit 1
+fi
+
+# An app ticket never appears: fail after the staple retries.
+ARGS="$TMP/updater-apps.zip $TMP/aarch64.app $TMP/x86_64.app" \
+  scenario no-app-ticket 1 60 "submit=0 $ID" "wait=0 $ACCEPTED" \
+  "staple-aarch64.app=0 -" "staple-x86_64.app=65 -"
+expect_calls no-app-ticket staple-x86_64.app 3
 expect_out no-app-ticket "Could not staple"
 
 # Uploads never return an id: give up at the deadline, never wait.
 scenario no-upload 1 2 "submit=1 -"
 expect_calls no-upload wait 0
-expect_out no-upload "Could not upload the DMG"
+expect_out no-upload "Could not upload Houston.dmg"
 
-echo "notarize-dmg.sh: all scenarios passed"
+echo "notarize.sh: all scenarios passed"
