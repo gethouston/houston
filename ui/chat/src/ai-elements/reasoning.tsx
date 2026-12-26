@@ -8,10 +8,6 @@ import {
   ErrorBoundary,
 } from "@houston-ai/core";
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { cjk } from "@streamdown/cjk";
-import { code } from "@streamdown/code";
-import { math } from "@streamdown/math";
-import { mermaid } from "@streamdown/mermaid";
 import { BrainIcon, ChevronDownIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import {
@@ -24,7 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Streamdown } from "streamdown";
+import { DeferredStreamdown as Streamdown } from "../deferred-streamdown";
 
 import { Shimmer } from "./shimmer";
 
@@ -205,8 +201,6 @@ export type ReasoningContentProps = ComponentProps<
   children: string;
 };
 
-const streamdownPlugins = { cjk, code, math, mermaid };
-
 export const ReasoningContent = memo(
   ({ className, children, ...props }: ReasoningContentProps) => (
     <CollapsibleContent
@@ -222,9 +216,7 @@ export const ReasoningContent = memo(
           <div className="whitespace-pre-wrap break-words">{children}</div>
         }
       >
-        <Streamdown plugins={streamdownPlugins} tableMaxHeight={0}>
-          {children}
-        </Streamdown>
+        <Streamdown tableMaxHeight={0}>{children}</Streamdown>
       </ErrorBoundary>
     </CollapsibleContent>
   ),
