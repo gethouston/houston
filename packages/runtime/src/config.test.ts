@@ -152,12 +152,6 @@ test("env overrides still win over the table", async () => {
   expect(config.model).toBe("claude-opus-5");
 });
 
-test("the table carries a default for every provider the runtime names", () => {
-  for (const provider of Object.keys(DEFAULTS_BY_PROVIDER)) {
-    expect(DEFAULT_MODEL[provider], provider).toBeTypeOf("string");
-  }
-});
-
 /**
  * Where the code sandbox's ADDRESS lives, which is the whole point of the
  * relay: server mode holds it, a turn worker must not — the gateway serves the

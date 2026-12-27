@@ -21,15 +21,6 @@ describe("resolveSkillsListState", () => {
 });
 
 describe("skillsListShowsRows", () => {
-  it("is false for the count an empty list would be titled with", () => {
-    strictEqual(skillsListShowsRows(0), false);
-  });
-
-  it("is true as soon as one row survives the query", () => {
-    strictEqual(skillsListShowsRows(1), true);
-    strictEqual(skillsListShowsRows(12), true);
-  });
-
   it("is the same rule the list state answers with", () => {
     for (const [total, matched] of [
       [0, 0],

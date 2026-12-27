@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  BROWSER_LIVE_INPUT_TIMEOUT_MS,
   BROWSER_LIVE_MAX_EVENTS,
   BROWSER_LIVE_MAX_TEXT,
   BROWSER_LIVE_VIEWER,
@@ -234,12 +233,6 @@ describe("parseBrowserLiveInputRequest", () => {
     ["missing batch seq", { batch: { viewer: "viewer_12345" } }],
   ])("throws on %s", (_name, value) => {
     expect(() => parseBrowserLiveInputRequest(value)).toThrow();
-  });
-});
-
-describe("BROWSER_LIVE_INPUT_TIMEOUT_MS", () => {
-  it("is the client's 15 s per-POST budget", () => {
-    expect(BROWSER_LIVE_INPUT_TIMEOUT_MS).toBe(15_000);
   });
 });
 

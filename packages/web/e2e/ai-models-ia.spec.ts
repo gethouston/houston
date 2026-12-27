@@ -80,43 +80,7 @@ async function openHub(page: Page): Promise<void> {
   await openNavRow(page, "ai-hub");
 }
 
-// ── 1. The AI hub has provider and model-directory surfaces ────────────────
-
-test("Teams owner: the AI hub has AI Providers and AI Models lozenges", async ({
-  page,
-  request,
-}) => {
-  // Model policy is per agent, never a hub mode. Direct model discovery is the
-  // second header lozenge and shares the page query with provider discovery.
-  await armCapabilities(request, OWNER_CAPS);
-  await page.goto("/");
-  await openNavRow(page, "ai-hub");
-
-  // Scoped to the header nav, where the hub names its own lozenges.
-  const headerNav = page.getByRole("navigation", {
-    name: "AI providers and models",
-  });
-  await expect(
-    headerNav.getByRole("button", { name: "AI Providers", exact: true }),
-  ).toBeVisible();
-  const allModels = headerNav.getByRole("button", {
-    name: "AI Models",
-    exact: true,
-  });
-  await expect(allModels).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Available" })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /^Connect / }).first(),
-  ).toBeVisible();
-  const search = page.getByPlaceholder("Search AI models and providers");
-  await search.fill("claude");
-  await allModels.click();
-  await expect(search).toHaveValue("claude");
-  await expect(page.getByRole("heading", { name: "Connected" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Good at" })).toBeVisible();
-});
-
-// ── 2. Plain member: the hub is theirs, but only their own accounts ─────────
+// ── 1. Plain member: the hub is theirs, but only their own accounts ─────────
 
 test("Teams member: the AI Models nav is there, and no usage screen is", async ({
   page,
@@ -165,53 +129,7 @@ test("Teams member in a team space: the hub is theirs, and says so", async ({
   ).toBeVisible();
 });
 
-test("Teams owner in a team space: the same one surface, no account choice", async ({
-  page,
-  request,
-}) => {
-  // An owner has no extra AI-credential authority in a team space any more:
-  // there is no shared account to manage, so they see exactly what a member
-  // sees. A choice control here would be offering an account that cannot exist.
-  await armCapabilities(request, { ...SPACES_CAPS, role: "owner" });
-  await armTeamWorkspace(request);
-  await page.goto("/");
-  await settlesShell(page);
-  await switchToTeam(page);
-  await openHub(page);
-
-  await expect(page.getByText("Your accounts")).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: "Team account" })).toHaveCount(
-    0,
-  );
-  await expect(page.getByText("Team account", { exact: true })).toHaveCount(0);
-});
-
-test("personal space: the hub renders NO account note at all", async ({
-  page,
-  request,
-}) => {
-  // The migration guarantee, asserted. One account means nothing to
-  // disambiguate, so the hub must look exactly like the pre-HOU-976 surface:
-  // no heading, no extra chrome.
-  await armCapabilities(request, { ...SPACES_CAPS, role: "owner" });
-  await armTeamWorkspace(request);
-  await page.goto("/");
-  await settlesShell(page);
-  await openHub(page);
-
-  await expect(page.getByText("Your accounts")).toHaveCount(0);
-  await expect(page.getByText("Team account", { exact: true })).toHaveCount(0);
-  // The hub itself is fully there, so the absence above is the frame, not a
-  // failed render.
-  await expect(page.getByRole("heading", { name: "Available" })).toBeVisible();
-  await expect(
-    page
-      .getByRole("navigation", { name: "AI providers and models" })
-      .getByRole("button", { name: "AI Models", exact: true }),
-  ).toBeVisible();
-});
-
-// ── 3. Per-agent model ceiling editor ──────────────────────────────────────
+// ── 2. Per-agent model ceiling editor ──────────────────────────────────────
 
 test("a per-agent model ceiling offers the full catalog (no org narrowing)", async ({
   page,
@@ -254,7 +172,7 @@ test("a per-agent model ceiling offers the full catalog (no org narrowing)", asy
   await expect(page.getByText(/Sonnet/i).first()).toBeVisible();
 });
 
-// ── 4. Account usage has exactly one home ──────────────────────────────────
+// ── 3. Account usage has exactly one home ──────────────────────────────────
 
 test("account usage renders on the hub's Connected row and nowhere else", async ({
   page,
@@ -288,7 +206,7 @@ test("account usage renders on the hub's Connected row and nowhere else", async 
   await expect(await adminRow(page)).toBeVisible();
 });
 
-// ── 5. A member connects, and their own turns are configured (HOU-976) ─────
+// ── 4. A member connects, and their own turns are configured (HOU-976) ─────
 
 test("a team-space member's connect configures THEIR turns, with no scope on the wire", async ({
   page,

@@ -15,11 +15,8 @@ test("parseTurnRequest leaves an absent mode absent, for the conversation's kept
   expect(parseTurnRequest({ ...BASE, mode: "" }).mode).toBeUndefined();
 });
 
-test("parseTurnRequest accepts an explicit plan mode", () => {
+test("parseTurnRequest accepts explicit plan and auto modes", () => {
   expect(parseTurnRequest({ ...BASE, mode: "plan" }).mode).toBe("plan");
-});
-
-test("parseTurnRequest accepts an explicit auto mode", () => {
   expect(parseTurnRequest({ ...BASE, mode: "auto" }).mode).toBe("auto");
 });
 

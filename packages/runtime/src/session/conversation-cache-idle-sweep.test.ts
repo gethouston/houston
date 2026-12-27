@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { WireEvent } from "@houston/runtime-client";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterAll, afterEach, expect, test, vi } from "vitest";
 import type {
   CreateSessionOptions,
   HarnessBackend,
@@ -38,6 +38,7 @@ vi.mock("../ai/providers", async (importOriginal) => {
   };
 });
 
+vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
 const { getConversation, conversations } = await import("./conversation-cache");
 const { setDefaultBackend } = await import("../backends/registry");
 
@@ -72,7 +73,9 @@ const backend: HarnessBackend = {
   },
 };
 
-const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 afterEach(() => {
   modelState.model = null;
@@ -89,7 +92,7 @@ test("a settled session past the idle TTL is disposed with no further access", a
 
   // Longer than the TTL plus the (TTL-clamped) sweep interval; nothing touches
   // the cache meanwhile.
-  await settle(200);
+  await vi.advanceTimersByTimeAsync(200);
   expect(session.disposed).toBe(true);
   expect(conversations.has("quiet")).toBe(false);
 });
@@ -100,7 +103,7 @@ test("a session with an in-flight turn survives the clock sweep", async () => {
 
   const conv = await getConversation("busy");
   conv.pending = 1; // chat.ts pins a session this way while a turn is queued
-  await settle(200);
+  await vi.advanceTimersByTimeAsync(200);
   expect((conv.session as IdleSession).disposed).toBe(false);
   expect(conversations.has("busy")).toBe(true);
   conv.pending = 0;

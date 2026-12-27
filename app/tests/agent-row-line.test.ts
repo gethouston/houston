@@ -55,13 +55,6 @@ describe("an agent row's second line", () => {
     });
   });
 
-  it("never invites someone the board would refuse", () => {
-    deepStrictEqual(agentRowLine(AGENT, summary({ history: "none" }), false), {
-      kind: "role",
-      role: "Email assistant",
-    });
-  });
-
   it("says nothing for an unconfirmed employee with no role", () => {
     deepStrictEqual(agentRowLine({}, summary({}), true), { kind: "empty" });
   });

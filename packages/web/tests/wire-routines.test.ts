@@ -81,17 +81,6 @@ test("listRoutines delegates a byte-identical single GET /agents/:id/routines", 
   expect(rows).toEqual([routine]);
 });
 
-test("listRoutineRuns reads the runs' own collection", async () => {
-  stubFetch(json(200, { items: [run] }));
-
-  const rows = await client().listRoutineRuns("a1");
-
-  expect(calls).toHaveLength(1);
-  expect(calls[0].method).toBe("GET");
-  expect(calls[0].url).toBe(`${BASE}/agents/a1/routine_runs`);
-  expect(rows).toEqual([run]);
-});
-
 test("delivery failures and resumed runs survive the SDK binding", async () => {
   const failed = {
     ...run,

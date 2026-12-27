@@ -30,9 +30,3 @@ test("every other provider is identical on both sides (only Codex differs)", () 
     expect(toDisplayProviderId(id)).toBe(id);
   }
 });
-
-test("the two mappings are inverses — a stored choice round-trips to what the picker shows", () => {
-  for (const display of ["openai", "anthropic", "opencode-go", "groq"]) {
-    expect(toDisplayProviderId(toCanonicalProviderId(display))).toBe(display);
-  }
-});

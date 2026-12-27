@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { Language } from "./run";
 import { DEFAULT_LIMITS, runInSandbox, safeJoin } from "./run";
 
@@ -121,13 +121,9 @@ describe("runInSandbox", () => {
     });
     const pid = Number(r.stdout.trim().split(/\s+/)[0]);
     expect(Number.isInteger(pid) && pid > 0).toBe(true);
-    await new Promise((res) => setTimeout(res, 250));
-    let alive = true;
-    try {
-      process.kill(pid, 0); // signal 0 = existence check
-    } catch {
-      alive = false;
-    }
-    expect(alive).toBe(false);
+    await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), {
+      interval: 20,
+      timeout: 2000,
+    });
   });
 });

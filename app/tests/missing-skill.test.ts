@@ -1,9 +1,6 @@
 import { strictEqual } from "node:assert";
 import { describe, it } from "node:test";
-import {
-  isMissingSkillError,
-  MISSING_SKILL_KIND,
-} from "../src/lib/missing-skill.ts";
+import { isMissingSkillError } from "../src/lib/missing-skill.ts";
 
 describe("missing-skill classifier (HOU-515 / HOU-441)", () => {
   it("matches a 404 HoustonEngineError — the host's 'skill not found'", () => {
@@ -14,13 +11,6 @@ describe("missing-skill classifier (HOU-515 / HOU-441)", () => {
       isMissingSkillError({ status: 404, name: "HoustonEngineError" }),
       true,
     );
-  });
-
-  it("matches the stable engine error kind", () => {
-    // Mirrors SkillError::NotFound -> kind "skill_not_found" in
-    // engine/houston-engine-core/src/skills.rs. A typed kind is still tolerated
-    // for forward/backward compat, should the host ever emit one.
-    strictEqual(MISSING_SKILL_KIND, "skill_not_found");
   });
 
   it("recognizes a plain { kind } error body", () => {

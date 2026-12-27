@@ -15,11 +15,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { startTurnRequestFilesystem } from "./turn-claimed-hydration";
 import { awaitDeferredNeed, WHOLE_TREE_WAIT_MS } from "./turn-deferred-files";
 import { loadingAllFiles } from "./turn-deferred.test-support";
-import {
-  syncTurnFilesystem,
-  TURN_DEFERRED_MAX_BYTES,
-  TURN_HYDRATE_MAX_BYTES,
-} from "./turn-filesystem";
+import { syncTurnFilesystem } from "./turn-filesystem";
 
 const PREFIX = "ws/w1/agent-1";
 const AGENT = "workspaces/Personal/Bob";
@@ -77,10 +73,6 @@ function claimedTurn(
     timings: {},
   }).then(loadingAllFiles);
 }
-
-test("the person's files have a budget of their own, larger than the startup cap", () => {
-  expect(TURN_DEFERRED_MAX_BYTES).toBeGreaterThan(TURN_HYDRATE_MAX_BYTES);
-});
 
 test("a claimed turn whose user files pass the startup cap still starts and loads them", async () => {
   const { store } = storeWithUserFiles(8 * CRITICAL_CAP);

@@ -120,9 +120,3 @@ function realTreeFingerprint(): string {
     expect(realTreeFingerprint()).toBe(before);
   },
 );
-
-test("real-data test is a deliberate no-op unless explicitly enabled", () => {
-  // A trivially-green assertion so the suite reports the guard ran. The guarded
-  // test above is the real coverage when explicitly enabled.
-  expect(typeof haveDataset).toBe("boolean");
-});

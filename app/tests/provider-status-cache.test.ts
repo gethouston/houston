@@ -174,16 +174,3 @@ test("a probe overtaken by a space switch is dropped, both ways", () => {
     assert.equal(providerProbeScopeChanged(startedInTeam), true);
   });
 });
-
-test("a dropped probe writes nothing under the space it resolved in", () => {
-  const storage = memoryStorage();
-  // The hub's probe returns EARLY on a changed scope, so the persist below never
-  // runs — the team's key stays empty rather than holding personal statuses.
-  const startedIn = inSpace(null, activeProviderStatusScope);
-  inSpace(TEAM_ORG, () => {
-    if (!providerProbeScopeChanged(startedIn))
-      saveCachedProviderStatuses({ anthropic: CONNECTED }, storage);
-    assert.deepEqual(loadCachedProviderStatuses(storage, TEAM_ORG), {});
-    assert.deepEqual(loadCachedProviderStatuses(storage, "personal"), {});
-  });
-});

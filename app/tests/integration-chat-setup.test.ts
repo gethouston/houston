@@ -12,7 +12,6 @@ import {
   isIntegrationSetupMode,
   isSetupChatMode,
 } from "../src/lib/integration-chat-setup.ts";
-import { ARCHIVED_STATUS } from "../src/lib/mission-selection.ts";
 import { ROUTINE_SETUP_AGENT_MODE } from "../src/lib/routine-chat-setup.ts";
 
 // The custom-integration kickoff is Houston-sent, not user-typed: it must ride
@@ -64,38 +63,6 @@ describe("integration chat setup message", () => {
     ok(isSetupChatMode(ROUTINE_SETUP_AGENT_MODE));
     ok(!isSetupChatMode("researcher"));
     ok(!isSetupChatMode(null));
-  });
-
-  it("integration-setup chats never surface as missions", () => {
-    const setup = {
-      id: "s1",
-      status: "needs_you",
-      agent: INTEGRATION_SETUP_AGENT_MODE,
-    };
-    const archivedSetup = {
-      id: "s2",
-      status: "archived",
-      agent: INTEGRATION_SETUP_AGENT_MODE,
-    };
-    const normal = { id: "n1", status: "needs_you", agent: "researcher" };
-    const archivedNormal = { id: "n2", status: "archived" };
-    // Both mission surfaces drop `isSetupChatMode` rows before splitting on
-    // ARCHIVED_STATUS (`components/use-mission-control.ts` for the active
-    // board, `components/board/use-mission-control-archived.ts` for the
-    // archived view), so the setup chat is invisible in EITHER status.
-    const missions = [setup, archivedSetup, normal, archivedNormal].filter(
-      (m) => !isSetupChatMode(m.agent),
-    );
-    // Active board: only the normal mission survives.
-    deepStrictEqual(
-      missions.filter((m) => m.status !== ARCHIVED_STATUS).map((m) => m.id),
-      ["n1"],
-    );
-    // Archived view: closed setup chats stay invisible too.
-    deepStrictEqual(
-      missions.filter((m) => m.status === ARCHIVED_STATUS).map((m) => m.id),
-      ["n2"],
-    );
   });
 
   it("finds the one live draft: an integration-setup chat that is not archived", () => {

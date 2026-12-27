@@ -345,15 +345,12 @@ test.each(
     "Extra inputs are not permitted",
     "value is not a valid integer",
     "Input should be a valid dictionary or object to extract fields from on parameter `sorts.N`",
-  ].flatMap((error) =>
-    [200, 500].flatMap((status) =>
-      ["GOOGLE_MAPS_SEARCH", "tools.croma.org.default.op1"].map((action) => ({
-        error,
-        status,
-        action,
-      })),
-    ),
-  ),
+  ].map((error, index) => ({
+    error,
+    status: index % 2 === 0 ? 200 : 500,
+    action:
+      index % 2 === 0 ? "GOOGLE_MAPS_SEARCH" : "tools.croma.org.default.op1",
+  })),
 )(
   "parameter rejection gives exact recovery for $action, HTTP $status: $error",
   async ({ error, status, action }) => {

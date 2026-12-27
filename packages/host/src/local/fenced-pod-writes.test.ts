@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,9 +35,8 @@ const fakeSpawner: RuntimeSpawner = {
 
 /** The agent's store prefix plus its write lease. */
 class LeasedStore {
-  private readonly objects = new LocalDirStore(
-    mkdtempSync(join(tmpdir(), "fenced-pod-store-")),
-  );
+  readonly directory = mkdtempSync(join(tmpdir(), "fenced-pod-store-"));
+  private readonly objects = new LocalDirStore(this.directory);
   private token = 0;
   private holder = "";
   /** Whether the holder is a running engine that keeps renewing. */
@@ -200,7 +199,6 @@ test("an edit on a pod superseded while idle is refused, never acknowledged and 
   const shownOnA = (await routines(podA.base))[0]?.schedule;
   // A's stop runs its final sync, which meets the fence if A kept the edit
   // (the watcher skips the workspaces subtree, so nothing syncs earlier).
-  await new Promise((resolve) => setTimeout(resolve, 200));
   await stop(podA.host);
 
   // The recycle: the agent's next pod hydrates what the store holds.
@@ -315,7 +313,15 @@ test("an acknowledged edit survives a takeover that lands minutes later", async 
   expect(patched.status).toBe(200);
   // "Minutes later": past the upload that follows the answer, long before
   // any pass of A's would run.
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  const stored = join(
+    remote.directory,
+    "workspaces/Work/Sales/.houston/routines/routines.json",
+  );
+  await vi.waitFor(() =>
+    expect(JSON.parse(readFileSync(stored, "utf8"))).toContainEqual(
+      expect.objectContaining({ id: routine.id, schedule: "0 7 * * *" }),
+    ),
+  );
   remote.mint();
   await stop(podA.host);
 

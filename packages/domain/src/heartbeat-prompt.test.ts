@@ -232,18 +232,6 @@ describe("prompt", () => {
     expect(off).not.toContain("suggest_actions");
   });
 
-  test("carries the local date, the zone and the snapshot", () => {
-    expect(prompt).toContain("2026-10-10, 08:00");
-    expect(prompt).toContain("Europe/Madrid");
-    expect(prompt).toContain('Ana: "Invoice" (waiting on a sign-in)');
-    expect(prompt).not.toContain("Finished since the last briefing");
-  });
-
-  test("forbids acting and asks for suggest_actions", () => {
-    expect(prompt).toContain("Do NOT start, retry");
-    expect(prompt).toContain("suggest_actions");
-  });
-
   // The host fires only on a non-empty snapshot and has already pinged the
   // person, so a silent "nothing to say" token would land raw in the chat.
   test("always asks for a briefing, never a silent token", () => {

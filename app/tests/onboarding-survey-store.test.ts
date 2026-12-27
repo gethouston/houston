@@ -1,5 +1,5 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert";
-import { describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { reconcileSurveyCopies } from "../src/lib/onboarding-survey-reconcile.ts";
 import {
   loadSurveyPreference,
@@ -17,8 +17,16 @@ import {
   serializeOnboardingSurveyPreference,
 } from "../src/lib/onboarding-survey.ts";
 
-// The store logs the engine-write failures it deliberately swallows.
-console.error = () => {};
+function muteEngineWriteErrors() {
+  let originalError: typeof console.error;
+  before(() => {
+    originalError = console.error;
+    console.error = () => {};
+  });
+  after(() => {
+    console.error = originalError;
+  });
+}
 
 const UID = "uid-1";
 const MIRROR_KEY = onboardingSurveyLocalKey(UID);
@@ -73,6 +81,8 @@ const record = (
 });
 
 describe("onboarding survey store durability", () => {
+  muteEngineWriteErrors();
+
   it("keeps the answer on the device when the engine write fails", async () => {
     // Deliberately non-blocking: a pod blip must
     // not block the save or re-ask an answered question.
@@ -234,6 +244,8 @@ describe("reconciling the two copies of one record", () => {
 });
 
 describe("local state that never moves updatedAt", () => {
+  muteEngineWriteErrors();
+
   it("keeps a dismissal whose engine write failed", async () => {
     // `applyCompletionDismissed` deliberately leaves `updatedAt` (and the sync
     // stamp) alone — it is not an answer. So a dismissal the pod refused ties

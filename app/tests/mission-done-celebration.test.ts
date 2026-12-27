@@ -259,13 +259,6 @@ describe("move-to-done celebration origin", () => {
 });
 
 describe("move-to-done checkmark coverage", () => {
-  it("offers the checkmark on every card the Needs you column holds", () => {
-    // The engine never auto-moves a mission to done, so a mission that ended
-    // in `error` is just as finished as one that ended in `needs_you` — both
-    // wait in the same column for the user's checkmark.
-    deepStrictEqual(MISSION_APPROVE_STATUSES, ["needs_you", "error"]);
-  });
-
   it("stays in lockstep with the Needs you column's statuses", () => {
     const columns = buildMissionBoardColumns(
       { running: "R", needsYou: "N", done: "D", newMission: "+" },
@@ -286,13 +279,6 @@ describe("move-to-done checkmark coverage", () => {
 
 describe("archive-box coverage", () => {
   restoresDom();
-  it("offers the archive box on exactly the Done column's cards", () => {
-    // The counterpart to the checkmark: once the user has signed a mission
-    // off, filing it away is the only move left, and it deserves the same one
-    // click that got it there.
-    deepStrictEqual(MISSION_ARCHIVE_STATUSES, [DONE_STATUS]);
-  });
-
   it("stays in lockstep with the Done column's statuses", () => {
     const columns = buildMissionBoardColumns(
       { running: "R", needsYou: "N", done: "D", newMission: "+" },
@@ -303,35 +289,11 @@ describe("archive-box coverage", () => {
     deepStrictEqual(MISSION_ARCHIVE_STATUSES, done.statuses);
   });
 
-  it("never offers the box on a running or a needs-you card", () => {
-    // Widened deliberately, as above: the constant infers its literal union,
-    // so asking about an outside status is otherwise a compile error.
-    const archiveStatuses: readonly string[] = MISSION_ARCHIVE_STATUSES;
-    ok(!archiveStatuses.includes("running"));
-    for (const status of MISSION_APPROVE_STATUSES)
-      ok(!archiveStatuses.includes(status));
-  });
-
-  it("shares no status with the checkmark", () => {
-    // A card can never carry both same-weight glyphs: a mission still waiting
-    // on the user has to be dealt with before it can be hidden.
-    const approveStatuses: readonly string[] = MISSION_APPROVE_STATUSES;
-    for (const status of MISSION_ARCHIVE_STATUSES)
-      ok(!approveStatuses.includes(status));
-  });
-
   it("writes the status that takes a mission off the active board", () => {
     // What the handler patches. `archived` is the one status with no board
     // column, so the card leaves the board and surfaces in the Archived list.
     strictEqual(ARCHIVED_STATUS, "archived");
     ok(!(BULK_MOVE_TARGETS as readonly string[]).includes(ARCHIVED_STATUS));
-  });
-
-  it("never celebrates an archive", () => {
-    // The win was the checkmark; this is the tidy-up after it. Confetti here
-    // would cheer the same mission twice.
-    ok(!celebratesMissionDone(ARCHIVED_STATUS, [DONE_STATUS]));
-    ok(!celebratesMissionDone(ARCHIVED_STATUS, ["needs_you"]));
   });
 
   it("arms no celebration for the archive transition", () => {

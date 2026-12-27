@@ -295,18 +295,18 @@ describe("setGroupIdentityOp", () => {
   const styled = (over: Partial<SidebarLayout["groups"][number]>) =>
     layout({ groups: [{ ...group("grp_1", ["a"]), ...over }] });
 
-  it("sets the icon alone, leaving the color absent", () => {
-    const result = setGroupIdentityOp(styled({}), "grp_1", { icon: "rocket" });
-    strictEqual(result.groups[0]?.icon, "rocket");
-    strictEqual("color" in (result.groups[0] as object), false);
-  });
+  it("sets one field alone, leaving the other absent", () => {
+    const iconOnly = setGroupIdentityOp(styled({}), "grp_1", {
+      icon: "rocket",
+    });
+    strictEqual(iconOnly.groups[0]?.icon, "rocket");
+    strictEqual("color" in (iconOnly.groups[0] as object), false);
 
-  it("sets the color alone, leaving the icon absent", () => {
-    const result = setGroupIdentityOp(styled({}), "grp_1", {
+    const colorOnly = setGroupIdentityOp(styled({}), "grp_1", {
       color: "#5E6AD2",
     });
-    strictEqual(result.groups[0]?.color, "#5E6AD2");
-    strictEqual("icon" in (result.groups[0] as object), false);
+    strictEqual(colorOnly.groups[0]?.color, "#5E6AD2");
+    strictEqual("icon" in (colorOnly.groups[0] as object), false);
   });
 
   it("leaves the other field untouched when only one is patched", () => {

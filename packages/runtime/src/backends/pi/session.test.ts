@@ -10,7 +10,7 @@ import type {
 import type { WireEvent } from "@houston/runtime-client";
 import { expect, test } from "vitest";
 import type { ModelPhase } from "../model-phase";
-import type { ResolvedModel, ThinkingLevel } from "../types";
+import type { ThinkingLevel } from "../types";
 import { SentRequests } from "./model-phase";
 import { PiSession } from "./session";
 
@@ -97,7 +97,6 @@ class StubAgentSession {
   private listeners = new Set<(e: AgentSessionEvent) => void>();
   calls: string[] = [];
   disposeCount = 0;
-  lastModel: unknown;
   lastThinking: ThinkingLevel | undefined;
   contextUsage: { tokens: number | null } | undefined;
   model: { provider: string } | undefined = { provider: "opencode" };
@@ -117,10 +116,6 @@ class StubAgentSession {
   }
   dispose() {
     this.disposeCount++;
-  }
-  async setModel(m: unknown) {
-    this.calls.push("setModel");
-    this.lastModel = m;
   }
   async compact() {
     this.calls.push("compact");
@@ -252,21 +247,6 @@ test("prompt / abort / compact / setThinkingLevel / getContextUsage forward", as
   expect(stub.calls).toEqual(["prompt:go", "abort", "compact"]);
   expect(stub.lastThinking).toBe("high");
   expect(session.getContextUsage()).toEqual({ tokens: 42 });
-});
-
-test("setModel forwards the model straight through to pi", async () => {
-  const { stub, session } = make();
-  const model: ResolvedModel = {
-    provider: "anthropic",
-    id: "claude-opus-4-5",
-    contextWindow: 200_000,
-    reasoning: true,
-  };
-
-  await session.setModel(model);
-
-  expect(stub.calls).toEqual(["setModel"]);
-  expect(stub.lastModel).toBe(model);
 });
 
 test("dispose is idempotent: the underlying session is torn down once", () => {

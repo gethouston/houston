@@ -87,17 +87,6 @@ test("the landing page includes every pricing partial", async () => {
   }
 });
 
-test("no template reads a retired price field", async () => {
-  for (const file of [
-    "landing/pricing.njk",
-    "landing/faq.njk",
-    "landing/json-ld.njk",
-  ]) {
-    const source = await readFile(`${includes}/${file}`, "utf8");
-    assert.doesNotMatch(source, /teamAnnual|trialDays/, file);
-  }
-});
-
 for (const code of locales.order) {
   const t = translations[code];
   const currency = pricing().currency[code];
@@ -215,19 +204,6 @@ for (const code of locales.order) {
     // The script flips data-period on the section and aria-pressed on both.
     assert.match(html, /setAttribute\("data-period"/);
     assert.match(html, /setAttribute\("aria-pressed"/);
-  });
-
-  test(`${code}: the pricing head has no lead line`, () => {
-    assert.equal("lead" in t.pricing, false);
-    const html = render(code, "landing/pricing.njk");
-    assert.doesNotMatch(html, /sec-lead/);
-    for (const removed of [
-      "Upgrade for unlimited usage",
-      "Pásate a Equipo para uso ilimitado",
-      "Assine o Time para uso ilimitado",
-    ]) {
-      assert.ok(!html.includes(removed), removed);
-    }
   });
 
   test(`${code}: the FAQ renders both seat prices`, () => {

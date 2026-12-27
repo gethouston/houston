@@ -92,7 +92,7 @@ async function runWindDown(
       await vi.waitFor(() => expect(turn.signal?.aborted).toBe(true), {
         timeout: 500,
       });
-      await new Promise((resolve) => setTimeout(resolve, 25));
+      await vi.waitFor(() => expect(beatsAfterStop).toBeGreaterThan(1));
       if (!empty)
         appendAssistantMessageAt(dir, turn.conversationId, "Saved progress", {
           turnId: turn.turnId,

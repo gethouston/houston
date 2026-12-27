@@ -196,23 +196,24 @@ describe("the Anthropic picker against pi's live catalog", () => {
 
 describe("the AI Models hub keeps Claude identity without another provider", () => {
   for (const enrich of [true, false]) {
-    for (const [id, name] of PI_ANTHROPIC.filter(([id]) =>
-      LINEUP.includes(id),
-    )) {
-      it(`shows ${name} under Anthropic with snapshot enrichment ${enrich}`, () => {
-        const hub = loadHubCatalog(liveAnthropicCatalog(), { enrich });
+    it(`shows the lineup under Anthropic with snapshot enrichment ${enrich}`, () => {
+      const hub = loadHubCatalog(liveAnthropicCatalog(), { enrich });
+      for (const [id, name] of PI_ANTHROPIC.filter(([id]) =>
+        LINEUP.includes(id),
+      )) {
         const model = hub.models.find((row) =>
           row.offers.some((offer) => offer.modelId === id),
         );
-        strictEqual(model?.lab, "anthropic");
-        strictEqual(model.name, name);
-        strictEqual(labName(model.lab), "Anthropic");
-        strictEqual(modelMarkId(model), "anthropic");
+        strictEqual(model?.lab, "anthropic", id);
+        strictEqual(model.name, name, id);
+        strictEqual(labName(model.lab), "Anthropic", id);
+        strictEqual(modelMarkId(model), "anthropic", id);
         deepStrictEqual(
           model.offers.map((offer) => offer.providerId),
           ["anthropic"],
+          id,
         );
-      });
-    }
+      }
+    });
   }
 });

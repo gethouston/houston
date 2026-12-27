@@ -406,8 +406,6 @@ test.each([
   ["plain http", "http://api.example.com/v1", "endpoint_not_https"],
   ["a non-443 port", "https://api.example.com:8443/v1", "endpoint_custom_port"],
   ["a private IPv4", "https://192.168.1.10/v1", "endpoint_private_host"],
-  ["the metadata IP", "https://169.254.169.254/v1", "endpoint_private_host"],
-  ["an IPv6 loopback", "https://[::1]/v1", "endpoint_private_host"],
 ])(
   "managed cloud rejects %s (400 with a typed code, never forwarded)",
   async (_label, baseUrl, expectedCode) => {

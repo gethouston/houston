@@ -5,7 +5,7 @@ import {
   runWithInteractionCapture,
 } from "../../session/interaction";
 import { makeSuggestActionsTool } from "../../session/tools/suggest-actions";
-import { buildTurnEndHooks, endTurnIfRequested } from "./turn-end-hook";
+import { endTurnIfRequested } from "./turn-end-hook";
 
 /**
  * The Claude backend's answer to pi's `terminate` hint: a PostToolBatch hook
@@ -37,12 +37,6 @@ const callTool = () =>
     undefined,
     {} as never,
   );
-
-test("the hooks option is one PostToolBatch hook on every batch", () => {
-  const hooks = buildTurnEndHooks();
-  expect(Object.keys(hooks)).toEqual(["PostToolBatch"]);
-  expect(hooks.PostToolBatch).toEqual([{ hooks: [endTurnIfRequested] }]);
-});
 
 test("stops the subprocess only after an offer tool ended the turn", async () => {
   const holder = newInteractionHolder();

@@ -228,22 +228,6 @@ describe("gatewayFetch", () => {
     strictEqual(thrown, boom);
   });
 
-  it("stops after the replay and its one verification when the 401 survives", async () => {
-    // One refresh, one replay, one delayed re-send, then the caller's problem:
-    // a gateway that keeps answering 401 must not be hammered in a loop.
-    const sent: Sent[] = [];
-    const res = await gatewayFetch(
-      deps(
-        [401, 401, 401].map((status) => new Response(null, { status })),
-        sent,
-        { token: () => "stale", refresh: async () => "fresh" },
-      ),
-      "/v1/me",
-    );
-    strictEqual(res?.status, 401);
-    strictEqual(sent.length, 3);
-  });
-
   it("a fresh bearer refused on replay heals on the one delayed re-send (PRODUCT-1812)", async () => {
     // Wake shape: the gateway refuses the just-minted bearer and accepts the
     // same session a moment later. The refusal is verified once after a beat

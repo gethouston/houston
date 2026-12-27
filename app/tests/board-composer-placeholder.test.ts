@@ -46,14 +46,6 @@ test("every AIBoard mount passes translated labels", () => {
   );
 });
 
-for (const locale of ["en", "es", "pt"] as const) {
-  test(`${locale} words the composer placeholders`, () => {
-    const bundle = readJson(`../src/locales/${locale}/board.json`);
-    ok(typeof bundle.composer?.placeholder === "string");
-    ok(typeof bundle.composer?.followUp === "string");
-  });
-}
-
 /**
  * Minimal i18next stub over a real `board.json`: resolves the namespaced keys
  * the builder asks for, and returns the key itself for anything it misses, so a

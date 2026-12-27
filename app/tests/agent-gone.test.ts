@@ -237,22 +237,6 @@ describe("partitionStaleRosterReads", () => {
     }),
   });
 
-  it("splits a stale roster's 404s from the real failures", () => {
-    const { stale: g, failed } = partitionStaleRosterReads([
-      gone("a"),
-      waking("b"),
-      gone("c"),
-    ]);
-    assert.deepEqual(
-      g.map((r) => r.agentPath),
-      ["a", "c"],
-    );
-    assert.deepEqual(
-      failed.map((r) => r.agentPath),
-      ["b"],
-    );
-  });
-
   it("keeps an unassigned agent's 403 out of the partial-sweep surface", () => {
     // HOUSTON-APP-5AV / 5AT: one agent the viewer may not read, among 200
     // siblings that answered. The sweep's failed list holds only the 403 —

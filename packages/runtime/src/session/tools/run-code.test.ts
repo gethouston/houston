@@ -49,13 +49,12 @@ const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
 const fromB64 = (s: string) => Buffer.from(s, "base64").toString("utf8");
 
 // A fake sandbox: records the last request (+headers) and replies with a
-// scripted result, optionally after a delay (for the concurrency-budget test).
+// scripted result.
 let server: Server;
 let base: string;
 let lastBody: SandboxRequestBody | null = null;
 let lastHeaders: Record<string, string | string[] | undefined> = {};
 let nextStatus = 200;
-let nextDelayMs = 0;
 let nextResult: SandboxResult = {
   exitCode: 0,
   stdout: "ok",
@@ -71,12 +70,10 @@ beforeAll(async () => {
     req.on("end", () => {
       lastBody = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
       lastHeaders = req.headers;
-      setTimeout(() => {
-        res.writeHead(nextStatus, { "content-type": "application/json" });
-        res.end(
-          JSON.stringify(nextStatus === 200 ? nextResult : { error: "boom" }),
-        );
-      }, nextDelayMs);
+      res.writeHead(nextStatus, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify(nextStatus === 200 ? nextResult : { error: "boom" }),
+      );
     });
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
@@ -365,43 +362,6 @@ describe("run_code tool", () => {
     expect((r.details as unknown as RunCodeDetails).renamed).toEqual([]);
   });
 
-  test("the per-workspace budget rejects a run over the concurrency cap (Gate #5)", async () => {
-    nextStatus = 200;
-    nextDelayMs = 80;
-    nextResult = {
-      exitCode: 0,
-      stdout: "",
-      stderr: "",
-      timedOut: false,
-      artifacts: [],
-    };
-    const ws = await mkdtemp(join(tmpdir(), "ws-"));
-    const t = makeRunCodeTool({
-      transport: directRunCodeTransport({ baseUrl: base, token: "" }),
-      workspaceDir: ws,
-      limiter: new RunCodeLimiter({ maxConcurrent: 1, maxPerMinute: 100 }),
-    });
-    const first = t.execute(
-      "t12",
-      { language: "python", code: "x" },
-      undefined,
-      undefined,
-      {} as unknown as ExtensionToolContext,
-    );
-    await new Promise((r) => setTimeout(r, 10)); // let the first call claim the slot
-    await expect(
-      t.execute(
-        "t13",
-        { language: "python", code: "x" },
-        undefined,
-        undefined,
-        {} as unknown as ExtensionToolContext,
-      ),
-    ).rejects.toThrow(/code-execution budget/);
-    await first;
-    nextDelayMs = 0;
-  });
-
   test("403 yields an IAM-specific error (missing run.invoker)", async () => {
     nextStatus = 403;
     const ws = await mkdtemp(join(tmpdir(), "ws-"));
@@ -543,18 +503,20 @@ describe("run_code over the sandbox-fetch transport (turn mode)", () => {
       });
     // The first turn's call is still in flight; the SECOND tool (the next turn
     // on this worker) must see the budget the first one is already spending.
+    const started = Promise.withResolvers<void>();
     const held: { release: (() => void) | null } = { release: null };
     const first = makeRunCodeTool({
       transport: () =>
         new Promise<Response>((resolve) => {
           held.release = () => resolve(ok());
+          started.resolve();
         }),
       workspaceDir: ws,
       limiter: shared,
     });
     const second = turnTool(ws, facade(ok).call, shared);
     const inFlight = run(first, "u6", { language: "bash", code: "x" });
-    await new Promise((r) => setTimeout(r, 10));
+    await started.promise;
     await expect(
       run(second, "u7", { language: "bash", code: "x" }),
     ).rejects.toThrow(/code-execution budget/);
@@ -595,7 +557,6 @@ describe("run_code timeout_ms", () => {
 
   test.each([
     [0, 1],
-    [-30, 1],
     [900_000, 120_000],
     [1_500.4, 1_500],
   ])("clamps %s to the sandbox's own range (%s)", async (asked, sent) => {

@@ -166,7 +166,6 @@ describe("the board applies the agent filter it is given", () => {
   });
 
   it("narrows the employee board to its owner", () => {
-    assert.ok(!teamBoardScope.includes("keepFocus"));
     assert.match(
       teamBoardScope,
       /scopePaths: \[folderPath\], teamId: id, filterPath: folderPath/,

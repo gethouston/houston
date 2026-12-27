@@ -8,8 +8,6 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { writeAuthFile } from "../auth/auth-file";
 import type { ClaudeQuery } from "../backends/claude/session";
 import type { HarnessBackend, HarnessSession } from "../backends/types";
-import { changedEventTypes } from "./turn-changed-events";
-import { turnActivityKey } from "./turn-filesystem";
 import { turnTitleRunner, writeMissionTitleInTree } from "./turn-mission-title";
 import { runTurn, type TurnDirectories } from "./turn-session";
 
@@ -178,16 +176,6 @@ test("a title failure keeps the fallback and never fails the turn", async () => 
   expect(outcome.missionTitle?.outcome).toBe("error");
   expect(await cardTitle(dirs, "m1")).toBe(FALLBACK);
   expect(error).toHaveBeenCalled();
-});
-
-test("the written card announces ActivityChanged in the terminal frame", () => {
-  const layout = {
-    workspaceRel: "workspaces/Houston/Agent",
-    dataRel: "workspaces/Houston/Agent/.houston/runtime",
-  };
-  expect(
-    changedEventTypes(layout, [turnActivityKey(layout.workspaceRel)]),
-  ).toEqual(["ActivityChanged"]);
 });
 
 test("writeMissionTitleInTree finds the card by its conversation", async () => {

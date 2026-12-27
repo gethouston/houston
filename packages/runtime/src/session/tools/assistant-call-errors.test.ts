@@ -35,23 +35,6 @@ test("a plan-mode refusal keeps its code and the host's own sentence", async () 
   });
 });
 
-test("an unnamed 403 is still a gateway_error carrying its status", async () => {
-  expect(await refusal(403, { error: "forbidden" })).toMatchObject({
-    code: "gateway_error",
-    status: 403,
-  });
-});
-
-test("an unsupported operation keeps its own remedy", async () => {
-  const error = await refusal(400, {
-    code: "operation_not_supported",
-    error: "this host cannot",
-  });
-
-  expect(error.code).toBe("operation_not_supported");
-  expect(error.message).toContain("Tell the user plainly");
-});
-
 test("a host with no live turn recorded is a named state, not a gateway error", async () => {
   // The host answers 400 not_in_turn when nothing is running for this chat
   // (a late callback, a retry after the turn settled). "The gateway refused"

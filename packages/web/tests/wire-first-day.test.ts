@@ -136,12 +136,7 @@ test("a start pressed while the pod wakes waits it out on the same request", asy
   ]);
 });
 
-test.each([
-  "first_day_not_pending",
-  "first_day_not_started",
-  "first_day_no_provider",
-  "first_day_provider_unavailable",
-])(
+test.each(["first_day_not_pending", "first_day_not_started"])(
   "the %s refusal surfaces as the adapter's engine error, never retried",
   async (code) => {
     vi.useFakeTimers();

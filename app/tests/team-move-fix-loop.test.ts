@@ -71,12 +71,15 @@ describe("folder move review regressions", () => {
     const initial = { groups: [], order: [] };
     qc.setQueryData(queryKeys.sidebarLayout(id), initial);
     const saved: string[][] = [];
+    const firstSaveStarted = Promise.withResolvers<void>();
+    const releaseFirstSave = Promise.withResolvers<void>();
     const first = writeTeamMoveLayout(
       qc,
       id,
       (layout) => ({ ...layout, order: [{ kind: "agent", id: "first" }] }),
       async (layout) => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        firstSaveStarted.resolve();
+        await releaseFirstSave.promise;
         saved.push(layout.order.map((entry) => entry.id));
         return layout;
       },
@@ -95,6 +98,8 @@ describe("folder move review regressions", () => {
       },
       () => {},
     );
+    await firstSaveStarted.promise;
+    releaseFirstSave.resolve();
     await Promise.all([first, second]);
     deepStrictEqual(saved, [["first"], ["first", "folder"]]);
   });

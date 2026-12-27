@@ -1,4 +1,4 @@
-import { deepStrictEqual, strictEqual } from "node:assert";
+import { deepStrictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import {
   type CodexDeviceCodeFallbackOps,
@@ -51,12 +51,6 @@ describe("runCodexDeviceCodeFallback", () => {
       ops,
     );
     deepStrictEqual(calls, ["reportPortTaken", "cancel", "launch"]);
-  });
-
-  it("does not toast when the fallback succeeds — the code dialog is the surface", async () => {
-    const { ops, calls } = recordingOps();
-    await runCodexDeviceCodeFallback(new Error("port busy"), ops);
-    strictEqual(calls.includes("fail"), false);
   });
 
   it("surfaces the relaunch failure when the fallback itself dies", async () => {

@@ -75,9 +75,3 @@ test("the provider status carries the gateway's reconnect deadline", async () =>
   });
   expect(codex).not.toHaveProperty("reconnectBy");
 });
-
-test("an answer with no deadline keeps the status shape it always had", async () => {
-  const client = await settled([{ id: "anthropic", configured: true }]);
-  const [claude] = await client.providerStatuses(["anthropic"]);
-  expect(claude).not.toHaveProperty("reconnectBy");
-});

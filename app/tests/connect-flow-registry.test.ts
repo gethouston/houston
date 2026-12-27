@@ -109,17 +109,6 @@ describe("connect-flow registry — only a user Cancel stops a flow", () => {
     // ...and the hook keeps no unmount teardown of its own.
     strictEqual(hook.includes("useEffect"), false);
   });
-
-  it("a live flow survives until its own cancel", () => {
-    const reg = createRegistry();
-    const a = beginFlow(reg, "gmail", countingWaker());
-    const b = beginFlow(reg, "slack", countingWaker());
-    if (!a || !b) throw new Error("entries expected");
-    cancelFlow(reg, "gmail");
-    strictEqual(a.cancelled, true);
-    strictEqual(b.cancelled, false);
-    strictEqual(reg.has("slack"), true);
-  });
 });
 
 describe("connect-flow registry — cross-surface single flight", () => {

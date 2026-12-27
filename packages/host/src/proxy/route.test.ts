@@ -192,26 +192,22 @@ test("forward relays the Last-Event-ID resume cursor to the runtime's events str
 });
 
 test("forward aborts the upstream stream when the client disconnects (clean resolve, no idle hang)", async () => {
-  let upstreamClosed = false;
+  const upstreamClosed = Promise.withResolvers<void>();
   const { server: upstream, baseUrl } = await listen((req, res) => {
     res.writeHead(200, { "Content-Type": "text/event-stream" });
     res.write(": hb\n\n");
-    req.on("close", () => {
-      upstreamClosed = true;
-    });
+    req.once("close", upstreamClosed.resolve);
     // intentionally no res.end() — a long-lived stream
   });
 
   const endpoint: RuntimeEndpoint = { baseUrl, token: "t" };
-  let resolved = false;
+  let done: Promise<void> | undefined;
   const { server: proxy, baseUrl: proxyUrl } = await listen((_req, res) => {
-    forward(
+    done = forward(
       endpoint,
       { method: "GET", path: "/conversations/c/events", search: "" },
       res,
-    ).then(() => {
-      resolved = true;
-    });
+    );
   });
 
   const ac = new AbortController();
@@ -224,12 +220,10 @@ test("forward aborts the upstream stream when the client disconnects (clean reso
   ac.abort();
   await reader.cancel().catch(() => {});
 
-  await new Promise((r) => setTimeout(r, 100));
+  await expect(done).resolves.toBeUndefined();
+  await upstreamClosed.promise;
   await close(proxy);
   await close(upstream);
-
-  expect(resolved).toBe(true);
-  expect(upstreamClosed).toBe(true);
 });
 
 test("forward surfaces an unreachable runtime as a 502 (no swallow)", async () => {

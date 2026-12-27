@@ -13,15 +13,12 @@ import type { Agent, Workspace } from "../domain/types";
 import type { FireTurnOptions } from "../fire-turn-options";
 import { conversationKey, LocalPaths } from "../paths";
 import type { RuntimeChannel, TurnPin } from "../ports";
-import type { ControlPlaneDeps } from "../server";
 import { MemoryWorkspaceStore } from "../store/memory";
 import { MemoryVfs } from "../vfs";
-import type { AgentRouteDeps } from "./agent-authz";
 import {
   CALLING_AGENT_HEADER,
   trustedCallingAgent,
 } from "./missions-calling-agent";
-import type { MissionOrigin } from "./missions-remote";
 import { handleAgentMissions } from "./missions-remote-inbound";
 import type { MissionsDeps } from "./missions-sandbox";
 
@@ -248,11 +245,6 @@ async function board(): Promise<Activity[]> {
 }
 
 const ORIGIN = { session_key: "conv-parent", agent: "agent-caller", depth: 1 };
-
-test("mission origin type permits an absent verified calling agent", () => {
-  const origin: MissionOrigin = { session_key: "conv-parent", depth: 1 };
-  expect(origin.agent).toBeUndefined();
-});
 
 beforeEach(async () => {
   store = new MemoryWorkspaceStore({ defaultRuntime: "local" });
@@ -514,15 +506,6 @@ test("the family owns its whole subtree; other paths fall through", async () => 
 
   const other = await call("GET", "conversations");
   expect(other.handled).toBe(false);
-});
-
-test("the server's own deps satisfy this route, so the mount passes them through", () => {
-  // Compile-time guard on the seam: routes/agents.ts hands its own `deps` bag
-  // straight in (agents.ts, the /agents/:id/... dispatch), and server.ts hands
-  // that route the control plane's.
-  const mountable = (deps: AgentRouteDeps): MissionsDeps => deps;
-  const served = (deps: ControlPlaneDeps): AgentRouteDeps => deps;
-  expect([typeof mountable, typeof served]).toEqual(["function", "function"]);
 });
 
 test.each(["missions?agent=Other", "missions/read?agent=Other&id=m-1"])(

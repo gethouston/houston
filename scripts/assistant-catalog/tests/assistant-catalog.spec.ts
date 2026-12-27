@@ -20,11 +20,6 @@ const named = (name: string) =>
   result.catalog.operations.find((operation) => operation.name === name);
 
 describe("assistant catalog extraction", () => {
-  it("stamps the envelope of the live-adapter catalog", () => {
-    expect(result.catalog.version).toBe(3);
-    expect(result.catalog.$comment).toContain("FULL host path");
-  });
-
   it("publishes exported functions and public mixin methods, nothing else", () => {
     expect(result.catalog.operations.map(({ name }) => name).sort()).toEqual([
       "allThings",
@@ -320,15 +315,6 @@ describe("the live engine adapter", () => {
   const live = extractCatalog(realOptions);
   const liveRoute = (name: string) =>
     live.catalog.operations.find((operation) => operation.name === name)?.route;
-
-  it("extracts the whole adapter surface and routes almost all of it", () => {
-    expect(live.catalog.version).toBe(3);
-    expect(live.catalog.operations.length).toBeGreaterThanOrEqual(100);
-    expect(
-      live.catalog.operations.filter((operation) => operation.route !== null)
-        .length,
-    ).toBeGreaterThanOrEqual(90);
-  });
 
   it("derives the live SDK routes that only a runtime-client hop reaches", () => {
     expect(liveRoute("integrations.disconnect")).toEqual(

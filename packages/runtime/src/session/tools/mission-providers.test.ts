@@ -47,12 +47,6 @@ test("the schema's accepted values ARE the connected provider ids", () => {
   expect(acceptedValues(param)).toEqual(["openai-codex", "openrouter"]);
 });
 
-test("a disconnected provider is not offered as a value", () => {
-  const param = missionProviderParam(OPTIONS);
-  if (!param) throw new Error("expected a provider param");
-  expect(acceptedValues(param)).not.toContain("anthropic");
-});
-
 test("with nothing connected there is no provider param at all", () => {
   expect(missionProviderParam([])).toBeUndefined();
   expect(

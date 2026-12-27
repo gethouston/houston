@@ -153,20 +153,17 @@ describe("a beat that snapshots nothing", () => {
     );
   });
 
-  it("arms a panel, which points at nothing", () => {
+  it("arms narration beats and panels, which point at nothing", () => {
+    const video: LessonStepSpec = { kind: "video", id: "watch", videoId: "v" };
+    const card: LessonStepSpec = { kind: "card", id: "intro" };
+    strictEqual(lessonBeatArmed(video, world()), true);
+    strictEqual(lessonBeatArmed(card, world()), true);
     const panel: LessonStepSpec = {
       kind: "panel",
       id: "sender",
       panel: "emailSender",
     };
     strictEqual(lessonBeatArmed(panel, world()), true);
-  });
-
-  it("arms narration beats, which point at nothing", () => {
-    const video: LessonStepSpec = { kind: "video", id: "watch", videoId: "v" };
-    const card: LessonStepSpec = { kind: "card", id: "intro" };
-    strictEqual(lessonBeatArmed(video, world()), true);
-    strictEqual(lessonBeatArmed(card, world()), true);
   });
 });
 

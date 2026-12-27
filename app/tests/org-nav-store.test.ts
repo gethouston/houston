@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { useOrgNav } from "../src/components/organization/org-nav-store.ts";
-import { DEFAULT_ORG_TAB } from "../src/components/organization/org-view-model.ts";
 
 /**
  * The one-shot pin that deep-links the Organization dashboard onto a section:
@@ -18,7 +17,6 @@ beforeEach(() => {
 describe("the Organization dashboard's section pin", () => {
   it("boots with nothing pinned, so the dashboard picks its own section", () => {
     assert.equal(useOrgNav.getState().requestedTab, null);
-    assert.equal(DEFAULT_ORG_TAB, "orgChart");
   });
 
   it("carries the caller's section across the navigation that follows it", () => {
@@ -61,15 +59,5 @@ describe("the Organization dashboard's section pin", () => {
     useOrgNav.getState().requestTab("billing");
     useOrgNav.getState().requestTab("people");
     assert.equal(useOrgNav.getState().requestedTab, "people");
-  });
-
-  it("keeps ONE identity for both writers across every write", () => {
-    // The view holds them in effect dependencies; a fresh function per write
-    // would re-run the consuming effect on every request.
-    const { requestTab, clearRequestedTab } = useOrgNav.getState();
-    requestTab("people");
-    clearRequestedTab();
-    assert.equal(useOrgNav.getState().requestTab, requestTab);
-    assert.equal(useOrgNav.getState().clearRequestedTab, clearRequestedTab);
   });
 });

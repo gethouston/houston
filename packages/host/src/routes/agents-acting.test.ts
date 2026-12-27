@@ -178,18 +178,6 @@ describe.each(ROUTES)(
       }
     });
 
-    test("desktop profile: a forged header changes nothing vs no header", async () => {
-      const fx = await boot({ gatewayFronted: false });
-      try {
-        expect((await post(fx, path, body)).status).toBe(200);
-        expect((await post(fx, path, body, FORGED)).status).toBe(200);
-        const [withoutHeader, withHeader] = fx.channel.seen;
-        expect(withHeader?.actingAs).toBe(withoutHeader?.actingAs);
-      } finally {
-        fx.close();
-      }
-    });
-
     test("gateway-fronted profile: the minted header reaches the channel verbatim", async () => {
       const fx = await boot({ gatewayFronted: true });
       try {

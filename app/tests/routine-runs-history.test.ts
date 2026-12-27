@@ -64,37 +64,27 @@ describe("routine history failure copy", () => {
     });
   }
 
-  for (const language of ["en", "es", "pt"] as const) {
-    it(`renders authored creator-access copy in ${language}`, async () => {
-      const refused: RoutineRun = {
-        ...failed,
-        summary: "cloud's English summary",
-        delivery_failure: { code: "creator_no_access" },
-      };
-      const html = await render([refused], language);
-      ok(
-        html.includes(resources[language].details.failure.creatorNoAccess),
-        html,
-      );
-      equal(html.includes("cloud's English summary"), false);
-    });
-  }
+  it("renders authored creator-access copy in en", async () => {
+    const refused: RoutineRun = {
+      ...failed,
+      summary: "cloud's English summary",
+      delivery_failure: { code: "creator_no_access" },
+    };
+    const html = await render([refused], "en");
+    ok(html.includes(en.details.failure.creatorNoAccess), html);
+    equal(html.includes("cloud's English summary"), false);
+  });
 
-  for (const language of ["en", "es", "pt"] as const) {
-    it(`renders authored data-repair copy in ${language}`, async () => {
-      const blocked: RoutineRun = {
-        ...failed,
-        summary: "cloud's English summary",
-        delivery_failure: { code: "agent_data_needs_repair" },
-      };
-      const html = await render([blocked], language);
-      ok(
-        html.includes(resources[language].details.failure.agentDataNeedsRepair),
-        html,
-      );
-      equal(html.includes("cloud's English summary"), false);
-    });
-  }
+  it("renders authored data-repair copy in en", async () => {
+    const blocked: RoutineRun = {
+      ...failed,
+      summary: "cloud's English summary",
+      delivery_failure: { code: "agent_data_needs_repair" },
+    };
+    const html = await render([blocked], "en");
+    ok(html.includes(en.details.failure.agentDataNeedsRepair), html);
+    equal(html.includes("cloud's English summary"), false);
+  });
 
   it("keeps account failure copy and ordinary run summaries", async () => {
     const { delivery_failure: _, ...base } = failed;

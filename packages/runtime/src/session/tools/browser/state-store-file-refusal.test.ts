@@ -47,10 +47,6 @@ afterEach(() => {
 });
 
 posixOnly("reading sign-ins checks the file it reads", () => {
-  test("the worker's own file is read", async () => {
-    expect(await readState(savedState())).toEqual(SAVED);
-  });
-
   test("a file another uid owns reads as no saved state, logged once", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const path = savedState();

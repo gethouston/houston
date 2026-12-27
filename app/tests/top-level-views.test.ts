@@ -96,15 +96,15 @@ describe("isMissionBoardView", () => {
     strictEqual(isMissionBoardView(AGENT_VIEW_ID), true);
   });
 
-  it("no longer covers a global board, because there is none", () => {
-    // The general Mission Control is deleted. Its id must not linger as a
-    // board: it would claim ⌘N for a screen that mounts no board at all.
-    strictEqual(isMissionBoardView("dashboard"), false);
-    strictEqual(isMissionBoardView(AGENTS_HOME_VIEW_ID), false);
-  });
-
   it("covers nothing else", () => {
-    for (const id of [SETTINGS_VIEW_ID, AI_HUB_VIEW_ID, "activity", "chat"]) {
+    // A screen that mounts no board must not claim ⌘N.
+    for (const id of [
+      AGENTS_HOME_VIEW_ID,
+      SETTINGS_VIEW_ID,
+      AI_HUB_VIEW_ID,
+      "activity",
+      "chat",
+    ]) {
       strictEqual(isMissionBoardView(id), false, id);
     }
   });
@@ -261,12 +261,6 @@ describe("blockedTopLevelView", () => {
       blockedTopLevelView(ASSISTANT_VIEW_ID, gates({ showAssistant: true })),
       false,
     );
-  });
-
-  it("never blocks the Academy: learning the product is everyone's", () => {
-    // Ungated on purpose, exactly like About me: every deployment ships the
-    // Academy, so no gate can ever strand a user off it.
-    strictEqual(blockedTopLevelView(ACADEMY_VIEW_ID, gates()), false);
   });
 
   it("never blocks ungated top-level views or agent tabs", () => {

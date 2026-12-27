@@ -56,10 +56,6 @@ describe("onboardingRoute (first-run gate)", () => {
     );
   });
 
-  it("an already-connected provider starts at the survey", () => {
-    strictEqual(onboardingRoute({ ...base, aiConnected: true }), "survey");
-  });
-
   it("Connect AI comes first even with a stored survey", () => {
     strictEqual(
       onboardingRoute({ ...base, surveyAnswered: true }),

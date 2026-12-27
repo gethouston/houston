@@ -19,12 +19,6 @@ function harness(start = 1_000) {
 }
 
 describe("CreatedMissionHandoff", () => {
-  it("hands the published mission to the board that reads it", () => {
-    const { handoff } = harness();
-    handoff.publish(mission("m1"));
-    strictEqual(handoff.read()?.activityId, "m1");
-  });
-
   it("serves every kept-alive board, not just the first one to look", () => {
     // The one-shot version of this handed the mission to whichever board
     // mounted first — a HIDDEN one — and left the board on the glass blank.

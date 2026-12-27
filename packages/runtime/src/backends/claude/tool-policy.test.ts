@@ -66,25 +66,18 @@ test("plan mode clamps built-ins to Read/Glob/Grep and denies Edit/Write/Bash", 
   expect(planNoBash.disallowedTools).toContain("Bash");
 });
 
-test("execute mode is unchanged by the added mode param", () => {
-  expect(buildToolPolicy({ localBash: true, mode: "execute" })).toEqual(
-    buildToolPolicy({ localBash: true }),
-  );
-  expect(buildToolPolicy({ localBash: false, mode: "execute" })).toEqual(
-    buildToolPolicy({ localBash: false }),
-  );
-});
-
-test("auto mode keeps the SAME built-in policy as execute (file tools + Bash per localBash)", () => {
-  // Auto's "never wait" rule is enforced on the MCP side (ask_user dropped), not
-  // in the built-in policy — the Claude built-ins have no blocking tool to clamp.
-  expect(buildToolPolicy({ localBash: true, mode: "auto" })).toEqual(
-    buildToolPolicy({ localBash: true }),
-  );
-  expect(buildToolPolicy({ localBash: false, mode: "auto" })).toEqual(
-    buildToolPolicy({ localBash: false }),
-  );
-});
+test.each(["execute", "auto"] as const)(
+  "%s mode keeps the default built-in policy",
+  (mode) => {
+    // Auto's "never wait" rule is enforced on the MCP side (ask_user dropped), not
+    // in the built-in policy — the Claude built-ins have no blocking tool to clamp.
+    for (const localBash of [true, false]) {
+      expect(buildToolPolicy({ localBash, mode })).toEqual(
+        buildToolPolicy({ localBash }),
+      );
+    }
+  },
+);
 
 test("the pi-lacking Claude Code tools are always disallowed", () => {
   const { disallowedTools } = buildToolPolicy({ localBash: true });

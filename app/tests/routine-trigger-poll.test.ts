@@ -76,46 +76,32 @@ describe("triggerStatusPollInterval", () => {
 });
 
 describe("triggerActivationKind", () => {
-  it("maps a missing status to checking (never a silent blank)", () => {
-    strictEqual(triggerActivationKind(undefined), "checking");
-  });
-
-  it("maps pending to activating", () => {
-    strictEqual(triggerActivationKind(item("r1", "pending")), "activating");
-  });
-
-  it("maps active to active", () => {
-    strictEqual(triggerActivationKind(item("r1", "active")), "active");
-  });
-
-  it("maps every needs-the-user state to alert", () => {
-    strictEqual(
-      triggerActivationKind(item("r1", "paused_disconnected")),
-      "alert",
-    );
-    strictEqual(triggerActivationKind(item("r1", "paused_revoked")), "alert");
-    strictEqual(triggerActivationKind(item("r1", "error")), "alert");
+  it("maps each trigger status to its activation state", () => {
+    for (const [status, expected] of [
+      [undefined, "checking"],
+      ["pending", "activating"],
+      ["active", "active"],
+      ["paused_disconnected", "alert"],
+      ["paused_revoked", "alert"],
+      ["error", "alert"],
+    ] as const) {
+      const trigger = status === undefined ? undefined : item("r1", status);
+      strictEqual(triggerActivationKind(trigger), expected, String(status));
+    }
   });
 });
 
 describe("webhookActivationState", () => {
-  it("maps a missing status to checking (never a silent blank)", () => {
-    strictEqual(webhookActivationState(undefined), "checking");
-  });
-
-  it("maps pending to needs_key — the mint call to action, not a spinner", () => {
-    strictEqual(webhookActivationState(item("r1", "pending")), "needs_key");
-  });
-
-  it("maps active to active", () => {
-    strictEqual(webhookActivationState(item("r1", "active")), "active");
-  });
-
-  it("maps any other server state to alert", () => {
-    strictEqual(webhookActivationState(item("r1", "error")), "alert");
-    strictEqual(
-      webhookActivationState(item("r1", "paused_disconnected")),
-      "alert",
-    );
+  it("maps each trigger status to its activation state", () => {
+    for (const [status, expected] of [
+      [undefined, "checking"],
+      ["pending", "needs_key"],
+      ["active", "active"],
+      ["error", "alert"],
+      ["paused_disconnected", "alert"],
+    ] as const) {
+      const trigger = status === undefined ? undefined : item("r1", status);
+      strictEqual(webhookActivationState(trigger), expected, String(status));
+    }
   });
 });

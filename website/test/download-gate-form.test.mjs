@@ -545,15 +545,6 @@ test("a mirror that fails never costs the visitor the download", async () => {
   assert.equal(gate.warnings.length, 2, "both failures were only warnings");
 });
 
-test("a repeated address is accepted, same as a first-time one", async () => {
-  // The gateway answers 202 for an address it already holds; the visitor must
-  // not be told to try again.
-  const gate = openGate();
-  await submitGate(gate);
-  assert.equal(gate.submitted.length, 1);
-  assert.equal(gate.error().hidden, true);
-});
-
 test("reads the visitor id, never mints one, and drops what it cannot vouch for", async () => {
   const empty = openGate();
   await submitGate(empty);

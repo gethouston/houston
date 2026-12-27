@@ -5,7 +5,6 @@ import {
   AUDIT_PAGE_SIZE,
   canSeeOrganization,
   nextAuditCursor,
-  ORG_TAB_IDS,
   orgTabIds,
 } from "../src/components/organization/org-view-model.ts";
 
@@ -67,14 +66,6 @@ describe("canSeeOrganization", () => {
 
   it("hides it from a plain member even in a team space", () => {
     strictEqual(canSeeOrganization(SPACES_MEMBER, true), false);
-  });
-});
-
-describe("ORG_TAB_IDS", () => {
-  it("is a team space's always-present sections in display order", () => {
-    // The Org chart leads because it is the header's identity lozenge (the
-    // landing section). Company context is a header tool, never a section.
-    strictEqual(ORG_TAB_IDS.join(","), "orgChart,people,activity");
   });
 });
 

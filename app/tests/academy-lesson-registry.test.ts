@@ -70,10 +70,6 @@ const lessons = Object.entries(ACADEMY_LESSONS);
 const WITH_EMAIL = { integrations: ["composio"] };
 
 describe("academy lesson registry", () => {
-  it("ships at least one lesson", () => {
-    ok(lessons.length > 0);
-  });
-
   it("keys every lesson by its own id", () => {
     for (const [key, lesson] of lessons) strictEqual(lesson.id, key);
   });

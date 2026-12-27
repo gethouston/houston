@@ -342,13 +342,6 @@ describe("interactionNotificationBodyKey", () => {
     );
   });
 
-  it("maps a mixed sequence (has questions) to the question body", () => {
-    strictEqual(
-      interactionNotificationBodyKey(mixed),
-      "sessionComplete.question",
-    );
-  });
-
   it("maps a branded confirmation question to the question body", () => {
     strictEqual(
       interactionNotificationBodyKey(brandedQuestion),

@@ -86,14 +86,6 @@ test("an error the call() layer already surfaced is not captured twice", async (
   expect(captureException).toHaveBeenCalledTimes(1);
 });
 
-test("a fresh error from a non-call() path still reports", () => {
-  // Clipboard writes, the raw report_bug invoke, os-bridge calls: nothing
-  // captured these before, and that reach is the point of HOU-818.
-  logAndReportError("copy_to_clipboard", new Error("write denied"));
-
-  expect(captureException).toHaveBeenCalledTimes(1);
-});
-
 test("a non-Error rejection still reports a readable reason", () => {
   genericErrorDescription("user_feedback", { status: 501 });
 

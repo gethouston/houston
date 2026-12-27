@@ -1,6 +1,6 @@
 import { strictEqual } from "node:assert";
 import { describe, it } from "node:test";
-import { detectTimezone, timezoneOwner } from "../src/lib/timezone-seed.ts";
+import { timezoneOwner } from "../src/lib/timezone-seed.ts";
 
 describe("timezone seed scope", () => {
   it("is one person in one space, once both are known", () => {
@@ -15,11 +15,5 @@ describe("timezone seed scope", () => {
 
   it("is the one local person when no identity is configured", () => {
     strictEqual(timezoneOwner(null, false, "ws-1"), "local:personal");
-  });
-});
-
-describe("detected timezone", () => {
-  it("is always an IANA-shaped answer", () => {
-    strictEqual(detectTimezone().length > 0, true);
   });
 });

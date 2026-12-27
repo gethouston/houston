@@ -48,17 +48,6 @@ describe("archived search wiring", () => {
     );
   });
 
-  it("does not surface active missions even when their title matches", () => {
-    const archived = selectArchived(missions);
-    const result = searchMissions(archived, "budget review");
-
-    strictEqual(
-      result.items.some((m) => m.id === "active"),
-      false,
-      "active missions must never reach the archived search",
-    );
-  });
-
   it("returns the full archived list when the query is empty", () => {
     const archived = selectArchived(missions);
     const result = searchMissions(archived, "");

@@ -7,7 +7,6 @@ import {
 import {
   type CredentialTargetStatus,
   makeRequestCredentialTool,
-  REQUEST_CREDENTIAL_TOOL_NAME,
 } from "./request-credential";
 
 /**
@@ -31,12 +30,6 @@ function toolWith(
   return (params: unknown) =>
     tool.execute("id", params as never, undefined, undefined, ctx);
 }
-
-test("is named request_credential", () => {
-  expect(makeRequestCredentialTool({ status: async () => null }).name).toBe(
-    REQUEST_CREDENTIAL_TOOL_NAME,
-  );
-});
 
 test("records the credential step for a slug the host knows (normalized to lower case)", async () => {
   const status = vi.fn(async (): Promise<CredentialTargetStatus | null> => ({

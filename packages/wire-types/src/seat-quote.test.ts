@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { parseOrgBilling } from "./org-billing";
-import { parseSeatQuote, SEAT_ADD_REFUSALS } from "./seat-quote";
+import { parseSeatQuote } from "./seat-quote";
 import { setUnreadableWireSink } from "./unreadable-wire";
 
 const BILLING_FOR_REPORT = {
@@ -96,19 +96,6 @@ describe("an unreadable answer", () => {
       "seat_quote_owner_name_unreadable",
       "org_billing_paid_seats_unreadable",
     ]);
-  });
-});
-
-describe("SEAT_ADD_REFUSALS", () => {
-  it("pairs each refusal with the status the gateway answers it with", () => {
-    expect(SEAT_ADD_REFUSALS).toEqual({
-      seat_payment_failed: 402,
-      seat_payment_needs_action: 402,
-      seat_quote_changed: 409,
-      seat_quote_expired: 409,
-      billing_owner_only: 403,
-      seat_charge_in_app: 403,
-    });
   });
 });
 

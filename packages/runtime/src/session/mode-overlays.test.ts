@@ -21,16 +21,6 @@ test("withModeOverlay passes the prompt through for execute / absent mode", () =
   expect(withModeOverlay(base)).toBe(base);
 });
 
-test("each overlay is placed LAST, after the base prompt", () => {
-  const base = "BASE-PROMPT-MARKER";
-  const plan = withModeOverlay(base, "plan");
-  expect(plan.indexOf(base)).toBeLessThan(plan.indexOf(PLAN_MODE_OVERLAY));
-  expect(plan.endsWith(PLAN_MODE_OVERLAY)).toBe(true);
-  const auto = withModeOverlay(base, "auto");
-  expect(auto.indexOf(base)).toBeLessThan(auto.indexOf(AUTO_MODE_OVERLAY));
-  expect(auto.endsWith(AUTO_MODE_OVERLAY)).toBe(true);
-});
-
 test("both overlays speak in a non-technical voice (no file/JSON/CLI jargon)", () => {
   // The target user is non-technical; the product prompt forbids naming files,
   // JSON, configs, or CLIs. Guard the overlay copy against that jargon leaking in.

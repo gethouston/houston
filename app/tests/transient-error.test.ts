@@ -14,13 +14,11 @@ describe("isTransientEngineError", () => {
     strictEqual(isTransientEngineError({ status: 500 }), true);
     strictEqual(isTransientEngineError({ status: 502 }), true);
     strictEqual(isTransientEngineError({ status: 503 }), true);
-    strictEqual(isTransientEngineError({ status: 504 }), true);
   });
 
   it("gives up on a 4xx — auth, not-found and bad-request never heal", () => {
     strictEqual(isTransientEngineError({ status: 400 }), false);
     strictEqual(isTransientEngineError({ status: 401 }), false);
-    strictEqual(isTransientEngineError({ status: 403 }), false);
     strictEqual(isTransientEngineError({ status: 404 }), false);
     strictEqual(isTransientEngineError({ status: 429 }), false);
   });

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
@@ -90,13 +90,6 @@ test("compose builds the canonical runtime image from the repo root", () => {
   expect(compose).toContain("context: ../..");
   expect(compose).toContain("dockerfile: packages/runtime/Dockerfile");
   expect(compose).toContain("image: houston/pi-runtime:local");
-  expect(compose).not.toContain("Dockerfile.standalone");
-  expect(compose).not.toContain("Dockerfile.compiled");
-});
-
-test("does not keep alternate runtime Docker images", () => {
-  expect(existsSync(join(ENGINE, "Dockerfile.standalone"))).toBe(false);
-  expect(existsSync(join(ENGINE, "Dockerfile.compiled"))).toBe(false);
 });
 
 test("HEALTHCHECK targets the /health route the server serves", () => {

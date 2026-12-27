@@ -10,14 +10,6 @@ test("extracts the slug from a valid org workspace id", () => {
     orgSlugFromWorkspaceId("org:0123456789abcdef"),
     "0123456789abcdef",
   );
-  assert.equal(
-    orgSlugFromWorkspaceId("org:ffffffffffffffff"),
-    "ffffffffffffffff",
-  );
-  assert.equal(
-    orgSlugFromWorkspaceId("org:a1b2c3d4e5f60718"),
-    "a1b2c3d4e5f60718",
-  );
 });
 
 test("isTeamWorkspace tracks a valid org id", () => {

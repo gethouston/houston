@@ -89,16 +89,6 @@ test("a run's shorter row takes the crossing focus at its own last chip", () => 
   assert.equal(nextChipIndex("ArrowDown", 1, RUN_ROWS), 2);
 });
 
-test("left and right read on through the heading into the next run", () => {
-  assert.equal(nextChipIndex("ArrowRight", 2, RUN_ROWS), 3);
-  assert.equal(nextChipIndex("ArrowLeft", 3, RUN_ROWS), 2);
-});
-
-test("home and end reach across the runs of the question", () => {
-  assert.equal(nextChipIndex("Home", 4, RUN_ROWS), 0);
-  assert.equal(nextChipIndex("End", 1, RUN_ROWS), 5);
-});
-
 test("a chip that is not in the measured rows moves nothing", () => {
   assert.equal(nextChipIndex("ArrowRight", 99, ROWS), null);
 });

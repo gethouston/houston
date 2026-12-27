@@ -17,24 +17,32 @@ test("heartbeat posts the claim grant with the host token and stops", async () =
     });
     return new Response(null, { status: 204 });
   });
-  const heartbeat = startClaimHeartbeat({
-    claim,
-    hostToken: "host-token",
-    fetchImpl,
-    intervalMs: 5,
-  });
-  await vi.waitFor(() => expect(calls.length).toBeGreaterThan(1));
-  await heartbeat.stop();
-  const stoppedAt = calls.length;
-  await new Promise((resolve) => setTimeout(resolve, 15));
-
-  expect(calls).toContainEqual({
-    body: { id: "claim-1", token: "claim-token", bootId: "boot-1" },
-    headers: expect.any(Headers),
-  });
-  expect(calls[0]?.headers.get("authorization")).toBe("Bearer host-token");
-  expect(calls.length).toBe(stoppedAt);
-  expect(heartbeat.fenced).toBe(false);
+  const intervalMs = 60_000;
+  vi.useFakeTimers();
+  try {
+    const heartbeat = startClaimHeartbeat({
+      claim,
+      hostToken: "host-token",
+      fetchImpl,
+      intervalMs,
+    });
+    await heartbeat.ready;
+    expect(calls).toEqual([
+      {
+        body: { id: "claim-1", token: "claim-token", bootId: "boot-1" },
+        headers: expect.any(Headers),
+      },
+    ]);
+    expect(calls[0]?.headers.get("authorization")).toBe("Bearer host-token");
+    await vi.advanceTimersByTimeAsync(intervalMs);
+    expect(calls).toHaveLength(2);
+    await heartbeat.stop();
+    await vi.advanceTimersByTimeAsync(intervalMs * 3);
+    expect(calls).toHaveLength(2);
+    expect(heartbeat.fenced).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("a 409 fences the claim and fires onFenced once", async () => {

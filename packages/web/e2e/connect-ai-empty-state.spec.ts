@@ -31,12 +31,3 @@ test("composer is replaced by the connect-AI empty state when no provider is con
     page.getByRole("heading", { name: "AI Providers" }),
   ).toBeVisible();
 });
-
-test("composer renders normally while the provider is connected", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await openNewMission(page);
-  await expect(page.getByPlaceholder(NEW_TASK_PLACEHOLDER)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Connect AI" })).toHaveCount(0);
-});

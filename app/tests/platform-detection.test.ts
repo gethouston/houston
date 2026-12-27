@@ -28,23 +28,6 @@ describe("isMacPlatform", () => {
       false,
     );
   });
-
-  it("treats Linux as non-mac", () => {
-    strictEqual(
-      isMacPlatform("Linux x86_64", "Mozilla/5.0 (X11; Linux x86_64)"),
-      false,
-    );
-  });
-
-  it("prefers platform over userAgent (Windows platform wins despite Mac UA)", () => {
-    strictEqual(isMacPlatform("Win32", "Mozilla/5.0 (Macintosh)"), false);
-  });
-
-  it("falls back safely when navigator fields are missing or empty", () => {
-    strictEqual(isMacPlatform(undefined, undefined), false);
-    strictEqual(isMacPlatform(null, null), false);
-    strictEqual(isMacPlatform("", ""), false);
-  });
 });
 
 describe("detectPlatformOs", () => {

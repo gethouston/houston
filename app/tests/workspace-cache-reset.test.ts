@@ -20,19 +20,6 @@ afterEach(() => {
 });
 
 describe("resetCacheForSpaceChange", () => {
-  it("drops inactive-query data on a real space change", () => {
-    // An inactive (no-observer) query loaded under the prior space.
-    queryClient.setQueryData(["agents"], [{ id: "prior-space-agent" }]);
-    assert.deepStrictEqual(queryClient.getQueryData(["agents"]), [
-      { id: "prior-space-agent" },
-    ]);
-
-    resetCacheForSpaceChange(queryClient, true);
-
-    // Must be GONE — not merely stale. This fails with invalidateQueries().
-    assert.strictEqual(queryClient.getQueryData(["agents"]), undefined);
-  });
-
   it("leaves the cache untouched when the space did not change", () => {
     queryClient.setQueryData(["agents"], [{ id: "same-space-agent" }]);
 

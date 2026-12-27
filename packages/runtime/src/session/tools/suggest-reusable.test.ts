@@ -6,10 +6,7 @@ import {
   newInteractionHolder,
   runWithInteractionCapture,
 } from "../interaction";
-import {
-  makeSuggestReusableTool,
-  SUGGEST_REUSABLE_TOOL_NAME,
-} from "./suggest-reusable";
+import { makeSuggestReusableTool } from "./suggest-reusable";
 
 /**
  * The execute/auto reusable-suggestion tool. These pin: the tool records the
@@ -25,11 +22,6 @@ const suggestReusable = makeSuggestReusableTool();
 const ctx = {} as unknown as ExtensionToolContext;
 const run = (params: unknown) =>
   suggestReusable.execute("id", params as never, undefined, undefined, ctx);
-
-test("is named suggest_reusable", () => {
-  expect(suggestReusable.name).toBe("suggest_reusable");
-  expect(SUGGEST_REUSABLE_TOOL_NAME).toBe("suggest_reusable");
-});
 
 test("before any visible text it records the r1 step but does NOT end the turn", async () => {
   const holder = newInteractionHolder();
@@ -138,21 +130,6 @@ test("carries the routine kind through unchanged", async () => {
   expect(holder.pending?.steps[0]).toMatchObject({
     kind: "suggest_reusable",
     reusableKind: "routine",
-  });
-});
-
-test("carries the learning kind through unchanged", async () => {
-  const holder = newInteractionHolder();
-  await runWithInteractionCapture(holder, () =>
-    run({
-      reusableKind: "learning",
-      title: "Preferred report format",
-      rationale: "You always want the summary first.",
-    }),
-  );
-  expect(holder.pending?.steps[0]).toMatchObject({
-    kind: "suggest_reusable",
-    reusableKind: "learning",
   });
 });
 

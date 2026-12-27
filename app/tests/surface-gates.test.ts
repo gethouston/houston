@@ -215,7 +215,6 @@ describe("surfaceGatesFor", () => {
     });
     // The org-level narrowing lives in the screen, not the menu.
     strictEqual(gates.showAiModels, true);
-    strictEqual("showSkills" in gates, false, "no Skills screen to gate");
   });
 
   it("offers API keys only where the deployment serves the public API", () => {

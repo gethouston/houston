@@ -116,6 +116,7 @@ describe("rotation", () => {
         `reply ${i + 1}`,
       ]).flat(),
     );
+    expect(listConversationsAt(dir).map((c) => c.id)).toEqual(["r1"]);
   });
 
   test("history paging is absolute across the segment boundary", () => {
@@ -146,6 +147,10 @@ describe("rotation", () => {
       "reply 1 xx",
       "question 2",
     ]);
+    const { expectedCount } = appendUserMessageAt(dir, "r2", "one more", {
+      turnId: "tail",
+    });
+    expect(expectedCount).toBe(total);
   });
 
   test("a second rotation adds segment 2 and the index accumulates", () => {
@@ -168,24 +173,6 @@ describe("rotation", () => {
       totalMessageCount(after2),
     );
   });
-
-  test("the conversation list still sees one conversation, not its segments", () => {
-    const dir = freshDir();
-    fillPastBudget(dir, "r4");
-    expect(listConversationsAt(dir).map((c) => c.id)).toEqual(["r4"]);
-  });
-
-  test("a user append reports the ABSOLUTE expected count", () => {
-    const dir = freshDir();
-    fillPastBudget(dir, "r5");
-    const before = totalMessageCount(
-      loadConversation(dir, "r5") as StoredConversation,
-    );
-    const { expectedCount } = appendUserMessageAt(dir, "r5", "one more", {
-      turnId: "tail",
-    });
-    expect(expectedCount).toBe(before);
-  });
 });
 
 describe("edit-and-resend into a segment", () => {
@@ -196,6 +183,9 @@ describe("edit-and-resend into a segment", () => {
       loadConversation(dir, "e1") as StoredConversation,
     );
 
+    expect(truncateConversationMutationAt(dir, "e1", "nope")).toBe(
+      "turn_not_found",
+    );
     // Turn 2 is deep in segment 1.
     const cut = truncateConversationMutationAt(dir, "e1", "t2");
     if (typeof cut === "string") throw new Error(cut);
@@ -210,14 +200,6 @@ describe("edit-and-resend into a segment", () => {
     expect(conv?.needsSessionReplay).toBe(true);
     expect(existsSync(archiveDirFor(dir, "e1"))).toBe(true);
     expect(readdirSync(archiveDirFor(dir, "e1"))).toEqual([]);
-  });
-
-  test("an unknown turn still writes nothing", () => {
-    const dir = freshDir();
-    fillPastBudget(dir, "e2");
-    expect(truncateConversationMutationAt(dir, "e2", "nope")).toBe(
-      "turn_not_found",
-    );
   });
 });
 

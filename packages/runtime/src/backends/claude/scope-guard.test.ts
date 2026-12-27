@@ -21,14 +21,6 @@ const alice = { actingAs: actingToken("sub-alice") };
 const oauth: ClaudeToken = { kind: "oauth-token", value: "sk-ant-oat01-x" };
 const apiKey: ClaudeToken = { kind: "api-key", value: "sk-ant-api03-x" };
 
-test("a personal scope with no personal token throws", () => {
-  expect(() =>
-    runWithActingContext(alice, () =>
-      assertAnthropicScopeCredential(undefined),
-    ),
-  ).toThrow(/^No provider connected\./);
-});
-
 test("the refusal message carries the not-connected sentinel verbatim", () => {
   // The chat surfaces a typed `unauthenticated` / `no_credentials` reconnect card
   // ONLY for messages matching this phrase (ai/provider-error.ts's
@@ -48,15 +40,12 @@ test("the refusal message carries the not-connected sentinel verbatim", () => {
   expect(message).not.toMatch(/config|dir|file|credentials\.json/i);
 });
 
-test("a personal scope with its own OAuth token is a no-op", () => {
+test("a personal scope with its own OAuth token or API key is a no-op", () => {
   // A served env token outranks the config-dir credential inside the SDK, so the
   // member runs on their own account (trap #3).
   expect(() =>
     runWithActingContext(alice, () => assertAnthropicScopeCredential(oauth)),
   ).not.toThrow();
-});
-
-test("a personal scope with its own API key is a no-op", () => {
   expect(() =>
     runWithActingContext(alice, () => assertAnthropicScopeCredential(apiKey)),
   ).not.toThrow();

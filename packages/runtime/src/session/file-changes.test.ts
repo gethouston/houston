@@ -12,8 +12,6 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 test("announces every file the Files tab would show, whatever the extension", () => {
   // The chat card and the Files tab must agree: an agent-created file that
   // shows in the tab is announced in chat. The old extension allowlist hid
@@ -48,12 +46,11 @@ test("markdown deliverables tracked but role files ignored", () => {
   expect(changes.modified).toEqual([]);
 });
 
-test("detects modified visible files", async () => {
+test("detects modified visible files", () => {
   const path = join(dir, "brief.txt");
   writeFileSync(path, "first");
   const before = snapshotWorkspace(dir);
 
-  await sleep(5);
   writeFileSync(path, "second!");
 
   const changes = diffSnapshots(before, snapshotWorkspace(dir));

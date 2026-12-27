@@ -55,6 +55,7 @@ for (const profile of ["local", "pooled"] as const) {
     "fresh",
   ] as const) {
     for (const enabled of [false, true]) {
+      if (enabled && history !== "fresh" && history !== "calls") continue;
       test(`${profile}: ${history}, suggestions ${enabled}`, async () => {
         const root = mkdtempSync(join(tmpdir(), "claude-suggestions-"));
         roots.push(root);

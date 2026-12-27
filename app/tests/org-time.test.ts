@@ -24,15 +24,4 @@ describe("org relative time", () => {
   it("uses numeric:auto wording for the immediate buckets", () => {
     strictEqual(formatRelativeTime(NOW - 86400_000, "en", NOW), "yesterday");
   });
-
-  it("localizes without per-language strings", () => {
-    strictEqual(
-      typeof formatRelativeTime(NOW - 5 * 60_000, "es", NOW),
-      "string",
-    );
-    strictEqual(
-      typeof formatRelativeTime(NOW - 5 * 60_000, "pt", NOW),
-      "string",
-    );
-  });
 });

@@ -124,18 +124,4 @@ describe("warmingConversations", () => {
     const [plain] = kaiWarming(send());
     strictEqual("agent" in plain, false);
   });
-
-  it("is empty when nothing is provisioning, so the merge is the identity", () => {
-    const rows = warmingConversations([agent("kai")], {});
-    strictEqual(rows.length, 0);
-    strictEqual(mergeWarmingRows(undefined, rows), undefined);
-  });
-
-  it("lets the real row win by id once the sweep returns it", () => {
-    const warming = kaiWarming(send({ queuedAt: SINCE }));
-    const fetched = [{ id: "a1", title: "server truth" }];
-    deepStrictEqual(mergeWarmingRows(fetched, warming as typeof fetched), [
-      { id: "a1", title: "server truth" },
-    ]);
-  });
 });

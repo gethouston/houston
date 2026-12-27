@@ -4,11 +4,7 @@ import { afterEach, expect, test } from "vitest";
 import { runWithActingContext } from "../acting-context";
 import { runWithConversationId } from "../conversation-context";
 import { httpSandboxFetch } from "./sandbox-fetch";
-import {
-  makeSaveRoutineTool,
-  ROUTINE_RUN_SAVE_REFUSAL,
-  SAVE_ROUTINE_TOOL_NAME,
-} from "./save-routine";
+import { makeSaveRoutineTool, ROUTINE_RUN_SAVE_REFUSAL } from "./save-routine";
 
 /**
  * save_routine is a thin proxy to the host's merge-safe /sandbox/routines/save
@@ -54,10 +50,6 @@ const tool = makeSaveRoutineTool({
 const ctx = {} as unknown as ExtensionToolContext;
 const run = (params: unknown) =>
   tool.execute("id", params as never, undefined, undefined, ctx);
-
-test("is named save_routine", () => {
-  expect(tool.name).toBe(SAVE_ROUTINE_TOOL_NAME);
-});
 
 test("POSTs the params to the merge-safe route with the sandbox token", async () => {
   const calls = mockFetch(() => ({ body: { id: "r1", name: "Daily" } }));

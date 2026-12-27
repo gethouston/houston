@@ -442,14 +442,6 @@ describe("filterByQuickFilter", () => {
       ["google", "openrouter", "deepseek", "opencode"],
     );
   });
-
-  it("the local provider matches neither filter", () => {
-    const only = (id: string) => (p: ProviderInfo) => p.id === id;
-    const local = list.find(only("openai-compatible"));
-    if (!local) throw new Error("local fixture missing");
-    strictEqual(filterByQuickFilter([local], "subscription").length, 0);
-    strictEqual(filterByQuickFilter([local], "payg").length, 0);
-  });
 });
 
 describe("connectCardByGatewayId", () => {

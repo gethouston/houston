@@ -30,11 +30,6 @@ describe("showStopFailedToast declines already-surfaced failures", () => {
   );
   const toast = body.indexOf("addToast(");
 
-  it("imports both quiet-class classifiers", () => {
-    ok(source.includes('from "./engine-waking-error"'));
-    ok(source.includes('from "./network-transport-error"'));
-  });
-
   it("gates the red toast on waking and connectivity", () => {
     ok(guard !== -1, "the helper must decline waking/connectivity errors");
     ok(toast !== -1, "every other failure keeps its toast");

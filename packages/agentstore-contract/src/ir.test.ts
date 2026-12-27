@@ -43,10 +43,6 @@ describe("agentIrSchema", () => {
       "bad identity slug",
       (d) => ((d.identity as Record<string, unknown>).slug = "-nope"),
     ],
-    [
-      "slug starting non-alnum",
-      (d) => ((d.identity as Record<string, unknown>).slug = "-x"),
-    ],
     ["empty name", (d) => ((d.identity as Record<string, unknown>).name = "")],
     [
       "name too long",

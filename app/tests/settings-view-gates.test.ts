@@ -2,10 +2,6 @@ import { ok, strictEqual } from "node:assert";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { adminViewEnabled } from "../src/components/shell/top-level-screen-plan.ts";
-import {
-  parseSettingsSection,
-  SETTINGS_SECTION_IDS,
-} from "../src/lib/settings-sections.ts";
 
 const read = (rel: string) =>
   readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -18,13 +14,6 @@ const read = (rel: string) =>
  */
 describe("settings-view source", () => {
   const src = read("../src/components/settings/settings-view.tsx");
-
-  it("keeps Admin out of the Settings index", () => {
-    const sections = new Set<string>(SETTINGS_SECTION_IDS);
-    ok(!sections.has("admin"));
-    ok(!sections.has("organization"));
-    ok(!sections.has("workspace"));
-  });
 
   it("puts every section behind the ONE workspace gate", () => {
     // No section opts out any more: the two that read org/billing instead of
@@ -173,12 +162,6 @@ describe("the Admin screen", () => {
       true,
     );
   });
-
-  it("has no Settings section", () => {
-    strictEqual(parseSettingsSection("workspace"), null);
-    strictEqual(parseSettingsSection("organization"), null);
-    strictEqual(parseSettingsSection("admin"), null);
-  });
 });
 
 /**
@@ -204,13 +187,6 @@ describe("workspace-shell analytics", () => {
     ok(
       src.includes('if (viewMode === "settings") return;'),
       "the generic viewMode effect skips settings",
-    );
-  });
-
-  it("treats a stale top-level Admin id like any other dead view", () => {
-    ok(
-      !src.includes('viewMode === "organization"'),
-      "organization has no top-level analytics branch",
     );
   });
 });

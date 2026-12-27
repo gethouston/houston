@@ -5,7 +5,10 @@ const key = "last_workspace_id";
 const team = "org:aaaaaaaaaaaaaaaa";
 const token = (sub: string, rotation = 0) =>
   `e30.${btoa(JSON.stringify({ sub, rotation }))}.sig`;
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 function setup() {
   const pending: Array<() => void> = [];
@@ -38,6 +41,7 @@ function setup() {
 }
 
 it("drops a queued choice when the live client changes identity", async () => {
+  vi.useFakeTimers();
   const { client, pending, sent } = setup();
   const first = client.setPreference(key, team);
   const queued = client.setPreference(key, "default").catch((error) => error);
@@ -45,7 +49,7 @@ it("drops a queued choice when the live client changes identity", async () => {
   client.setEndpoint({ baseUrl: "http://host", token: token("B") });
   pending.shift()?.();
   await first;
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  await vi.runAllTimersAsync();
   // Release a wrongly sent request too, so the failing test leaves no work behind.
   pending.shift()?.();
   await queued;
@@ -53,12 +57,13 @@ it("drops a queued choice when the live client changes identity", async () => {
 });
 
 it("keeps selection writes ordered across a same-user SDK rebuild", async () => {
+  vi.useFakeTimers();
   const { client, pending, sent } = setup();
   const first = client.setPreference(key, team);
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   client.setEndpoint({ baseUrl: "http://host", token: token("A", 1) });
   const last = client.setPreference(key, "default");
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  await vi.advanceTimersByTimeAsync(10);
   const inFlight = sent.length;
   pending.shift()?.();
   await first;

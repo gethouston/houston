@@ -6,7 +6,6 @@ import {
   type FirstMessageState,
   type FirstMessageTrackerDeps,
   parseFirstMessageState,
-  shouldArmFirstMessage,
 } from "../src/lib/first-message-sent.ts";
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -58,12 +57,6 @@ describe("parseFirstMessageState", () => {
 });
 
 describe("arming", () => {
-  it("arms only an account that never armed", () => {
-    strictEqual(shouldArmFirstMessage("unarmed"), true);
-    strictEqual(shouldArmFirstMessage("armed"), false);
-    strictEqual(shouldArmFirstMessage("sent"), false);
-  });
-
   it("writes armed once and never downgrades a sent account", async () => {
     for (const [state, expected] of [
       ["unarmed", 1],

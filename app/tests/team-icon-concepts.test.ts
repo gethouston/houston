@@ -106,18 +106,6 @@ describe("team icon concepts", () => {
     );
   });
 
-  it("gives every mark a label in all three locales", () => {
-    for (const [lang, bundle] of Object.entries(LOCALES)) {
-      const labels = labelsOf(bundle);
-      for (const name of NAMES) {
-        ok(
-          typeof labels[name] === "string" && labels[name].trim().length > 0,
-          `${lang}: sidebar.teamIcons.${name} is missing`,
-        );
-      }
-    }
-  });
-
   // The picker's own filter, rebuilt from the real locale data: the glyph's
   // localized concepts are what it hands the matcher as an extra haystack.
   function surfacedBy(lang: keyof typeof LOCALES, query: string): GlyphName[] {

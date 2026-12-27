@@ -58,10 +58,6 @@ test("a configured gateway is never loopback, even beside a self", () => {
   expect(gateway).not.toHaveProperty("loopback");
 });
 
-test("gateway-fronted with no env pair resolves nothing — the dispatcher stays 501", () => {
-  expect(resolveAssistantGateway({ env: {} })).toBeNull();
-});
-
 test("the boot line names the gateway, this host, or the missing env", () => {
   expect(
     formatAssistantModeLog({

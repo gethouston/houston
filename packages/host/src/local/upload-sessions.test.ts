@@ -5,7 +5,7 @@ import { LocalDirStore } from "@houston/runtime-client/object-sync";
 import { expect, test } from "vitest";
 import { buildLocalHost } from "./host";
 
-test.each(["desktop", "self-host", "pooled", "standing"])(
+test.each(["desktop", "pooled", "standing"])(
   "%s serves upload sessions only when uploads terminate at this host",
   async (deployment) => {
     const home = await mkdtemp(join(tmpdir(), "host-upload-profile-"));

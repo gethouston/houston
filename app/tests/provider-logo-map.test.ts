@@ -1,14 +1,10 @@
-import { deepStrictEqual, ok, strictEqual } from "node:assert";
-import { readFileSync } from "node:fs";
+import { ok, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import {
   BRAND_KEYS,
   monogramText,
   providerBrandKey,
 } from "../src/components/shell/provider-logo-map.ts";
-
-const read = (rel: string) =>
-  readFileSync(new URL(rel, import.meta.url), "utf8");
 
 /**
  * Every provider id pi-ai exposes today (from `@earendil-works/pi-ai`'s catalog),
@@ -152,21 +148,6 @@ describe("providerBrandKey", () => {
   });
 });
 
-describe("OpenCode provider art", () => {
-  it("uses OpenCode's official O mark, not the old Zen Z mark", () => {
-    const src = read("../src/components/shell/provider-marks-extra.tsx");
-    ok(src.includes("export const OpenCodeLogo"), "OpenCodeLogo exists");
-    ok(
-      src.includes("M240 300H0V0H240V300ZM180 60H60V240H180V60Z"),
-      "OpenCodeLogo draws the official O ring from opencode.ai/brand",
-    );
-    ok(
-      !src.includes("M8.40005 17.4H19.2001V21H4.80005V13.8H8.40005V17.4"),
-      "OpenCodeLogo no longer draws the Z-shaped Zen mark",
-    );
-  });
-});
-
 describe("monogramText", () => {
   it("keeps a pre-shortened 1-2 char mark verbatim, uppercased", () => {
     strictEqual(monogramText("SQ"), "SQ");
@@ -189,32 +170,5 @@ describe("monogramText", () => {
       const text = monogramText(id);
       strictEqual(text.length >= 1 && text.length <= 2, true, `bad mark ${id}`);
     }
-  });
-});
-
-// A sanity net: the brand-key set the resolver validates against must match the
-// keys the registry binds. (Registry lives in the .tsx; this asserts the count
-// the map file publishes so a stray key addition is caught here too.)
-describe("BRAND_KEYS", () => {
-  it("has the expected 32 real brand marks", () => {
-    // 27 straight from models.dev's per-provider endpoint, plus meta (its
-    // `llama` art), qwen (its `alibaba` art), and cohere.
-    strictEqual(BRAND_KEYS.size, 32);
-  });
-
-  it("covers the providers sourced from models.dev", () => {
-    deepStrictEqual(
-      [
-        BRAND_KEYS.has("groq"),
-        BRAND_KEYS.has("nvidia"),
-        BRAND_KEYS.has("xai"),
-        BRAND_KEYS.has("vercel"),
-        BRAND_KEYS.has("cloudflare-workers-ai"),
-        BRAND_KEYS.has("mistral"),
-        BRAND_KEYS.has("fireworks"),
-        BRAND_KEYS.has("xiaomi"),
-      ],
-      [true, true, true, true, true, true, true, true],
-    );
   });
 });

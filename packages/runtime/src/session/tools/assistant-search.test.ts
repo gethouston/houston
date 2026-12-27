@@ -53,16 +53,6 @@ describe("groupCounts", () => {
       { group: "org", count: 2 },
     ]);
   });
-
-  // A withheld operation must not even leak as a count: a group whose only
-  // member is withheld would otherwise advertise a group with nothing callable
-  // in it. `route: null` counts as withheld — the host cannot dispatch it.
-  test.each(["internal", "billing"])(
-    "a group holding only withheld operations (%s) does not appear",
-    (group) => {
-      expect(groupCounts(catalog).map((g) => g.group)).not.toContain(group);
-    },
-  );
 });
 
 describe("searchOperations", () => {

@@ -77,11 +77,6 @@ test("a stored pin on a dropped row with no successor gets a runnable switch tar
   }
 });
 
-test("Groq's default is its cheapest row pi still lists", () => {
-  expect(piModelIds("groq")).toContain(DEFAULT_MODEL.groq);
-  expect(DEFAULT_MODEL.groq).toBe("openai/gpt-oss-20b");
-});
-
 test("every NVIDIA model Houston falls back to is in pi's NVIDIA catalog", () => {
   const nvidia = piModelIds("nvidia");
   expect(nvidia).toContain(DEFAULT_MODEL.nvidia);

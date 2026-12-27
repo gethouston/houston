@@ -26,43 +26,21 @@ const vm =
     statuses[key];
 
 describe("a chat with no board settles from the conversation VM", () => {
-  it("clears the spinner when the turn we started completes", () => {
-    deepStrictEqual(
-      deriveSessionLoading({
-        locallySent: { assistant: true },
-        rows: NO_BOARD,
-        openSessionKey: "assistant",
-        vmStatus: vm({ assistant: "completed" }),
-      }),
-      {},
-    );
-  });
-
-  it("clears the spinner when the server confirms the conversation is idle", () => {
+  it("clears the spinner when the turn settles", () => {
     // The stale-running heal (`confirmIdle`) is the VM's other way of saying a
     // turn is over. With no row to fall back on, reading it as "unknown" left
     // the spinner on for the rest of the session.
-    deepStrictEqual(
-      deriveSessionLoading({
-        locallySent: { assistant: true },
-        rows: NO_BOARD,
-        openSessionKey: "assistant",
-        vmStatus: vm({ assistant: "idle" }),
-      }),
-      {},
-    );
-  });
-
-  it("clears the spinner when the turn errors", () => {
-    deepStrictEqual(
-      deriveSessionLoading({
-        locallySent: { assistant: true },
-        rows: NO_BOARD,
-        openSessionKey: "assistant",
-        vmStatus: vm({ assistant: "error" }),
-      }),
-      {},
-    );
+    for (const status of ["completed", "idle", "error"] as const) {
+      deepStrictEqual(
+        deriveSessionLoading({
+          locallySent: { assistant: true },
+          rows: NO_BOARD,
+          openSessionKey: "assistant",
+          vmStatus: vm({ assistant: status }),
+        }),
+        {},
+      );
+    }
   });
 
   it("keeps the spinner on while the turn runs", () => {

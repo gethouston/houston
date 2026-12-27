@@ -85,15 +85,3 @@ test("withholds the action entirely until capabilities have LOADED", () => {
     false,
   );
 });
-
-test("a capabilities load that FAILED settles on the single-player default", () => {
-  // Failed is not pending: an undescribed deployment is the single-player one.
-  assert.deepEqual(
-    pickerEmptyState({
-      teamSpace: false,
-      capabilities: null,
-      capabilitiesLoaded: true,
-    }),
-    { variant: "personal", canConnect: true },
-  );
-});

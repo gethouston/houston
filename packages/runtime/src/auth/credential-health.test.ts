@@ -42,13 +42,6 @@ test("a credential change auto-heals the mark (re-login, fresh served token, pas
   expect(authFailureActive("anthropic", "fp-dead")).toBe(false);
 });
 
-test("a serve loop re-applying the SAME dead token does not heal the mark", () => {
-  // applyServedCredential rewrites auth.json with identical bytes → identical
-  // fingerprint → the provider must stay disconnected (no status flapping).
-  noteAuthFailure("openai-codex", "fp-dead");
-  expect(authFailureActive("openai-codex", "fp-dead")).toBe(true);
-});
-
 test("a clean turn clears the mark explicitly (the Keychain re-login no fingerprint can see)", () => {
   noteAuthFailure("anthropic", "fp-a");
   clearProviderMarks("anthropic");

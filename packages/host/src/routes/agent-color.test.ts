@@ -196,11 +196,6 @@ test("a non-PUT method on the color path is 405, not a runtime proxy", async () 
   }
 });
 
-test("POST /agents stores a create-time color in the same map", async () => {
-  const colored = await createAgent({ name: "Sales", color: "teal" });
-  expect(await storedColors()).toEqual({ [colored]: "teal" });
-});
-
 test("POST /agents without a usable color stores nothing", async () => {
   await createAgent({ name: "Sales" });
   expect(await storedColors()).toEqual({});

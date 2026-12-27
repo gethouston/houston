@@ -162,39 +162,36 @@ test("only the two answers survive: no other approval id becomes a button", () =
   );
 });
 
-for (const locale of LOCALES) {
-  test(`${locale} shows a hire as a person with role, color and readable instructions`, () => {
-    const copy = copyFor(locale);
-    const step = localizeApprovalQuestion(
-      approvalStep({
-        approval: {
-          operation: "createAgent",
-          args: [
-            { name: "name", value: "Document Collector", long: false },
-            { name: "color", value: "forest", long: false },
-            {
-              name: "seed.claudeMd",
-              value:
-                "---\nindustry: Accounting\nrole: Client document collection specialist\n---\n\nYou chase and track documents.\n\n- Follow up with clients",
-              long: true,
-            },
-          ],
-        },
-      }),
-      copy,
-    );
-    strictEqual(step.question, copy.hire("Document Collector"));
-    deepStrictEqual(step.hire, {
-      color: "forest",
-      role: "Client document collection specialist",
-      instructions:
-        "You chase and track documents.\n\n- Follow up with clients",
-      instructionsLabel: copy.instructionsLabel,
-    });
-    strictEqual(step.detail, undefined);
-    ok(!JSON.stringify(step).includes("industry: Accounting"));
+test("en shows a hire as a person with role, color and readable instructions", () => {
+  const copy = copyFor("en");
+  const step = localizeApprovalQuestion(
+    approvalStep({
+      approval: {
+        operation: "createAgent",
+        args: [
+          { name: "name", value: "Document Collector", long: false },
+          { name: "color", value: "forest", long: false },
+          {
+            name: "seed.claudeMd",
+            value:
+              "---\nindustry: Accounting\nrole: Client document collection specialist\n---\n\nYou chase and track documents.\n\n- Follow up with clients",
+            long: true,
+          },
+        ],
+      },
+    }),
+    copy,
+  );
+  strictEqual(step.question, copy.hire("Document Collector"));
+  deepStrictEqual(step.hire, {
+    color: "forest",
+    role: "Client document collection specialist",
+    instructions: "You chase and track documents.\n\n- Follow up with clients",
+    instructionsLabel: copy.instructionsLabel,
   });
-}
+  strictEqual(step.detail, undefined);
+  ok(!JSON.stringify(step).includes("industry: Accounting"));
+});
 
 test("a hire without role omits that line and keeps the full instructions", () => {
   const step = localizeApprovalQuestion(

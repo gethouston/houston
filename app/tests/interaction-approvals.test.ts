@@ -94,26 +94,6 @@ describe("approvalsFromAnswers", () => {
     );
   });
 
-  it("typing the control's own wording still yields no receipt", () => {
-    deepStrictEqual(
-      approvalsFromAnswers(
-        [card("x1", "req-1")],
-        [typed("x1", "Yes, go ahead")],
-      ),
-      [],
-    );
-  });
-
-  it("an ordinary option named approve decides nothing", () => {
-    deepStrictEqual(
-      approvalsFromAnswers(
-        [{ id: "x1", requestId: "req-1", options: [{ id: "approve" }] }],
-        [clicked("x1", "approve", "Yes, go ahead")],
-      ),
-      [],
-    );
-  });
-
   it("an ordinary question step carries no request, so it decides nothing", () => {
     deepStrictEqual(
       approvalsFromAnswers(

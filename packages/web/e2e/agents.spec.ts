@@ -1,29 +1,7 @@
 import { SEED_AGENT_NAME } from "@houston/fake-host";
-import { FOLLOW_UP_PLACEHOLDER } from "./support/composer";
 import { createAgent } from "./support/create-agent";
 import { expect, test } from "./support/fixtures";
-import { missionCard, rail, screen } from "./support/team-nav";
-import { workspaceMenuTrigger } from "./support/workspace-menu";
-
-/**
- * Agent lifecycle through the UI. Creating an agent goes New AI Employee → the
- * guided brief → name + create, which POSTs to the fake host's `/agents` and
- * lands the new agent in the sidebar (via the AgentsChanged reactivity event).
- * Its first day waits for the user: nothing starts until the board's
- * "Start <name>'s first day" button is pressed.
- */
-test("creates an agent and shows it in the sidebar", async ({ page }) => {
-  await page.goto("/");
-
-  // Sidebar starts with the one seeded agent.
-  await expect(workspaceMenuTrigger(page)).toBeVisible();
-
-  await createAgent(page, "Marketing Bot");
-
-  // Back in the shell, the new agent shows up in the sidebar.
-  const sidebar = page.locator("[data-tour-target='agents']");
-  await expect(sidebar.getByText("Marketing Bot").first()).toBeVisible();
-});
+import { rail, screen } from "./support/team-nav";
 
 /**
  * Clicking an agent in the rail opens ITS board, narrowed to it — so the
@@ -54,31 +32,6 @@ test("switches between two agents", async ({ page }) => {
     .getByRole("button", { name: new RegExp(`^${SEED_AGENT_NAME}\\b`) })
     .click();
   await expect(screen(page).getByText("Plan a trip to Tokyo")).toBeVisible();
-});
-
-/**
- * A new hire's board IS its start button: pressing it creates the setup task,
- * opens its chat beside the board, and takes the button away for good.
- */
-test("starts a new AI Employee's first day from its board", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.locator("[data-tour-target='agents']")).toBeVisible();
-
-  await createAgent(page, "Ops Bot");
-  const start = screen(page).getByRole("button", {
-    name: "Start Ops Bot's first day",
-  });
-  await expect(start).toBeVisible();
-
-  await start.click();
-  await expect(page.getByPlaceholder(FOLLOW_UP_PLACEHOLDER)).toBeVisible({
-    timeout: 10_000,
-  });
-  await expect(page.getByText("Task: Getting set up")).toBeVisible();
-  await expect(missionCard(page, "Getting set up")).toBeVisible();
-  await expect(start).toHaveCount(0);
 });
 
 /*

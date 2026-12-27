@@ -297,28 +297,29 @@ test("a claimed turn outlives a dropped client connection and still syncs", asyn
   const storeRoot = seedStandingAgent();
   const store = new LocalDirStore(storeRoot);
   let sawAbort: boolean | undefined;
-  let finished: (() => void) | undefined;
-  const done = new Promise<void>((resolve) => {
-    finished = resolve;
-  });
-  const runTurn: TurnRunner = async (layout, turn) => {
-    // Give the client time to hang up, then keep working as if nothing
-    // happened: the claim, not the socket, owns this turn.
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    sawAbort = turn.signal?.aborted;
-    try {
-      const conversations = join(layout.dataDir, "conversations");
-      mkdirSync(conversations, { recursive: true });
-      await writeFile(
-        join(conversations, `${turn.conversationId}.json`),
-        JSON.stringify({ id: turn.conversationId, messages: [] }),
-      );
-      return {};
-    } finally {
-      finished?.();
-    }
+  const disconnected = Promise.withResolvers<void>();
+  const synced = Promise.withResolvers<void>();
+  const upload = store.upload.bind(store);
+  store.upload = async (source, key, options) => {
+    await upload(source, key, options);
+    if (key.endsWith("/conversations/c1.json")) synced.resolve();
   };
-  const base = await listen(createTurnServer({ store, token: "", runTurn }));
+  const runTurn: TurnRunner = async (layout, turn) => {
+    await disconnected.promise;
+    sawAbort = turn.signal?.aborted;
+    const conversations = join(layout.dataDir, "conversations");
+    mkdirSync(conversations, { recursive: true });
+    await writeFile(
+      join(conversations, `${turn.conversationId}.json`),
+      JSON.stringify({ id: turn.conversationId, messages: [] }),
+    );
+    return {};
+  };
+  const server = createTurnServer({ store, token: "", runTurn });
+  server.once("request", (_req, res) =>
+    res.once("close", disconnected.resolve),
+  );
+  const base = await listen(server);
   const controller = new AbortController();
   // The response headers arrive once the SSE opens (after hydrate); aborting
   // right after that drops the socket while the turn is still running.
@@ -330,8 +331,8 @@ test("a claimed turn outlives a dropped client connection and still syncs", asyn
   });
   expect(response.status).toBe(200);
   controller.abort();
-  await done;
-  await new Promise((resolve) => setTimeout(resolve, 100));
+  await expect(response.text()).rejects.toMatchObject({ name: "AbortError" });
+  await synced.promise;
   expect(sawAbort).toBe(false);
   expect(await store.list("ws/w1/agent-1")).toContain(
     "ws/w1/agent-1/workspaces/W/A/.houston/runtime/conversations/c1.json",

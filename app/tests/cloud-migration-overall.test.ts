@@ -102,14 +102,6 @@ test("a task missing from progress counts as pending", () => {
 });
 
 // ── zero-byte fallback ─────────────────────────────────────────────────
-test("all-zero-byte plan falls back to equal weights", () => {
-  const value = computeOverallProgress([task("a", 0), task("b", 0)], {
-    a: prog({ step: "done" }),
-    b: prog({ step: "pending" }),
-  });
-  assert.equal(value, 0.5);
-});
-
 test("equal-weight fallback still averages per task", () => {
   const value = computeOverallProgress(
     [task("a", 0), task("b", 0), task("c", 0)],

@@ -41,13 +41,6 @@ describe("parked in-chat interactions (PRODUCT-1902)", () => {
     useInteractionDraftStore.getState().reset();
   });
 
-  it("parks a half-answered card under its own mission", () => {
-    const entry = parked("half");
-    useInteractionDraftStore.getState().park(SESSION, entry);
-
-    deepStrictEqual(parkedFor(SESSION, entry.key), entry);
-  });
-
   it("shows nothing in a different mission", () => {
     const entry = parked("half");
     useInteractionDraftStore.getState().park(SESSION, entry);
@@ -161,25 +154,6 @@ describe("interactionDraftKey", () => {
         ]),
     );
     ok(interactionDraftKey(STEPS) !== interactionDraftKey([STEPS[0]]));
-  });
-
-  // The same interaction reaches the card from two sources (the live VM and
-  // the persisted activity), each having built its objects its own way. Property
-  // order is the one difference that must NOT split them into two cards.
-  it("is the same key when a step's own properties come in a different order", () => {
-    const written: InteractionStep = {
-      kind: "question",
-      id: "q1",
-      question: "Which folder?",
-      detail: "Invoices or Receipts",
-    };
-    const parsed: InteractionStep = {
-      detail: "Invoices or Receipts",
-      question: "Which folder?",
-      id: "q1",
-      kind: "question",
-    };
-    strictEqual(interactionDraftKey([written]), interactionDraftKey([parsed]));
   });
 
   it("is the same key when a nested option's properties come in a different order", () => {

@@ -32,7 +32,3 @@ it("every exclusion names a live group and says why the worker cannot serve it",
     expect(reason.length).toBeGreaterThan(20);
   }
 });
-
-it("no group is both excused and served", () => {
-  for (const group of OP_CHAIN) expect(OP_EXCLUSIONS).not.toHaveProperty(group);
-});

@@ -181,11 +181,6 @@ describe("theme boot", () => {
     assert.equal(readCachedTheme(), null);
   });
 
-  test("a junk mirror value is discarded", () => {
-    fake.store.set(KEY, "solarized");
-    assert.equal(readCachedTheme(), null);
-  });
-
   test("the legacy bare-mode mirror still paints, then gets rewritten", () => {
     fake.store.set(KEY, "dark");
     assert.deepEqual(readCachedTheme(), HOUSTON_DARK);

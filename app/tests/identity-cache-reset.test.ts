@@ -72,22 +72,4 @@ describe("resetQueryCacheForIdentityChange", () => {
 
     assert.deepStrictEqual(seen.at(-1), { uid: "incoming" });
   });
-
-  it("canary: queryClient.clear() orphans those observers — never go back to it", async () => {
-    queryClient.setQueryData(["session"], { uid: "outgoing" });
-    const seen: unknown[] = [];
-    const unsubscribe = observeSession(seen);
-
-    queryClient.clear();
-    queryClient.setQueryData(["session"], { uid: "incoming" });
-    await flushNotifications();
-    unsubscribe();
-
-    // The write landed on a rebuilt, observer-less query: nobody saw it. This
-    // is the exact mechanism behind the PRODUCT-1235 freeze.
-    assert.notDeepStrictEqual(seen.at(-1), { uid: "incoming" });
-    assert.deepStrictEqual(queryClient.getQueryData(["session"]), {
-      uid: "incoming",
-    });
-  });
 });

@@ -199,14 +199,12 @@ test("a scratch dir that cannot be made never fails the turn", async () => {
 
 test("a read the store releases after the deadline never turns into a write", async () => {
   const upload = vi.fn(async () => undefined);
+  const read = Promise.withResolvers<{ generation: string }>();
   const store: ObjectStore = {
     list: async () => [],
     download: async () => undefined,
     // A store that ignores cancellation and answers late.
-    downloadVersioned: () =>
-      new Promise((resolve) =>
-        setTimeout(() => resolve({ generation: "3" }), 60),
-      ),
+    downloadVersioned: () => read.promise,
     upload,
     delete: async () => undefined,
   };
@@ -221,9 +219,7 @@ test("a read the store releases after the deadline never turns into a write", as
     scratchDir,
     deadlineMs: 10,
   });
-  await new Promise((resolve) => setTimeout(resolve, 120));
-
+  read.resolve({ generation: "3" });
+  await vi.waitFor(() => expect(readdirSync(scratchDir)).toEqual([]));
   expect(upload).not.toHaveBeenCalled();
-  // Its working copy went once the late read was done with it.
-  expect(readdirSync(scratchDir)).toEqual([]);
 });

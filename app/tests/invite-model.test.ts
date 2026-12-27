@@ -181,12 +181,6 @@ describe("visibleInvites", () => {
     deepStrictEqual(visibleInvites(false, [invite("a", "Acme")]), []);
   });
 
-  // `hasSpaces(null)` is false while capabilities are in flight, so the same
-  // gate also means "no flash before the deployment describes itself".
-  it("renders nothing before capabilities resolve", () => {
-    deepStrictEqual(visibleInvites(false, []), []);
-  });
-
   it("sorts the invites through when spaces are served", () => {
     deepStrictEqual(
       visibleInvites(true, [invite("b", "Zeta"), invite("a", "Acme")]).map(

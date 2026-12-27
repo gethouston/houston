@@ -399,10 +399,6 @@ describe("firstRunScript: the closing", () => {
     deepStrictEqual(skipped?.kind === "manager" && skipped.reach, reach);
   });
 
-  it("leaves nothing to go back to once it closes", () => {
-    strictEqual(changeableAnswer(firstRunScript(team).lines), null);
-  });
-
   it("leaves nothing to change once it closes", () => {
     for (const survey of [
       answered,

@@ -293,17 +293,6 @@ describe("PerfSpans org slug", () => {
     deepStrictEqual(sent.flat(), [{ span: "send_to_first_response", ms: 700 }]);
   });
 
-  it("mirrors no org where none is set (desktop, self-host)", () => {
-    const { spans, mirroredOrgs, tick, now } = harness();
-    const sentAt = now();
-    tick(300);
-    spans.turnResponded(response(sentAt, now()));
-    deepStrictEqual(
-      mirroredOrgs.map((m) => m.orgSlug),
-      [null],
-    );
-  });
-
   it("mirrors no org and no outcome on spans no send pairs", () => {
     const { spans, mirroredOrgs, mirroredOutcomes, tick } = harness();
     spans.setOrgSlug("5f2b225f316c6079");

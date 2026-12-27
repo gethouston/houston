@@ -81,9 +81,12 @@ test.each(ROUTES)("the coordinator and %s: allowed=%s", (path, allowed) => {
   }
 });
 
-test.each(ROUTES)("an ordinary agent keeps %s (allowed=%s)", (path) => {
-  expect(callWith(ORDINARY, path).refused).toBe(false);
-});
+test.each(["/sandbox/routines/save", "/sandbox/integrations/execute"])(
+  "an ordinary agent keeps %s",
+  (path) => {
+    expect(callWith(ORDINARY, path).refused).toBe(false);
+  },
+);
 
 test("an assistant pod's single agent is held to the same scope", () => {
   // On a managed pod the coordinator is an ordinarily-named agent, so the

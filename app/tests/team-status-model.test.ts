@@ -133,9 +133,6 @@ const NON_PAYERS = (kind: string) => ({
 });
 
 const EXPECTED: Record<string, Record<string, unknown>> = {
-  free: {},
-  "pool full": {},
-  paid: {},
   "past due": {
     "billing owner": {
       kind: "past_due",
@@ -187,7 +184,13 @@ const EXPECTED: Record<string, Record<string, unknown>> = {
 };
 
 describe("teamStatusView: every state for every reader", () => {
-  for (const state of Object.keys(STATES))
+  it("shows no strip for free, pool full or paid teams", () => {
+    for (const state of Object.keys(STATES).filter((s) => !(s in EXPECTED)))
+      for (const reader of Object.keys(READERS))
+        strictEqual(strip(view(state, reader)), "none", `${state}, ${reader}`);
+  });
+
+  for (const state of Object.keys(EXPECTED))
     for (const reader of Object.keys(READERS))
       it(`${state}, ${reader}`, () => {
         deepStrictEqual(

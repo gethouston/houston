@@ -21,10 +21,6 @@ test("shows when migrated, new engine, no provider, not dismissed", () => {
   assert.equal(shouldShowMigrationReconnect(SHOW), true);
 });
 
-test("hidden while any signal is still loading", () => {
-  assert.equal(shouldShowMigrationReconnect({ ...SHOW, loading: true }), false);
-});
-
 test("hidden on a fresh, non-migrated install", () => {
   assert.equal(
     shouldShowMigrationReconnect({ ...SHOW, migrated: false }),

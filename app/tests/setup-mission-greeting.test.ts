@@ -166,8 +166,10 @@ const withRole = (role: string) =>
 describe("setupGreetingRole", () => {
   it("names the job the agent was hired for", () => {
     strictEqual(
-      setupGreetingRole(withRole("Financial analyst")),
-      "Financial analyst",
+      setupGreetingRole(
+        `${withRole("Operations coordinator")}\nI handle the weekly close.\n`,
+      ),
+      "Operations coordinator",
     );
   });
 
@@ -190,14 +192,5 @@ describe("setupGreetingRole", () => {
   it("answers null while the job description is unread", () => {
     strictEqual(setupGreetingRole(undefined), null);
     strictEqual(setupGreetingRole(""), null);
-  });
-
-  it("reads the role from a description the agent has written under", () => {
-    strictEqual(
-      setupGreetingRole(
-        `${withRole("Operations coordinator")}\nI handle the weekly close.\n`,
-      ),
-      "Operations coordinator",
-    );
   });
 });

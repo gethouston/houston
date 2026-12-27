@@ -70,10 +70,6 @@ const PRESETS: SchedulePreset[] = [
 ];
 
 describe("picker and save backstop agree in a free org", () => {
-  it("has the Free floor", () => {
-    ok(minutes === 15);
-  });
-
   it("offers every minute count from the floor up, each one saved at its own gap", () => {
     // An uneven count saves as a true interval (`@every 16m`), so its real gap
     // IS the count; a plain `*\/16` would restart at :00 (:48 then :00).

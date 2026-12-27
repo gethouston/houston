@@ -102,9 +102,3 @@ test("MODEL_WINDOW_OVERRIDES: every served Codex row reads the 95%-effective win
   for (const id of ["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6.2-sol"])
     expect(MODEL_WINDOW_OVERRIDES["openai-codex"][id]).toBeUndefined();
 });
-
-test("effectiveModelWindow: the Codex default divides by its effective window", () => {
-  expect(
-    effectiveModelWindow("openai-codex", "gpt-6-luna", 272_000, 60_000),
-  ).toBe(258_400);
-});

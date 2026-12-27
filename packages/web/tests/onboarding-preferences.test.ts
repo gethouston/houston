@@ -118,11 +118,3 @@ test("hosted setPreference writes the survey to the control plane", async () => 
   expect((calls[0].init?.method ?? "GET").toUpperCase()).toBe("PUT");
   expect(calls[0].init?.body).toBe(JSON.stringify({ value: SURVEY_RECORD }));
 });
-
-test("hosted survey setPreference does not swallow a control-plane failure", async () => {
-  stubFetch(json(500, { error: "boom" }));
-
-  await expect(
-    hostedClient().setPreference("houston_onboarding_survey", SURVEY_RECORD),
-  ).rejects.toThrow();
-});

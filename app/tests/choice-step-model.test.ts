@@ -38,18 +38,6 @@ test("a filter field appears once what it can REACH outgrows one glance", () => 
   assert.equal(isChoiceSearchable(SEARCH_THRESHOLD), false);
 });
 
-test("the filter is judged by its reach, never by what is on screen", () => {
-  // The role question shows a typed industry ten shared jobs and searches the
-  // whole catalog behind them: judging by the four options in SECTIONS would
-  // take the filter away and strand the user on that short run.
-  const onScreen = SECTIONS.reduce(
-    (count, section) => count + section.options.length,
-    0,
-  );
-  assert.ok(onScreen < SEARCH_THRESHOLD);
-  assert.equal(isChoiceSearchable(1200), true);
-});
-
 test("a query that matches nothing offers the query itself as the answer", () => {
   assert.deepEqual(choiceSearchEmptyState([], "  falconer "), {
     empty: true,

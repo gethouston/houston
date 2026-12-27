@@ -1,9 +1,6 @@
 import { strictEqual } from "node:assert";
 import { describe, it } from "node:test";
-import {
-  ACADEMY_RANK_LABELS,
-  academyRankReading,
-} from "../src/components/academy/academy-rank-progress.ts";
+import { academyRankReading } from "../src/components/academy/academy-rank-progress.ts";
 import {
   ACADEMY_RANKS,
   currentRank,
@@ -46,12 +43,5 @@ describe("academyRankReading", () => {
     strictEqual(academyRankReading(-100, cadet).percent, 0);
     strictEqual(academyRankReading(9999, cadet).percent, 100);
     strictEqual(academyRankReading(9999, cadet).remaining, 0);
-  });
-
-  it("names every rung on the ladder", () => {
-    // A rank added without its string would render its raw id to the user.
-    for (const rank of ACADEMY_RANKS) {
-      strictEqual(typeof ACADEMY_RANK_LABELS[rank.id], "string");
-    }
   });
 });

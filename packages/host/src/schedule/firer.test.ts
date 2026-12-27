@@ -274,34 +274,7 @@ test("ProxyChannel.fireTurn posts the prompt to the runtime's conversation endpo
     expect(seen.path).toBe("/conversations/routine-r1/messages");
     expect(seen.body).toEqual({ text: "Write the daily report" });
     expect(seen.auth).toBe("Bearer sbx-token");
-  } finally {
-    await runtime.stop();
-  }
-});
 
-test("ProxyChannel.fireTurn includes the routine's model/effort/mode pins in the message body", async () => {
-  let body: unknown = null;
-  const runtime = await startTestFetchServer(async (req) => {
-    body = await req.json();
-    return Response.json({ ok: true, id: "routine-r1" }, { status: 202 });
-  });
-  const launcher = {
-    async ensureAwake() {
-      return { baseUrl: runtime.baseUrl, token: "t" };
-    },
-    async sleep() {},
-    async destroy() {},
-    async status() {
-      return "running" as const;
-    },
-  };
-  const channel = new ProxyChannel({
-    launcher,
-    proxy: { async forward() {} },
-    credentials: new MemoryCredentialStore(),
-    forwardActingHeader: false,
-  });
-  try {
     await channel.fireTurn(
       { workspace: ws("gke"), agent },
       "routine-r1",
@@ -313,7 +286,7 @@ test("ProxyChannel.fireTurn includes the routine's model/effort/mode pins in the
         mode: "auto",
       },
     );
-    expect(body).toEqual({
+    expect(captured.seen?.body).toEqual({
       text: "go",
       provider: "openai-codex",
       model: "gpt-5.5",

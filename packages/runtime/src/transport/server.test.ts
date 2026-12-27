@@ -23,24 +23,6 @@ function close(server: Server): Promise<void> {
   });
 }
 
-test("POST /generate-agent is gone: a 404, never a model call", async () => {
-  const server = createRuntimeServer();
-  const baseUrl = await listen(server);
-  try {
-    const res = await fetch(`${baseUrl}/generate-agent`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(config.token ? { Authorization: `Bearer ${config.token}` } : {}),
-      },
-      body: JSON.stringify({ description: "a bookkeeper" }),
-    });
-    expect(res.status).toBe(404);
-  } finally {
-    await close(server);
-  }
-});
-
 test("GET /busy answers from the turns in flight, without auth", async () => {
   const server = createRuntimeServer();
   const baseUrl = await listen(server);

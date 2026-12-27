@@ -36,19 +36,6 @@ describe("resolveKickoffPin", () => {
     );
   });
 
-  it("uses the catalog default on its confirmed provider", () => {
-    deepStrictEqual(
-      resolveKickoffPin({
-        userPickedModel: false,
-        provider: "anthropic",
-        model: getDefaultModel("anthropic"),
-        lastUsedProvider: "openrouter",
-        connected: ["openrouter"],
-      }),
-      { provider: "openrouter", model: getDefaultModel("openrouter") },
-    );
-  });
-
   it("pins NOTHING when no connection is confirmed", () => {
     deepStrictEqual(
       resolveKickoffPin({

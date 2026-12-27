@@ -22,13 +22,6 @@ describe("provider naming has one helper", () => {
     strictEqual(providerLabel, providerName);
   });
 
-  it("names a provider in either dialect", () => {
-    strictEqual(providerLabel("openai-codex"), "OpenAI");
-    strictEqual(providerLabel("openai"), "OpenAI");
-    // An id the catalog has never seen is still the truest name we can print.
-    strictEqual(providerLabel("not-a-provider"), "not-a-provider");
-  });
-
   it("the compaction divider names the provider through the helper", () => {
     // A .tsx surface can't be mounted under the app's strip-types runner, so
     // the guard is on the shape: no second copy of the fallback chain.

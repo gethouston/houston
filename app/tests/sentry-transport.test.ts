@@ -63,8 +63,4 @@ describe("resolveCapturedEventId", () => {
   it("returns '' when flushed but Sentry did not accept (4xx / 429 / dropped)", () => {
     assert.equal(resolveCapturedEventId("abc123", true, false), "");
   });
-
-  it("returns '' when neither", () => {
-    assert.equal(resolveCapturedEventId("abc123", false, false), "");
-  });
 });

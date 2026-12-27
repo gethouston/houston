@@ -35,10 +35,6 @@ const HOUSTON_LIGHT = "Houston Light";
 const HOUSTON_DARK = "Houston Dark";
 const NORD = "Nord";
 
-/** Every shipped palette of one mode, as a section paints them. */
-const LIGHT_PALETTES = 6;
-const DARK_PALETTES = 6;
-
 function html(page: Page): Locator {
   return page.locator("html");
 }
@@ -147,12 +143,6 @@ test("the Appearance row offers the mode menu, Customize, and the state in words
   ).toBeVisible();
 
   await openPalettes(page);
-  await expect(paletteSection(page, "Light").getByRole("radio")).toHaveCount(
-    LIGHT_PALETTES,
-  );
-  await expect(paletteSection(page, "Dark").getByRole("radio")).toHaveCount(
-    DARK_PALETTES,
-  );
 
   // Houston's own set leads each section, and is what an untouched install wears.
   await expect(

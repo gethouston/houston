@@ -24,11 +24,6 @@ const ctx = {} as unknown as ExtensionToolContext;
 const run = (params: unknown) =>
   askUser.execute("id", params as never, undefined, undefined, ctx);
 
-test("is named ask_user", () => {
-  expect(askUser.name).toBe("ask_user");
-  expect(ASK_USER_TOOL_NAME).toBe("ask_user");
-});
-
 test("records a single open question with a q1 id and ends the turn", async () => {
   const holder = newInteractionHolder();
   const out = await runWithInteractionCapture(holder, () =>

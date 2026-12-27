@@ -71,7 +71,6 @@ for (const width of [1280, 390]) {
         "Change how this integration appears. Your connection stays the same.",
       ),
     ).toBeVisible();
-    await page.screenshot({ path: `/tmp/houston-spark-edit-${width}.png` });
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(dialog).toHaveCount(0);
     expect(saved).toBe(true);

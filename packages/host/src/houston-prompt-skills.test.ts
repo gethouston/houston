@@ -70,23 +70,6 @@ test("the guidance is byte-identical to the desktop's Rust mirror", () => {
   expect(skillsAndMemoryGuidance).toBe(rustSkillsGuidance());
 });
 
-test("both mirrors teach the job description's frontmatter block", () => {
-  // The agent rewrites its OWN CLAUDE.md. Without this it drops the block the
-  // app writes, and the user's industry + role vanish on the next rewrite.
-  for (const guidance of [skillsAndMemoryGuidance, rustSkillsGuidance()]) {
-    expect(guidance).toContain(
-      "The file opens with a small block fenced by `---` lines holding two fields, `industry` and `role`:",
-    );
-    expect(guidance).toContain("industry: Healthcare\nrole: Medical coder");
-    expect(guidance).toContain(
-      "keep it intact and at the top every time you write the file",
-    );
-    expect(guidance).toContain(
-      "When the user tells you their industry or their role changed, update those two lines to match.",
-    );
-  }
-});
-
 test("both mirrors teach the frontmatter fields a Skill actually carries", () => {
   // The two lines the host was missing, pinned by content so a future edit that
   // drops them from BOTH copies (which the diff above would happily accept)
@@ -112,13 +95,6 @@ test("both mirrors teach the per-step app tag, and what it buys", () => {
   expect(SKILLS_GUIDANCE).toContain(
     "calling `integration_execute` with that action straight away, with no `integration_search` first",
   );
-});
-
-test("neither mirror names the integrations provider", () => {
-  // The prompt's own rule ("never name the integrations provider"), pinned for
-  // the host by `houston-prompt.test.ts`. Both mirrors say "connected apps",
-  // the desktop copy's `integrations` frontmatter bullet included.
-  expect(SKILLS_GUIDANCE).not.toContain("Composio");
 });
 
 test("the prompt copy carries no em dashes", () => {

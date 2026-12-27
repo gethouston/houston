@@ -14,13 +14,6 @@ import {
  * match the attribute the anchor renders, or a step points at nothing.
  */
 
-test("the selector is the attribute selector the DOM renders", () => {
-  assert.equal(
-    tourSelector("nav-integrations"),
-    "[data-tour-target='nav-integrations']",
-  );
-});
-
 test("an anchor renders exactly what its selector looks for", () => {
   for (const target of TOUR_TARGETS) {
     const attrs = tourAnchor(target);

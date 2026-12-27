@@ -144,18 +144,6 @@ function collect(msgs: SDKMessage[]): { events: WireEvent[]; ctx: number[] } {
 
 // --- normalizeUsage ---------------------------------------------------------
 
-test("normalizeUsage matches the pi fixture (context = total - output)", () => {
-  // input 100 + output 20 + cacheRead 300 + cacheWrite 50 = 470 total; 450 fills.
-  expect(
-    normalizeUsage({
-      input_tokens: 100,
-      output_tokens: 20,
-      cache_read_input_tokens: 300,
-      cache_creation_input_tokens: 50,
-    }),
-  ).toEqual({ context_tokens: 450, output_tokens: 20, cached_tokens: 300 });
-});
-
 test("normalizeUsage degrades to null with no input signal", () => {
   expect(normalizeUsage(undefined)).toBeNull();
   expect(normalizeUsage(null)).toBeNull();

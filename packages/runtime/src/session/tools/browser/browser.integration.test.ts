@@ -151,7 +151,9 @@ describe.skipIf(!available)(
       const run = tool(workspace(), pool);
       await run({ action: "open", url: `${origin}/login` });
       expect(launched?.isConnected()).toBe(true);
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await new Promise<void>((resolve) =>
+        launched?.once("disconnected", () => resolve()),
+      );
       expect(launched?.isConnected()).toBe(false);
       // The next call reopens transparently.
       const again = await run({ action: "open", url: `${origin}/secure` });

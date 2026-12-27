@@ -68,9 +68,10 @@ describe("recoverFailedCodexRelay", () => {
   });
 
   it("notes the restart BEFORE launching, so a racing relay cannot double-restart", async () => {
-    const { ops, calls } = recordingOps({
+    const launchErr = new Error("launch failed");
+    const { ops, calls, failures } = recordingOps({
       restartLogin: async () => {
-        throw new Error("launch failed");
+        throw launchErr;
       },
     });
     await recoverFailedCodexRelay(lostLogin(), ops);
@@ -80,6 +81,7 @@ describe("recoverFailedCodexRelay", () => {
       "expired:restarting",
       "fail",
     ]);
+    deepStrictEqual(failures, [launchErr]);
   });
 
   it("asks the user to start over on a second lost login inside the cooldown window", async () => {
@@ -121,16 +123,5 @@ describe("recoverFailedCodexRelay", () => {
     const { ops, calls } = recordingOps();
     await recoverFailedCodexRelay(err, ops);
     deepStrictEqual(calls, ["report", "fail"]);
-  });
-
-  it("surfaces a restart launch failure as the dead-end", async () => {
-    const launchErr = new Error("browser refused");
-    const { ops, failures } = recordingOps({
-      restartLogin: async () => {
-        throw launchErr;
-      },
-    });
-    await recoverFailedCodexRelay(lostLogin(), ops);
-    deepStrictEqual(failures, [launchErr]);
   });
 });

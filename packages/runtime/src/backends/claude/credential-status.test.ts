@@ -125,15 +125,6 @@ test("an unknown answer never INVENTS a connection either (disconnected stays di
   expect(anthropicCredentialCached()).toBe(false);
 });
 
-test("rapid refreshes coalesce to ONE probe within the TTL (no subprocess spam)", async () => {
-  resetAnthropicCredentialCache(false);
-  const { probe, calls } = countingProbe({ known: true, loggedIn: true });
-  // Two back-to-back refreshes: the second reuses the fresh result.
-  await refreshAnthropicCredential(probe);
-  await refreshAnthropicCredential(probe);
-  expect(calls()).toBe(1);
-});
-
 test("a CONNECTED answer is reused for 30s; a stale one re-probes", async () => {
   vi.useFakeTimers();
   resetAnthropicCredentialCache(false);
@@ -222,18 +213,21 @@ test("force bypasses the TTL and re-probes", async () => {
 
 test("concurrent refreshes share one in-flight probe", async () => {
   resetAnthropicCredentialCache(false);
+  const gate = Promise.withResolvers<void>();
   let calls = 0;
   const probe: CredentialProbe = async () => {
     calls += 1;
-    await new Promise((r) => setTimeout(r, 10));
+    await gate.promise;
     return { known: true, loggedIn: true };
   };
-  await Promise.all([
+  const refreshes = [
     refreshAnthropicCredential(probe),
     refreshAnthropicCredential(probe),
     refreshAnthropicCredential(probe),
-  ]);
+  ];
   expect(calls).toBe(1);
+  gate.resolve();
+  await Promise.all(refreshes);
 });
 
 test("the materialized credentials file short-circuits the sync signal (pod path)", () => {

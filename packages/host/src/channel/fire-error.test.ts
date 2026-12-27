@@ -21,14 +21,6 @@ test("errorCodeFrom ignores a non-string or empty code", () => {
   expect(errorCodeFrom('{"code":""}')).toBeNull();
 });
 
-test("TurnFireError carries status and code alongside the verbatim message", () => {
-  const err = new TurnFireError("runtime 409: nope", 409, "no_provider");
-  expect(err).toBeInstanceOf(Error);
-  expect(err.status).toBe(409);
-  expect(err.code).toBe("no_provider");
-  expect(err.message).toBe("runtime 409: nope");
-});
-
 test("providerIn reads the provider a runtime refusal names, and nothing else", () => {
   expect(
     TurnFireError.providerIn(

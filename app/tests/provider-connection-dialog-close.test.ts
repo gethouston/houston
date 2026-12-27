@@ -29,10 +29,6 @@ describe("closeMeansCancel", () => {
     strictEqual(closeMeansCancel("copilot", "completed"), false);
   });
 
-  it("cancels when the login dialog is dismissed", () => {
-    strictEqual(closeMeansCancel("login", "dismissed"), true);
-  });
-
   it("cancels every dialog the user simply walks away from", () => {
     for (const kind of ["apiKey", "copilot", "localModel", "login"] as const) {
       strictEqual(
@@ -56,10 +52,6 @@ describe("the connect dialogs route their closes through closeMeansCancel", () =
   it("wires the api-key, local-model and login dialogs to the shared table", () => {
     const src = read("provider-browser/provider-connection-dialogs.tsx");
     ok(src.includes("closeMeansCancel"), "dialog stack must use the helper");
-    ok(
-      !/apiKeySaved|localConnected/.test(src),
-      "the ad-hoc success refs must be gone",
-    );
   });
 
   it("wires the Copilot plan dialog to the shared table", () => {

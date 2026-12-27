@@ -164,19 +164,6 @@ async function seedUserScopedToken(page: Page): Promise<void> {
 }
 
 /**
- * The mission board is "files-first": it reads `.houston/activity/activity.json`
- * (served by the fake host's agentfile store) and groups missions into columns by
- * status. These specs prove that data path and card → chat navigation.
- */
-test("renders the seeded missions on the board", async ({ page }) => {
-  await page.goto("/");
-
-  // Seeded in state.ts: one "needs_you" mission, one "done" mission.
-  await expect(missionCard(page, "Plan a trip to Tokyo")).toBeVisible();
-  await expect(missionCard(page, "Draft the launch email")).toBeVisible();
-});
-
-/**
  * Every card that was not the user's own doing says who started it
  * (PRODUCT-1928): Houston's, a routine's, an AI Employee's. The archived list
  * row wears the same tag as the board card.

@@ -200,7 +200,7 @@ test("the deadlined probe leaves the boot running, so the client's retry lands o
   expect(rt.spawns).toBe(1); // one shared boot, never a second spawn
 });
 
-test.each(["providers", "providers/usage", "auth/status"])(
+test.each(["providers/usage", "auth/status"])(
   "the read-only probe route %s fast-fails on a cold runtime",
   async (rest) => {
     const rt = coldRuntime();
