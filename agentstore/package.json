@@ -8,7 +8,7 @@
     "dev": "next dev --port 3300",
     "build": "next build",
     "start": "next start --port 3300",
-    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "typecheck": "tsgo --incremental --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {

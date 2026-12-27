@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "node ../../scripts/check-desktop-native.mjs && tsgo --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "node ../../scripts/check-desktop-native.mjs && tsgo --noEmit",
+    "typecheck": "node ../../scripts/check-desktop-native.mjs && tsgo --incremental --noEmit",
     "typecheck:e2e": "tsgo --noEmit -p e2e/tsconfig.json",
     "test": "vitest run ./tests ./src --testTimeout=30000",
     "e2e:build": "tsx e2e/support/build-bundles.ts",

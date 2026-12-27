@@ -7,7 +7,7 @@
     "dev": "bun src/main.ts",
     "test": "vitest run",
     "test:docker": "vitest run src/docker.test.ts",
-    "typecheck": "tsgo -p tsconfig.json"
+    "typecheck": "tsgo --incremental -p tsconfig.json"
   },
   "dependencies": {
     "@houston/wire-types": "workspace:*"

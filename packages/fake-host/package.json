@@ -19,7 +19,7 @@
   "scripts": {
     "start": "tsx src/main.ts",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo -p tsconfig.json --noEmit"
+    "typecheck": "tsgo --incremental -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@houston/domain": "workspace:*",

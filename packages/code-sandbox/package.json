@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "tsx src/main.ts",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo -p tsconfig.json"
+    "typecheck": "tsgo --incremental -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "22.20.0",

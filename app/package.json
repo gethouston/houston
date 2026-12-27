@@ -9,7 +9,7 @@
     "build": "tsgo --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "tsgo --incremental --noEmit",
     "test": "node scripts/run-tests.mjs",
     "check-locales": "node scripts/check-locales.mjs"
   },

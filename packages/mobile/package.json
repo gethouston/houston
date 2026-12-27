@@ -10,7 +10,7 @@
     "android": "cap open android",
     "run:ios": "cap run ios",
     "test": "vitest run",
-    "typecheck": "tsgo -p tsconfig.json --noEmit"
+    "typecheck": "tsgo --incremental -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.5.2",

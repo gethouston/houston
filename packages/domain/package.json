@@ -134,7 +134,7 @@
   "scripts": {
     "build": "tsgo -p tsconfig.json",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo -p tsconfig.json --noEmit"
+    "typecheck": "tsgo --incremental -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@houston-ai/agent-schemas": "workspace:*",

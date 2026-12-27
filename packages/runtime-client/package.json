@@ -31,7 +31,7 @@
     "build": "tsgo -p tsconfig.json",
     "dev": "tsgo -p tsconfig.json --watch",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo -p tsconfig.json --noEmit"
+    "typecheck": "tsgo --incremental -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@types/node": "22.20.0",

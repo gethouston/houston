@@ -16,7 +16,7 @@
   "scripts": {
     "dev": "tsx src/local/main.ts",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo -p tsconfig.json"
+    "typecheck": "tsgo --incremental -p tsconfig.json"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.9.1",

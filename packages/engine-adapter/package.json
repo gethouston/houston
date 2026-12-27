@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "test": "vitest run ./src --testTimeout=30000",
-    "typecheck": "tsgo --noEmit"
+    "typecheck": "tsgo --incremental --noEmit"
   },
   "dependencies": {
     "@houston-ai/core": "workspace:*",

@@ -23,7 +23,7 @@
     "build": "node build/index.mjs",
     "prepare": "node build/index.mjs",
     "test": "vitest run",
-    "typecheck": "tsgo -p tsconfig.json --noEmit"
+    "typecheck": "tsgo --incremental -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@types/node": "22.20.0",
