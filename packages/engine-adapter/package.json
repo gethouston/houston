@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "test": "vitest run ./src --testTimeout=30000",
-    "typecheck": "tsgo --noEmit"
+    "typecheck": "tsc --incremental --noEmit"
   },
   "dependencies": {
     "@houston-ai/core": "workspace:*",
@@ -34,8 +34,8 @@
     "@houston/wire-types": "workspace:*"
   },
   "devDependencies": {
-    "@typescript/native-preview": "7.0.0-dev.20260607.1",
-    "typescript": "6.0.3",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "6.4.6",
     "vitest": "4.1.12"
   }

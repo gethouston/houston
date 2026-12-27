@@ -6,6 +6,7 @@
 **/node_modules
 .git
 **/target
+**/*.tsbuildinfo
 **/*.log
 **/.DS_Store
 **/.env

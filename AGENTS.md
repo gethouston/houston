@@ -74,7 +74,7 @@ A packaged build, or `pnpm tauri dev` with no host URL, spawns the staged sideca
 | host / runtime / domain | `pnpm --filter @houston/host --filter @houston/runtime --filter @houston/domain test` (vitest) |
 | engine adapter | `pnpm --filter @houston/engine-adapter test`; its wire specs (`packages/web/tests/wire-*`) run with `pnpm --filter houston-web test` |
 | boundaries | `pnpm check:boundaries` |
-| app/ | `cd app && pnpm tsgo --noEmit`, `pnpm test` (whenever `app/src` logic or `app/tests` change), `pnpm check-locales` before committing any string change (the hook does not run it) |
+| app/ | `cd app && pnpm tsc --noEmit`, `pnpm test` (whenever `app/src` logic or `app/tests` change), `pnpm check-locales` before committing any string change (the hook does not run it) |
 | Tauri shell | `cd app/src-tauri && cargo check`; features need `cargo test` |
 | packages/web | `pnpm --filter houston-web typecheck` (includes the Tauri shim-parity guard), `test` (vitest), `test:e2e` (Playwright; `typecheck:e2e` for the harness), `test:visual` |
 | Cross-surface parity | `pnpm check:parity` |

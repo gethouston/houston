@@ -28,16 +28,16 @@
     "src"
   ],
   "scripts": {
-    "build": "tsgo -p tsconfig.json",
-    "dev": "tsgo -p tsconfig.json --watch",
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo -p tsconfig.json --noEmit"
+    "typecheck": "tsc --incremental -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@types/node": "22.20.0",
-    "@typescript/native-preview": "7.0.0-dev.20260607.1",
+    "@typescript/native": "npm:typescript@7.1.2",
     "esbuild": "0.25.12",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "4.1.12"
   },
   "dependencies": {
