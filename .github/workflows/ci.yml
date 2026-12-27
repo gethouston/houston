@@ -30,7 +30,7 @@ permissions:
 
 # Every job runs on `vars.CI_RUNNER` (a repo variable; unset = GitHub's
 # ubuntu-latest), the same switch the cloud repo uses. Hosted jobs share the
-# org's concurrent-job limit with the cloud repo, and a full run here is 13
+# org's concurrent-job limit with the cloud repo, and a full run here is 14
 # jobs, so two PRs at once queue: 2 s p50 but 6 to 12 min p95 of waiting per
 # job over the 150 runs before this. A runner label with its own capacity
 # (Blacksmith's `blacksmith-4vcpu-ubuntu-2404`, the same 4 vCPU) removes the
@@ -274,7 +274,7 @@ jobs:
     # browser cache before its slice, and the org is on the plan with 20
     # concurrent jobs, shared with the cloud repo (peak 21 running jobs and
     # 20 min queue waits on the evening of 2026-10-07 when four PRs ran at
-    # once). A full run of this workflow takes the list length plus 6 jobs;
+    # once). A full run of this workflow takes the list length plus 7 jobs;
     # runs that skip the Playwright jobs (see `changes`) take 6. Twelve
     # shards were measured on PR #1737 (slowest shard 7.9 min against 12.6
     # at six) and rejected: once a runner serves a prebuilt bundle to more
@@ -363,10 +363,26 @@ jobs:
     # image tag MUST track `@playwright/test` in packages/web/package.json — bump
     # both together, then regenerate baselines in the same image (see
     # packages/web/e2e/README.md → Visual regression → Platforms).
+    #
+    # Sharded like the web job. As one job it was the longest in the run
+    # (6.8 min median over 30 days of PR runs, last to finish in 33 of 62),
+    # so it alone set the wall clock. About 2 min of each run is fixed
+    # (container pull, install, bundle build, server start) and 4.5 to 6.5
+    # min is 146 short screenshots, the longest 10 s, so `--shard` splits
+    # them evenly.
+    # Two shards put each near 4.3 min, under the web shards and the runtime
+    # unit tests (5.2 and 5.1 min), which then set the wall clock; a third
+    # shard would take one more of the org's shared concurrent runners
+    # without moving it. Same rule as the web job: the list is the only place
+    # the count lives.
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 25
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble
     steps:
@@ -390,7 +406,7 @@ jobs:
         run: pnpm --filter houston-web e2e:build
 
       - name: Visual tests (Playwright)
-        run: pnpm --filter houston-web test:visual
+        run: pnpm --filter houston-web test:visual --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
@@ -399,7 +415,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-visual-report
+          name: playwright-visual-report-shard-${{ matrix.shard }}
           path: packages/web/playwright-report/
           retention-days: 14
 
