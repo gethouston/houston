@@ -5,8 +5,8 @@
 // no repo source to launch a runtime.
 //
 // Build-only: this file does a cross-package dynamic import (../../runtime), so
-// it is excluded from the host's tsgo typecheck (see tsconfig.json
-// `exclude`). bun's bundler — not tsgo — resolves the import at compile time.
+// it is excluded from the host's tsc typecheck (see tsconfig.json
+// `exclude`). bun's bundler — not tsc — resolves the import at compile time.
 
 // Record our own path so the host's runtimeCommand() can spawn this same binary
 // (and so it knows it is the compiled sidecar, not `tsx <source>`).

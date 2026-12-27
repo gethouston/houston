@@ -15,14 +15,14 @@ src/
 
 It is a plain workspace package consumed as TypeScript source (`main` is
 `src/index.ts`). `app` and `packages/web` both declare it, and pnpm's symlink is
-the only thing that resolves it — Vite, tsgo, Node, oxlint and esbuild all agree
+the only thing that resolves it — Vite, tsc, Node, oxlint and esbuild all agree
 on which package the specifier names, without a line of configuration.
 **There is no alias.** The specifier and the module are the same thing under
 every resolver, which is why a method the adapter does not implement is a
 compile error rather than a runtime `TypeError`.
 
 Agreeing on the package is not the same as loading the barrel. Bundlers and
-tsgo read `src/index.ts`; plain Node (`node --experimental-strip-types`, the
+tsc read `src/index.ts`; plain Node (`node --experimental-strip-types`, the
 app's test runner) does not — the barrel imports its siblings without the `.ts`
 extension, like nearly every `@houston/*` barrel, and `./client` is a directory,
 so a VALUE import of the barrel throws `ERR_UNSUPPORTED_DIR_IMPORT`. Subpaths

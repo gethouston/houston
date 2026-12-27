@@ -17,6 +17,6 @@
     "react-markdown": "10.1.0"
   },
   "scripts": {
-    "typecheck": "tsgo --incremental --noEmit"
+    "typecheck": "tsc --incremental --noEmit"
   }
 }

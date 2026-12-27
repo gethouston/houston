@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck && tsgo --incremental -p scripts/tsconfig.json && tsgo --incremental -p scripts/assistant-catalog/tsconfig.json",
+    "typecheck": "pnpm -r typecheck && tsc --incremental -p scripts/tsconfig.json && tsc --incremental -p scripts/assistant-catalog/tsconfig.json",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings --report-unused-disable-directives-severity=error",
@@ -42,7 +42,7 @@
     "@types/node": "22.20.0",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
-    "@typescript/native-preview": "7.0.0-dev.20260607.1",
+    "@typescript/native": "npm:typescript@7.1.2",
     "esbuild": "0.25.12",
     "husky": "9.1.7",
     "lint-staged": "17.0.8",
@@ -50,7 +50,7 @@
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "tsx": "4.23.0",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "4.1.12",
     "yaml": "2.9.0"
   },

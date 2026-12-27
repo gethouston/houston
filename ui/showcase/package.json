@@ -7,7 +7,7 @@
     "dev": "vite",
     "gen:usage": "node scripts/gen-usage.mjs",
     "test": "TSX_TSCONFIG_PATH=../../tsconfig.json node --import tsx --test \"tests/*.test.ts\" \"tests/*.test.tsx\"",
-    "typecheck": "tsgo --incremental --noEmit"
+    "typecheck": "tsc --incremental --noEmit"
   },
   "dependencies": {
     "@houston-ai/agent": "workspace:*",

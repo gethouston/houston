@@ -7,14 +7,14 @@
     "dev": "bun src/main.ts",
     "test": "vitest run",
     "test:docker": "vitest run src/docker.test.ts",
-    "typecheck": "tsgo --incremental -p tsconfig.json"
+    "typecheck": "tsc --incremental -p tsconfig.json"
   },
   "dependencies": {
     "@houston/wire-types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.20.0",
-    "@typescript/native-preview": "7.0.0-dev.20260607.1",
+    "@typescript/native": "npm:typescript@7.1.2",
     "vitest": "4.1.12"
   }
 }

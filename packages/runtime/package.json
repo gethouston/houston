@@ -10,7 +10,7 @@
     "dev": "tsx src/main.ts",
     "spike": "tsx spike/phase0.ts",
     "test": "vitest run --testTimeout=30000",
-    "typecheck": "tsgo --incremental -p tsconfig.json"
+    "typecheck": "tsc --incremental -p tsconfig.json"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.9.1",
@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.0",
-    "@typescript/native-preview": "7.0.0-dev.20260607.1",
+    "@typescript/native": "npm:typescript@7.1.2",
     "vitest": "4.1.12"
   },
   "optionalDependencies": {

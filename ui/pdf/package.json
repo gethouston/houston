@@ -21,6 +21,6 @@
   },
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
-    "typecheck": "tsgo --incremental --noEmit"
+    "typecheck": "tsc --incremental --noEmit"
   }
 }

@@ -8,7 +8,7 @@
     "dev": "next dev --port 3300",
     "build": "next build",
     "start": "next start --port 3300",
-    "typecheck": "tsgo --incremental --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
@@ -32,10 +32,10 @@
     "@types/node": "22.20.0",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
-    "@typescript/native-preview": "7.0.0-dev.20260607.1",
+    "@typescript/native": "npm:typescript@7.1.2",
     "jsdom": "29.1.1",
     "tailwindcss": "4.3.2",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "4.1.12"
   }
 }

@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "vite",
     "start": "node ../scripts/dev/wrong-entry.mjs start",
-    "build": "tsgo --noEmit && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "typecheck": "tsgo --incremental --noEmit",
+    "typecheck": "tsc --incremental --noEmit",
     "test": "node scripts/run-tests.mjs",
     "check-locales": "node scripts/check-locales.mjs"
   },
@@ -68,7 +68,7 @@
     "jsdom": "29.1.1",
     "tailwindcss": "4.3.2",
     "tsx": "4.23.0",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "6.4.6"
   }
 }
