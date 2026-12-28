@@ -70,6 +70,10 @@ const near = (actual, expected, label) => {
 
 const { share } = model;
 
+test("Houston pays 60% of the reference curve", () => {
+  assert.equal(share, 0.6);
+});
+
 test("the estimate matches every US reference point within 2%", () => {
   // Points under the 20-employee floor are out of range.
   const inRange = ([e]) => e >= LIMITS.employees.min;
