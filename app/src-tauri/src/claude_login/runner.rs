@@ -161,6 +161,7 @@ where
     let mut lines = stdout.map(|s| BufReader::new(s).lines());
     let mut reading = lines.is_some();
     let mut url_emitted = false;
+    let mut awaiting_url = false;
     let mut exited: Option<std::io::Result<ExitStatus>> = None;
 
     loop {
@@ -183,7 +184,7 @@ where
                 match next {
                     Ok(Some(line)) => {
                         if !url_emitted {
-                            if let Some(url) = extract_visit_url(&line) {
+                            if let Some(url) = extract_visit_url(&line, &mut awaiting_url) {
                                 emit(EVENT_URL, json!(url));
                                 url_emitted = true;
                             }

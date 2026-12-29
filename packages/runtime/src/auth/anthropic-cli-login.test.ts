@@ -333,6 +333,26 @@ test("stripOsc8 leaves plain text alone", () => {
   expect(stripOsc8("plain visit: text")).toBe("plain visit: text");
 });
 
+test.each(["visit:", "please visit: the docs"])(
+  "extractVisitUrl reads the next non-empty line after %s",
+  (marker) => {
+    const state = { awaitingUrl: false };
+    expect(extractVisitUrl(marker, state)).toBeNull();
+    expect(extractVisitUrl("  ", state)).toBeNull();
+    expect(extractVisitUrl("\u001b]8;;\u0007", state)).toBeNull();
+    const link = `\u001b]8;;${AUTHORIZE_URL}\u001b\\${AUTHORIZE_URL}\u001b]8;;\u001b\\`;
+    expect(extractVisitUrl(link, state)).toBe(AUTHORIZE_URL);
+    expect(extractVisitUrl(AUTHORIZE_URL, state)).toBeNull();
+  },
+);
+
+test("extractVisitUrl stops waiting after a non-URL line", () => {
+  const state = { awaitingUrl: false };
+  expect(extractVisitUrl("visit:", state)).toBeNull();
+  expect(extractVisitUrl("Opening browser to sign in", state)).toBeNull();
+  expect(extractVisitUrl(AUTHORIZE_URL, state)).toBeNull();
+});
+
 test("scrubTokens redacts sk-ant material", () => {
   expect(scrubTokens("a sk-ant-oat01-secret-value b")).toBe("a sk-ant-… b");
 });
