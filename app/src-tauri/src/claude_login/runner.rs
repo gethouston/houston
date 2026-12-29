@@ -313,6 +313,40 @@ mod tests {
 
     #[cfg(unix)]
     #[tokio::test]
+    async fn run_login_emits_url_from_the_next_nonempty_line() {
+        let dir = unique_tmp_dir("next-line");
+        let script = write_fake_claude(
+            &dir,
+            "claude",
+            "#!/bin/sh\n\
+             printf \"If the browser didn't open, visit:\\n\\n  \\n\"\n\
+             printf '\\033]8;;https://claude.ai/oauth/authorize?code=abc123\\007https://claude.ai/oauth/authorize?code=abc123\\033]8;;\\007\\n'\n\
+             exit 0\n",
+        );
+        let (events, emit) = collect();
+        run_login(
+            &script,
+            &dir.join("config"),
+            Arc::new(AtomicBool::new(false)),
+            emit,
+        )
+        .await;
+        let got = events.lock().expect("events lock");
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+        assert_eq!(got.len(), 2);
+        assert_eq!(
+            got[0],
+            (
+                EVENT_URL.to_string(),
+                json!("https://claude.ai/oauth/authorize?code=abc123")
+            )
+        );
+        assert_eq!(got[1].0, EVENT_DONE);
+        assert_eq!(got[1].1["success"], json!(true));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
     async fn run_login_flags_a_signal_killed_helper_as_unavailable() {
         // A helper that dies from a signal (the shape of a Bun binary
         // SIGILL-ing on a pre-AVX2 CPU, HOUSTON-APP-543) must carry the
