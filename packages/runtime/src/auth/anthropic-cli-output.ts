@@ -71,13 +71,16 @@ export function stripOsc8(line: string): string {
   return out + rest;
 }
 
+/** Per-stream memory that the previous line ended in a bare `visit:`. */
+export type VisitState = { awaitingUrl: boolean };
+
 /**
  * Parse the URL after `visit:`, on the same or next non-empty line.
  * Reuse `state` across a stream's lines to handle the next-line form.
  */
 export function extractVisitUrl(
   line: string,
-  state = { awaitingUrl: false },
+  state: VisitState = { awaitingUrl: false },
 ): string | null {
   const marker = "visit:";
   const clean = stripOsc8(line);

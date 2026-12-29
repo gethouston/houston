@@ -155,6 +155,19 @@ test.each(["same line", "next line"])(
   },
 );
 
+test("CLI login: a stderr line between stdout's visit: and its URL line does not lose the URL", async () => {
+  const h = harness({ pasteNever: true });
+  h.child.stdout.write("If the browser didn't open, visit:\n");
+  await tick();
+  h.child.stderr.write("(node:42) ExperimentalWarning: something\n");
+  await tick();
+  h.child.stdout.write(`${AUTHORIZE_URL}\n`);
+  await tick();
+  expect(h.authInfos).toEqual([{ url: AUTHORIZE_URL }]);
+  h.child.exit(1);
+  await expect(h.login).rejects.toThrow(/exit 1/);
+});
+
 test("CLI login in the shared dir (a host that never serves anthropic): the dir is the holder, nothing stored or discarded", async () => {
   const h = harness({ sharedLoginDir: "/houston-home/claude-login" });
   h.child.stdout.write(`visit: ${AUTHORIZE_URL}\n`);
