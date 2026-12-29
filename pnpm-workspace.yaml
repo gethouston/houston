@@ -29,19 +29,17 @@ ignoredOptionalDependencies:
 minimumReleaseAgeExclude:
   - "@anthropic-ai/claude-agent-sdk*"
 
-# Security override (uuid <11.1.1 advisory): gaxios 6 and teeny-request 9
+# uuid floor: gaxios 6 and teeny-request 9
 # (both pulled by @google-cloud/storage, which has no gaxios-7-based release
 # yet) declare uuid ^9. Both only call the still-present `v4()` (multipart
-# boundaries), so forcing the patched major is safe. Drop when
+# boundaries), which uuid 11 retains. Drop when
 # @google-cloud/storage moves to gaxios >=7 (which dropped uuid entirely).
 overrides:
   "gaxios>uuid": "^11.1.1"
   "teeny-request>uuid": "^11.1.1"
-  # Security floor for transitive dependencies whose parents pin a vulnerable
-  # version (Dependabot cannot update these). Each stays within the major its
-  # parent expects, except tar 6 and uuid 7, which only @capacitor/assets'
-  # mobile asset tooling uses. Drop an entry once its parent ships the fix.
-  "dompurify@<3.4.17": "3.4.17"
+  # Floor for transitive dependencies whose parents pin an older version.
+  # Drop each entry when its parents require that version or newer.
+  "dompurify@<3.5.0": "3.5.0"
   "markdown-it@<14.3.3": "14.3.3"
   "mermaid@<11.16.1": "^11.17.2"
   "katex@<0.18.2": "^0.18.11"
@@ -58,23 +56,32 @@ overrides:
   # glob 9/10/13 parents use glob/globSync/sync; these remain in glob 14.
   # glob 14 bundles its own minimatch; the minimatch pin covers its other parents.
   # minimatch 11 dropped makeRe, Minimatch#regexp, AST, matchOne and partsMatch; no current parent uses them.
-  # Drop once rimraf, typeorm and the ESM wrapper require glob >=14.0.6.
-  "glob@>=9 <14.0.6": "14.0.6"
-  "minimatch@>=7 <11.0.8": "11.0.8"
-  "cross-spawn@>=7 <7.1.0": "7.1.0"
+  # Drop once rimraf, typeorm and the ESM wrapper require glob >=14.0.9.
+  "glob@>=9 <14.0.9": "14.0.9"
+  "minimatch@>=7 <11.0.10": "11.0.10"
+  "cross-spawn@>=7 <7.1.1": "7.1.1"
+  # pi-coding-agent pins semver 7.8.5. Drop when it requires semver >=7.8.6.
+  "semver@>=7 <7.8.6": "7.8.6"
   "@sentry/cli>undici": "6.29.1"
   "jsdom>undici": "7.30.1"
   "@executor-js/fumadb>zod": "4.6.7"
   "@executor-js/plugin-mcp>zod": "4.6.7"
   "sharp@<0.35.5": "0.35.5"
   # @capacitor/assets lists @capacitor/cli 5.7.8, whose template extraction expects tar 6's default
-  # export; assets never calls it. CLI 8 awaits extract({ file, cwd }), also supported by tar 8.0.2.
-  "tar@<8.0.2": "8.0.2"
+  # export; assets never calls it. CLI 8 awaits extract({ file, cwd }), also supported by tar 8.1.6.
+  # Drop when both CLI parents require tar >=8.1.6.
+  "tar@<8.1.6": "8.1.6"
   "uuid@<11.1.1": "11.1.1"
   "@grpc/grpc-js@<1.13.6": "^1.14.6"
   "fflate@<0.4.9": "0.4.9"
-  # GHSA-gg6h-894w-4m9c. Drop when @firebase/firestore requires re2js >=2.8.7.
+  # Drop when @firebase/firestore requires re2js >=2.8.7.
   "re2js@<2.8.7": "2.8.7"
+  # Mobile assets pull css-select 4 through node-html-parser; css-what 8 retains its parser API.
+  # Drop when css-select requires css-what >=8.1.0.
+  "css-select>css-what": "8.1.0"
+  # hast-util-from-html and hast-util-raw retain their parser and tokenizer APIs in parse5 8.
+  # Drop when both parents require parse5 >=8.1.1.
+  "parse5@>=7 <8.1.1": "8.1.1"
 patchedDependencies:
   '@earendil-works/pi-ai@1.9.1': patches/@earendil-works__pi-ai@1.9.1.patch
   '@executor-js/sdk@1.5.37': patches/@executor-js__sdk@1.5.37.patch
