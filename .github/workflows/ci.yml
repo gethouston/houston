@@ -144,7 +144,7 @@ jobs:
         run: scripts/test/repair-linux-appimage-sidecar.test.sh
 
       - name: macOS notarize script regression test
-        run: scripts/test/notarize-dmg.test.sh
+        run: scripts/test/notarize.test.sh
 
       - name: Ship train scripts regression test
         run: scripts/test/ship-train-scripts.test.sh

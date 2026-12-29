@@ -17,21 +17,26 @@
 # (the frontend's v3 host-adapter alias is unconditional — see the vite configs).
 # No provider CLIs are bundled — pi runs providers in-process — so
 # the codex/composio/git-bash staging the Rust path needed is gone. Ships macOS
-# (universal DMG) + Windows (x64/arm64 MSI) + Linux (x64 AppImage).
+# (universal DMG for installs, per-arch updater tarballs for updates) + Windows
+# (x64/arm64 MSI) + Linux (x64 AppImage).
 #
-# Signing chain (macOS), one Apple notarization per DMG:
-#   1. tauri-action builds and signs the .app (no notarization: the APPLE_API_*
-#      notary credentials are withheld from it), then builds and signs the DMG
-#      and the updater .app.tar.gz from that signed .app
-#   2. This workflow renames the DMG volume, re-signs it, and notarizes the DMG
-#      (with retry). Apple issues a ticket for the DMG and for every signed
-#      bundle inside it, so one submission covers the .app too
-#   3. Staples the DMG and the standalone .app, then rebuilds the updater
-#      tarball from the stapled .app and re-signs it with the updater key
-#   4. Full verification: DMG signature + staple + Gatekeeper, the .app inside
-#      the DMG, and the .app inside the updater tarball (signature, staple,
-#      Gatekeeper, updater signature against the pubkey in tauri.conf.json)
-#   5. All artifacts uploaded to a draft GitHub Release (publish manually after QA)
+# Signing chain (macOS), two Apple notarizations per prod leg, run in parallel:
+#   1. tauri-action builds and signs the universal .app (no notarization: the
+#      APPLE_API_* notary credentials are withheld from it), then builds and
+#      signs the DMG from that signed .app
+#   2. The prod leg bundles and signs an aarch64 and an x86_64 .app from the
+#      binaries and sidecar slices step 1 compiled, zips both, and notarizes
+#      the zip in the background. Apple issues a ticket for every signed
+#      bundle in it
+#   3. This workflow renames the DMG volume, re-signs it, and notarizes the DMG
+#      (with retry), then staples the DMG
+#   4. Staples each per-arch .app, builds its updater tarball from the stapled
+#      .app, and signs it with the updater key
+#   5. Full verification: DMG signature + staple + Gatekeeper, the .app inside
+#      the DMG, and the .app inside each updater tarball (signature, staple,
+#      Gatekeeper, a single arch in every executable, updater signature against
+#      the pubkey in tauri.conf.json)
+#   6. All artifacts uploaded to a draft GitHub Release (publish manually after QA)
 #
 # Required secrets:
 #   TAURI_SIGNING_PRIVATE_KEY          — Tauri updater key (generate: `pnpm tauri signer generate`)
@@ -418,9 +423,10 @@ jobs:
     name: Build macOS (${{ matrix.flavor }})
     runs-on: macos-latest
     # Budget: a cold-cache leg reaches the notarize step in about 30 min (a
-    # warm one in 12-15), the notarize step caps itself at 90 min (Apple's
-    # queue took 13-45 min on 2026-10-06), and the steps after it take about
-    # 5 min. 30 + 90 + 5 = 125, so 150 never kills a leg Apple accepted.
+    # warm one in 12-15) plus an estimated 5 for the two per-arch bundles,
+    # the notarize step caps itself at 90 min (Apple's queue took 13-45 min
+    # on 2026-10-06), and the steps after it take about 5 min. 35 + 90 + 5 =
+    # 130, so 150 never kills a leg Apple accepted.
     timeout-minutes: 150
     strategy:
       # fail-fast=false so a staging-leg failure never kills the prod DMG that
@@ -835,6 +841,53 @@ jobs:
           LINEAR_TEAM_ID: ${{ secrets.LINEAR_TEAM_ID }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
 
+      # The updater tarballs. A universal tarball makes every Mac update
+      # download both architectures (about 480 MB), so each arch gets its own
+      # .app. The universal build above already compiled each triple to
+      # target/<triple>/release/ and build.rs staged each sidecar slice as
+      # binaries/<name>-<triple>, so `tauri bundle` only packages and signs
+      # them: no compile, no frontend rebuild, and the same code the DMG ships
+      # and Sentry has symbols for. (`tauri build` would recompile: any
+      # --config override reaches build.rs as TAURI_CONFIG.) Staging ships no
+      # updater artifacts, so it skips this.
+      - name: Bundle per-arch updater apps (aarch64 + x86_64)
+        if: ${{ matrix.flavor != 'staging' }}
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          set -euo pipefail
+          for TRIPLE in aarch64-apple-darwin x86_64-apple-darwin; do
+            echo "=== $TRIPLE ==="
+            pnpm tauri bundle --target "$TRIPLE" --bundles app
+          done
+
+      # Runs while the DMG steps below do, so Apple's queue is waited on once
+      # per leg, not twice. `ditto` keeps the signatures; both apps are named
+      # Houston.app, hence one directory per arch inside the zip.
+      - name: Notarize the per-arch updater apps
+        id: notarize-updater-apps
+        if: ${{ matrix.flavor != 'staging' }}
+        background: true
+        env:
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/updater-apps"
+          for ARCH in aarch64 x86_64; do
+            mkdir -p "$STAGE/$ARCH"
+            ditto "target/$ARCH-apple-darwin/release/bundle/macos/Houston.app" "$STAGE/$ARCH/Houston.app"
+          done
+          ditto -c -k --keepParent "$STAGE" "$RUNNER_TEMP/updater-apps.zip"
+          scripts/ci/notarize.sh "$RUNNER_TEMP/updater-apps.zip" \
+            target/aarch64-apple-darwin/release/bundle/macos/Houston.app \
+            target/x86_64-apple-darwin/release/bundle/macos/Houston.app
+
       - name: Locate build artifacts
         id: artifacts
         run: |
@@ -846,14 +899,10 @@ jobs:
 
           APP=$(ls -d "$BUNDLE/macos/"*.app 2>/dev/null | head -1)
           DMG=$(ls -t "$BUNDLE/dmg/"*.dmg 2>/dev/null | head -1)
-          TAR=$(ls -t "$BUNDLE/macos/"*.app.tar.gz 2>/dev/null | head -1)
-          SIG=$(ls -t "$BUNDLE/macos/"*.app.tar.gz.sig 2>/dev/null | head -1)
 
           missing=()
           [ -e "$APP" ] || missing+=(".app")
           [ -f "$DMG" ] || missing+=(".dmg")
-          [ -f "$TAR" ] || missing+=(".app.tar.gz")
-          [ -f "$SIG" ] || missing+=(".app.tar.gz.sig")
 
           if [ ${#missing[@]} -gt 0 ]; then
             echo "::error::Missing build artifacts: ${missing[*]}"
@@ -864,14 +913,10 @@ jobs:
 
           echo "app=$APP" >> "$GITHUB_OUTPUT"
           echo "dmg=$DMG" >> "$GITHUB_OUTPUT"
-          echo "tar=$TAR" >> "$GITHUB_OUTPUT"
-          echo "sig=$SIG" >> "$GITHUB_OUTPUT"
 
           echo "Artifacts:"
-          echo "  .app:        $APP"
-          echo "  .dmg:        $DMG"
-          echo "  .app.tar.gz: $TAR"
-          echo "  .sig:        $SIG"
+          echo "  .app: $APP"
+          echo "  .dmg: $DMG"
 
       # Notarization and stapling come later (Notarize DMG); the staple is
       # checked in the two verification steps after it.
@@ -1075,9 +1120,8 @@ jobs:
           fi
           # dsymutil is best-effort: a miss should warn, never abort the
           # release (the upload then falls back to executable-only, no worse
-          # than the pre-dSYM behavior). The dSYM goes OUTSIDE the .app: the
-          # updater tarball is rebuilt from this .app after notarization, and
-          # an extra file in Contents/MacOS would break its code seal.
+          # than the pre-dSYM behavior). The dSYM goes OUTSIDE the .app: an
+          # extra file in Contents/MacOS would break its code seal.
           DSYM="$RUNNER_TEMP/houston-app.dSYM"
           dsymutil "$APP_EXE" -o "$DSYM" \
             || echo "::warning::dsymutil failed for the app binary — native app frames may stay unresolved"
@@ -1126,83 +1170,125 @@ jobs:
           echo "=== Re-signed DMG with Developer ID ==="
           codesign -vvv "$DMG"
 
-      # The leg's ONE Apple submission. Apple answers it with a ticket for the
+      # The DMG's Apple submission. Apple answers it with a ticket for the
       # DMG and one for every signed bundle inside it, keyed by cdhash. The
-      # standalone .app is the same signed bundle tauri copied into the DMG,
-      # so its ticket exists too and stapler can attach it; that stapled .app
-      # is what the updater tarball ships. The .app INSIDE the DMG stays
-      # unstapled: stapling it would change the DMG's bytes and void the
-      # DMG's own ticket. The stapled DMG carries the ticket that covers it
-      # (Apple's guidance: notarize and staple the outermost container), and
-      # the verification below checks Gatekeeper accepts it as notarized.
+      # .app INSIDE the DMG stays unstapled: stapling it would change the
+      # DMG's bytes and void the DMG's own ticket. The stapled DMG carries the
+      # ticket that covers it (Apple's guidance: notarize and staple the
+      # outermost container), and the verification below checks Gatekeeper
+      # accepts it as notarized.
       #
       # Retry rules (upload only without an id, wait on the same id until an
       # 85 min deadline, fail at once on Invalid/Rejected, staple retries)
-      # live in the script; scripts/test/notarize-dmg.test.sh covers them.
-      - name: Notarize DMG, staple the DMG and the .app
+      # live in the script; scripts/test/notarize.test.sh covers them.
+      - name: Notarize and staple the DMG
         timeout-minutes: 90
         env:
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           ARTIFACT_DMG: ${{ steps.artifacts.outputs.dmg }}
-          ARTIFACT_APP: ${{ steps.artifacts.outputs.app }}
-        run: scripts/ci/notarize-dmg.sh "${ARTIFACT_DMG}" "${ARTIFACT_APP}"
+        run: scripts/ci/notarize.sh "${ARTIFACT_DMG}" "${ARTIFACT_DMG}"
 
-      # tauri-action built and signed Houston.app.tar.gz before notarization,
-      # so it holds the unstapled .app. Rebuild it from the stapled .app and
-      # sign it again with the updater key; the manifest step below reads the
-      # new .sig. Layout matches the bundler's: one top-level `Houston.app/`
-      # entry (tauri-plugin-updater drops that first path component when it
-      # unpacks). COPYFILE_DISABLE + --no-mac-metadata + --no-xattrs keep
-      # bsdtar from adding AppleDouble `._*` entries or xattr headers the
-      # bundler's tarball never had. Staging ships no tarball, so it skips this.
-      - name: Rebuild and re-sign the updater tarball from the stapled .app
+      - name: Wait for the per-arch updater apps' notarization
+        wait: notarize-updater-apps
+
+      - name: Compare per-arch updater apps with the universal app
+        if: ${{ matrix.flavor != 'staging' }}
+        env:
+          UNIVERSAL_APP: ${{ steps.artifacts.outputs.app }}
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          for ARCH in aarch64 x86_64; do
+            APP="target/$ARCH-apple-darwin/release/bundle/macos/Houston.app"
+            SLICE=$ARCH; [ "$ARCH" = aarch64 ] && SLICE=arm64
+            for KEY in CFBundleIdentifier CFBundleShortVersionString; do
+              EXPECTED=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$UNIVERSAL_APP/Contents/Info.plist")
+              ACTUAL=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$APP/Contents/Info.plist")
+              if [ "$ACTUAL" != "$EXPECTED" ]; then
+                echo "::error::$ARCH $KEY '$ACTUAL' differs from universal '$EXPECTED'"
+                exit 1
+              fi
+            done
+            for TARGET in "$APP" "$APP"/Contents/MacOS/*; do
+              REFERENCE="$UNIVERSAL_APP${TARGET#"$APP"}"
+              EXPECTED=$(codesign -d --arch "$SLICE" -vv "$REFERENCE" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+              ACTUAL=$(codesign -d -vv "$TARGET" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+              if [ -z "$EXPECTED" ] || [ "$ACTUAL" != "$EXPECTED" ]; then
+                echo "::error::$TARGET team '$ACTUAL' differs from universal '$EXPECTED'"
+                exit 1
+              fi
+              [ "$TARGET" != "$APP" ] || continue
+              # Read the matching universal slice: Bun and claude need their JIT entitlements.
+              codesign -d --arch "$SLICE" --entitlements :- "$REFERENCE" > "$WORK/universal.plist"
+              codesign -d --entitlements :- "$TARGET" > "$WORK/per-arch.plist"
+              plutil -convert json -o - "$WORK/universal.plist" | jq -S . > "$WORK/universal.json"
+              plutil -convert json -o - "$WORK/per-arch.plist" | jq -S . > "$WORK/per-arch.json"
+              if ! diff -u "$WORK/universal.json" "$WORK/per-arch.json"; then
+                echo "::error::$TARGET entitlements differ from universal"
+                exit 1
+              fi
+              echo "$ARCH $(basename "$TARGET"): identifier, version, team and entitlements match"
+            done
+          done
+
+      # tauri built and signed each Houston.app.tar.gz before notarization, so
+      # it holds the unstapled .app. Rebuild it from the stapled .app as
+      # target/updater/Houston_<arch>.app.tar.gz (distinct names, since both
+      # go into one release) and sign it with the updater key; the manifest
+      # step below reads the new .sig. Layout matches the bundler's: one
+      # top-level `Houston.app/` entry (tauri-plugin-updater drops that first
+      # path component when it unpacks). COPYFILE_DISABLE + --no-mac-metadata
+      # + --no-xattrs keep bsdtar from adding AppleDouble `._*` entries or
+      # xattr headers the bundler's tarball never had. Staging ships no
+      # tarball, so it skips this.
+      - name: Rebuild and sign the per-arch updater tarballs from the stapled apps
         if: ${{ matrix.flavor != 'staging' }}
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          ARTIFACT_APP: ${{ steps.artifacts.outputs.app }}
-          ARTIFACT_TAR: ${{ steps.artifacts.outputs.tar }}
-          ARTIFACT_SIG: ${{ steps.artifacts.outputs.sig }}
         run: |
           set -euo pipefail
-          APP_NAME=$(basename "${ARTIFACT_APP}")
-          BUNDLER="$RUNNER_TEMP/updater-bundler.txt"
-          REBUILT_LIST="$RUNNER_TEMP/updater-rebuilt.txt"
+          mkdir -p target/updater
+          for ARCH in aarch64 x86_64; do
+            echo "=== $ARCH ==="
+            BUNDLE_DIR="target/$ARCH-apple-darwin/release/bundle/macos"
+            BUNDLER="$RUNNER_TEMP/updater-bundler-$ARCH.txt"
+            REBUILT_LIST="$RUNNER_TEMP/updater-rebuilt-$ARCH.txt"
+            TAR="target/updater/Houston_$ARCH.app.tar.gz"
 
-          node scripts/ci/tar-entries.mjs "${ARTIFACT_TAR}" | LC_ALL=C sort > "$BUNDLER"
-          REBUILT="$RUNNER_TEMP/$(basename "${ARTIFACT_TAR}")"
-          COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -czf "$REBUILT" \
-            -C "$(dirname "${ARTIFACT_APP}")" "$APP_NAME"
-          node scripts/ci/tar-entries.mjs "$REBUILT" | LC_ALL=C sort > "$REBUILT_LIST"
+            node scripts/ci/tar-entries.mjs "$BUNDLE_DIR/Houston.app.tar.gz" | LC_ALL=C sort > "$BUNDLER"
+            COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -czf "$TAR" \
+              -C "$BUNDLE_DIR" Houston.app
+            node scripts/ci/tar-entries.mjs "$TAR" | LC_ALL=C sort > "$REBUILT_LIST"
 
-          # Same entries as the bundler's tarball (type, mode, path, link
-          # target) plus exactly one: the stapled ticket. Comparing types, not
-          # just names, rejects a hardlink entry, which the updater's tar
-          # crate would resolve against the wrong directory on users' Macs.
-          ADDED=$(LC_ALL=C comm -13 "$BUNDLER" "$REBUILT_LIST")
-          REMOVED=$(LC_ALL=C comm -23 "$BUNDLER" "$REBUILT_LIST")
-          STAPLE=$(printf '^file\t[0-7]{4}\t%s/Contents/CodeResources\t$' "$APP_NAME")
-          if ! grep -qE "$STAPLE" <<<"$ADDED" \
-            || [ "$(wc -l <<<"$ADDED")" -ne 1 ] || [ -n "$REMOVED" ]; then
-            echo "::error::Rebuilt updater tarball differs from the bundler's beyond the staple"
-            echo "--- added ---"; echo "$ADDED"
-            echo "--- removed ---"; echo "$REMOVED"
-            exit 1
-          fi
+            # Same entries as the bundler's tarball (type, mode, path, link
+            # target) plus exactly one: the stapled ticket. Comparing types,
+            # not just names, rejects a hardlink entry, which the updater's tar
+            # crate would resolve against the wrong directory on users' Macs.
+            ADDED=$(LC_ALL=C comm -13 "$BUNDLER" "$REBUILT_LIST")
+            REMOVED=$(LC_ALL=C comm -23 "$BUNDLER" "$REBUILT_LIST")
+            STAPLE=$(printf '^file\t[0-7]{4}\t%s/Contents/CodeResources\t$' Houston.app)
+            if ! grep -qE "$STAPLE" <<<"$ADDED" \
+              || [ "$(wc -l <<<"$ADDED")" -ne 1 ] || [ -n "$REMOVED" ]; then
+              echo "::error::Rebuilt $ARCH updater tarball differs from the bundler's beyond the staple"
+              echo "--- added ---"; echo "$ADDED"
+              echo "--- removed ---"; echo "$REMOVED"
+              exit 1
+            fi
 
-          mv "$REBUILT" "${ARTIFACT_TAR}"
-          rm -f "${ARTIFACT_SIG}"
-          # --app-version binds the signature to the release, as `tauri build`
-          # does for the bundles it signs itself.
-          app/node_modules/.bin/tauri signer sign --app-version "$(jq -r .version app/package.json)" "${ARTIFACT_TAR}"
-          node scripts/ci/verify-updater-signature.mjs \
-            "${ARTIFACT_TAR}" "${ARTIFACT_SIG}" app/src-tauri/tauri.conf.json
+            # --app-version binds the signature to the release, as `tauri build`
+            # does for the bundles it signs itself.
+            app/node_modules/.bin/tauri signer sign --app-version "$(jq -r .version app/package.json)" "$TAR"
+            node scripts/ci/verify-updater-signature.mjs \
+              "$TAR" "$TAR.sig" app/src-tauri/tauri.conf.json
+          done
+          ls -l target/updater
 
       - name: Verify complete signing chain
         env:
           ARTIFACT_DMG: ${{ steps.artifacts.outputs.dmg }}
-          ARTIFACT_APP: ${{ steps.artifacts.outputs.app }}
         run: |
           set -euo pipefail
           DMG="${ARTIFACT_DMG}"
@@ -1230,52 +1316,57 @@ jobs:
           codesign -vvv --deep --strict "$INNER_APP"
           scripts/ci/assert-gatekeeper-notarized.sh -vvv "$INNER_APP"
 
-          # The DMG's .app and the stapled .app the updater tarball is built
-          # from must be the same notarized code.
-          cdhash() { codesign -dvvv "$1" 2>&1 | grep '^CDHash=' || true; }
-          INNER_CDHASH=$(cdhash "$INNER_APP")
-          STAPLED_CDHASH=$(cdhash "${ARTIFACT_APP}")
-          echo "DMG .app:     $INNER_CDHASH"
-          echo "stapled .app: $STAPLED_CDHASH"
-          if [ -z "$INNER_CDHASH" ] || [ "$INNER_CDHASH" != "$STAPLED_CDHASH" ]; then
-            echo "::error::The .app inside the DMG is not the .app that was stapled"
-            exit 1
-          fi
-
           echo "=== All checks passed ==="
 
       # What existing installs download through the in-app updater: unpack
-      # the tarball as shipped and check the .app inside it end to end.
-      - name: Verify the updater tarball
+      # each tarball as shipped and check the .app inside it end to end.
+      - name: Verify the per-arch updater tarballs
         if: ${{ matrix.flavor != 'staging' }}
-        env:
-          ARTIFACT_APP: ${{ steps.artifacts.outputs.app }}
-          ARTIFACT_TAR: ${{ steps.artifacts.outputs.tar }}
-          ARTIFACT_SIG: ${{ steps.artifacts.outputs.sig }}
         run: |
           set -euo pipefail
-          APP_NAME=$(basename "${ARTIFACT_APP}")
-          OUT=$(mktemp -d)
-          tar -xzf "${ARTIFACT_TAR}" -C "$OUT"
-          TOP=$(ls -A "$OUT")
-          if [ "$TOP" != "$APP_NAME" ]; then
-            echo "::error::Updater tarball must hold exactly one top-level $APP_NAME, found: $TOP"
-            exit 1
-          fi
-          APP="$OUT/$APP_NAME"
+          for ARCH in aarch64 x86_64; do
+            echo "##### $ARCH #####"
+            TAR="target/updater/Houston_$ARCH.app.tar.gz"
+            OUT=$(mktemp -d)
+            tar -xzf "$TAR" -C "$OUT"
+            TOP=$(ls -A "$OUT")
+            if [ "$TOP" != Houston.app ]; then
+              echo "::error::$TAR must hold exactly one top-level Houston.app, found: $TOP"
+              exit 1
+            fi
+            APP="$OUT/Houston.app"
 
-          echo "=== 1. Code signature ==="
-          codesign -vvv --deep --strict "$APP"
+            echo "=== 1. Code signature ==="
+            codesign -vvv --deep --strict "$APP"
 
-          echo "=== 2. Notarization staple ==="
-          xcrun stapler validate "$APP"
+            echo "=== 2. Notarization staple ==="
+            xcrun stapler validate "$APP"
 
-          echo "=== 3. Gatekeeper assessment ==="
-          scripts/ci/assert-gatekeeper-notarized.sh -vvv "$APP"
+            echo "=== 3. Gatekeeper assessment ==="
+            scripts/ci/assert-gatekeeper-notarized.sh -vvv "$APP"
 
-          echo "=== 4. Updater signature (pubkey from tauri.conf.json) ==="
-          node scripts/ci/verify-updater-signature.mjs \
-            "${ARTIFACT_TAR}" "${ARTIFACT_SIG}" app/src-tauri/tauri.conf.json
+            # The app shell and its three sidecars (houston-engine, claude,
+            # whisper-cli). A missing slice would fail to launch on this
+            # arch; an extra one is the download size this tarball removes.
+            echo "=== 4. Every executable is $ARCH only ==="
+            WANT=$ARCH; [ "$ARCH" = aarch64 ] && WANT=arm64
+            for BIN in "$APP"/Contents/MacOS/*; do
+              GOT=$(lipo -archs "$BIN")
+              echo "$(basename "$BIN"): $GOT"
+              if [ "$GOT" != "$WANT" ]; then
+                echo "::error::$(basename "$BIN") in $TAR has slices '$GOT', want '$WANT'"
+                exit 1
+              fi
+            done
+
+            echo "=== 5. Updater signature (pubkey from tauri.conf.json) ==="
+            node scripts/ci/verify-updater-signature.mjs \
+              "$TAR" "$TAR.sig" app/src-tauri/tauri.conf.json
+          done
+
+      - name: Remove per-arch notarization copies
+        if: ${{ matrix.flavor != 'staging' }}
+        run: rm -rf "$RUNNER_TEMP/updater-apps" "$RUNNER_TEMP/updater-apps.zip"
 
       # Staging is a QA-only DMG: it must never enter the checksums file (nor any
       # updater manifest or Sentry upload — see the job header). Prod flavor only.
@@ -1283,11 +1374,11 @@ jobs:
         if: ${{ matrix.flavor != 'staging' }}
         env:
           ARTIFACT_DMG: ${{ steps.artifacts.outputs.dmg }}
-          ARTIFACT_TAR: ${{ steps.artifacts.outputs.tar }}
         run: |
           shasum -a 256 \
             "${ARTIFACT_DMG}" \
-            "${ARTIFACT_TAR}" \
+            target/updater/Houston_aarch64.app.tar.gz \
+            target/updater/Houston_x86_64.app.tar.gz \
             > checksums-sha256.txt
           cat checksums-sha256.txt
 
@@ -1307,9 +1398,6 @@ jobs:
       # auto-update, so it produces no manifest fragment for finalize to merge.
       - name: Generate updater manifest
         if: ${{ matrix.flavor != 'staging' }}
-        env:
-          ARTIFACT_TAR: ${{ steps.artifacts.outputs.tar }}
-          ARTIFACT_SIG: ${{ steps.artifacts.outputs.sig }}
         run: |
           VERSION="${GITHUB_REF_NAME#cloud-}"; VERSION="${VERSION#v}"
           # Channel-specific updater manifest name so the cloud + local feeds
@@ -1321,22 +1409,22 @@ jobs:
             *)       MANIFEST="latest.json" ;;
           esac
           echo "MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
-          TAR_NAME=$(basename "${ARTIFACT_TAR}")
-          SIG=$(cat "${ARTIFACT_SIG}")
-          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/$TAR_NAME"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
 
-          # Four keys required. We ship ONE universal tarball that runs on
-          # both Apple Silicon and Intel, so every platform key points at the
-          # same URL + signature:
+          # Four keys required, each pointing at its own arch's tarball:
           #   - darwin-aarch64 / darwin-aarch64-app  (Apple Silicon)
           #   - darwin-x86_64  / darwin-x86_64-app   (Intel)
           # Tauri updater checks the `-app` suffix first, then falls back to
           # generic; Intel users on older Houston installs hit `darwin-x86_64`
-          # and need it present or they never see the update prompt.
+          # and need it present or they never see the update prompt. The key
+          # is the arch the running binary was compiled for, so a universal
+          # install picks its native slice and moves to that arch's app.
           jq -n \
             --arg v "$VERSION" \
-            --arg sig "$SIG" \
-            --arg url "$URL" \
+            --arg arm_sig "$(cat target/updater/Houston_aarch64.app.tar.gz.sig)" \
+            --arg arm_url "$BASE/Houston_aarch64.app.tar.gz" \
+            --arg x64_sig "$(cat target/updater/Houston_x86_64.app.tar.gz.sig)" \
+            --arg x64_url "$BASE/Houston_x86_64.app.tar.gz" \
             --arg date "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" \
             --rawfile notes update-notes.txt \
             '{
@@ -1345,20 +1433,20 @@ jobs:
               pub_date: $date,
               platforms: {
                 "darwin-aarch64": {
-                  signature: $sig,
-                  url: $url
+                  signature: $arm_sig,
+                  url: $arm_url
                 },
                 "darwin-aarch64-app": {
-                  signature: $sig,
-                  url: $url
+                  signature: $arm_sig,
+                  url: $arm_url
                 },
                 "darwin-x86_64": {
-                  signature: $sig,
-                  url: $url
+                  signature: $x64_sig,
+                  url: $x64_url
                 },
                 "darwin-x86_64-app": {
-                  signature: $sig,
-                  url: $url
+                  signature: $x64_sig,
+                  url: $x64_url
                 }
               }
             }' > "$MANIFEST"
@@ -1374,20 +1462,21 @@ jobs:
       # Note: latest.json uploaded here advertises macOS only. The
       # `finalize` job pulls it back down after `build-windows` finishes
       # and extends it with the Windows entry.
-      # Prod flavor only: the full macOS asset set (DMG + updater tarball + sig +
-      # manifest + checksums) that feeds the auto-updater and the published draft.
+      # Prod flavor only: the full macOS asset set (DMG + per-arch updater
+      # tarballs + sigs + manifest + checksums) that feeds the auto-updater and
+      # the published draft.
       - name: Upload macOS artifacts to draft release
         if: ${{ matrix.flavor != 'staging' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTIFACT_DMG: ${{ steps.artifacts.outputs.dmg }}
-          ARTIFACT_TAR: ${{ steps.artifacts.outputs.tar }}
-          ARTIFACT_SIG: ${{ steps.artifacts.outputs.sig }}
         run: |
           gh release upload "$GITHUB_REF_NAME" \
             "${ARTIFACT_DMG}" \
-            "${ARTIFACT_TAR}" \
-            "${ARTIFACT_SIG}" \
+            target/updater/Houston_aarch64.app.tar.gz \
+            target/updater/Houston_aarch64.app.tar.gz.sig \
+            target/updater/Houston_x86_64.app.tar.gz \
+            target/updater/Houston_x86_64.app.tar.gz.sig \
             "$MANIFEST" \
             checksums-sha256.txt \
             --clobber

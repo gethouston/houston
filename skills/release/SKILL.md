@@ -41,10 +41,10 @@ GH Actions (`.github/workflows/release.yml`) takes over:
 4. Notarizes `.app` w/ Apple
 5. Creates signed `.dmg`
 6. Verifies engine sidecar is lipo'd fat (arm64 + x86_64 both present)
-7. Generates `latest.json` w/ `darwin-aarch64*` AND `darwin-x86_64*` keys
+7. Builds, notarizes and tars a separate aarch64 and x86_64 `.app` for the updater; `latest.json` points `darwin-aarch64*` at `Houston_aarch64.app.tar.gz` and `darwin-x86_64*` at `Houston_x86_64.app.tar.gz`
 8. Creates **draft** GH Release w/ all artifacts
 
-One DMG covers Apple Silicon + Intel (macOS Universal; the lipo/verify steps live in `.github/workflows/release.yml`).
+One DMG covers Apple Silicon + Intel for first installs (macOS Universal; the lipo/verify steps live in `.github/workflows/release.yml`). Updates download only the user's architecture.
 
 Duration: ~15-20 min (2-arch compile).
 

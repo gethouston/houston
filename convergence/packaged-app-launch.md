@@ -35,7 +35,7 @@ Output: a DRAFT GitHub Release tagged `v<version>` with, per platform:
 
 | Platform | Artifact | Signed |
 |---|---|---|
-| macOS | `Houston_<v>_universal.dmg` + `.app.tar.gz` + `.sig` | Developer ID, notarized, stapled |
+| macOS | `Houston_<v>_universal.dmg` + `Houston_aarch64.app.tar.gz` + `Houston_x86_64.app.tar.gz` + each tarball's `.sig` | Developer ID, notarized, stapled |
 | Windows x64 | `Houston_<v>_x64_en-US.msi` + `.msi.sig` | updater-key only (no OS code-sign yet) |
 | Windows arm64 | `Houston_<v>_arm64_en-US.msi` + `.msi.sig` | updater-key only |
 | Linux x64 | `*.AppImage` | unsigned |
