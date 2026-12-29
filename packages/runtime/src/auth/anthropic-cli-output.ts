@@ -71,23 +71,31 @@ export function stripOsc8(line: string): string {
   return out + rest;
 }
 
+/** Per-stream memory that the previous line ended in a bare `visit:`. */
+export type VisitState = { awaitingUrl: boolean };
+
 /**
- * Parse an authorize URL out of a `visit:` line like
- * `If the browser didn't open, visit: https://claude.ai/oauth/authorize?…`.
- * Returns null without a `visit:` marker or when the following token is not an
- * http(s) URL.
+ * Parse the URL after `visit:`, on the same or next non-empty line.
+ * Reuse `state` across a stream's lines to handle the next-line form.
  */
-export function extractVisitUrl(line: string): string | null {
+export function extractVisitUrl(
+  line: string,
+  state: VisitState = { awaitingUrl: false },
+): string | null {
   const marker = "visit:";
   const clean = stripOsc8(line);
+  if (!clean.trim()) return null;
   const idx = clean.indexOf(marker);
-  if (idx < 0) return null;
+  const afterVisit = state.awaitingUrl;
+  state.awaitingUrl = idx >= 0;
+  if (idx < 0 && !afterVisit) return null;
   const token = clean
-    .slice(idx + marker.length)
+    .slice(idx < 0 ? 0 : idx + marker.length)
     .trim()
     .split(/\s+/)[0];
   if (!token || !(token.startsWith("http://") || token.startsWith("https://")))
     return null;
+  state.awaitingUrl = false;
   // Strip trailing sentence punctuation the CLI might append (`.` / `)`).
   return token.replace(/[.)]+$/, "");
 }

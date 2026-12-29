@@ -3,8 +3,8 @@
 //!
 //! The installed `claude` CLI's `auth login --claudeai` is a plain readline
 //! stdio flow (NOT an Ink TUI): it prints `Opening browser to sign in…` then a
-//! line `If the browser didn't open, visit: <AUTHORIZE_URL>`, auto-opens the
-//! browser, and waits. The authorize URL carries `code=true` with the redirect
+//! `If the browser didn't open, visit:` with the URL on that or the next line.
+//! It auto-opens the browser and waits. The URL carries `code=true` with the redirect
 //! aimed at platform.claude.com (no localhost redirect): after the user
 //! approves, that callback page tries to hand the authorization code to the
 //! CLI's local listener automatically — the seamless path — and when the
@@ -23,7 +23,7 @@
 //!
 //! Two Tauri events carry the flow to the webview:
 //!   * `claude-login://url`  — payload is the authorize URL `String` (emitted at
-//!     most once, when the CLI prints its `visit:` line).
+//!     most once, when the CLI prints the URL after `visit:`).
 //!   * `claude-login://done` — payload `{ success: bool, error: string | null,
 //!     helperUnavailable?: bool, shellUnavailable?: bool }`.
 //!     A `null` error on `success: false` is a benign CANCEL (the frontend

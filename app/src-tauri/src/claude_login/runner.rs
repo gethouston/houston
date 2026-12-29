@@ -161,6 +161,7 @@ where
     let mut lines = stdout.map(|s| BufReader::new(s).lines());
     let mut reading = lines.is_some();
     let mut url_emitted = false;
+    let mut awaiting_url = false;
     let mut exited: Option<std::io::Result<ExitStatus>> = None;
 
     loop {
@@ -183,7 +184,7 @@ where
                 match next {
                     Ok(Some(line)) => {
                         if !url_emitted {
-                            if let Some(url) = extract_visit_url(&line) {
+                            if let Some(url) = extract_visit_url(&line, &mut awaiting_url) {
                                 emit(EVENT_URL, json!(url));
                                 url_emitted = true;
                             }
@@ -309,6 +310,40 @@ mod tests {
         assert_eq!(done.1["error"], Value::Null);
 
         std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn run_login_emits_url_from_the_next_nonempty_line() {
+        let dir = unique_tmp_dir("next-line");
+        let script = write_fake_claude(
+            &dir,
+            "claude",
+            "#!/bin/sh\n\
+             printf \"If the browser didn't open, visit:\\n\\n  \\n\"\n\
+             printf '\\033]8;;https://claude.ai/oauth/authorize?code=abc123\\007https://claude.ai/oauth/authorize?code=abc123\\033]8;;\\007\\n'\n\
+             exit 0\n",
+        );
+        let (events, emit) = collect();
+        run_login(
+            &script,
+            &dir.join("config"),
+            Arc::new(AtomicBool::new(false)),
+            emit,
+        )
+        .await;
+        let got = events.lock().expect("events lock");
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+        assert_eq!(got.len(), 2);
+        assert_eq!(
+            got[0],
+            (
+                EVENT_URL.to_string(),
+                json!("https://claude.ai/oauth/authorize?code=abc123")
+            )
+        );
+        assert_eq!(got[1].0, EVENT_DONE);
+        assert_eq!(got[1].1["success"], json!(true));
     }
 
     #[cfg(unix)]

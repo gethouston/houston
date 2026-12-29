@@ -1,5 +1,5 @@
 //! Locate the `claude` binary, build its login command, and parse the authorize
-//! URL out of the CLI's `visit:` line. No process/async state lives here.
+//! URL after the CLI's `visit:` marker. No process/async state lives here.
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -119,20 +119,28 @@ fn strip_osc8(line: &str) -> String {
     out
 }
 
-/// Parse an authorize URL out of a `visit:` line like
-/// `If the browser didn't open, visit: https://claude.ai/oauth/authorize?...`.
-/// Returns `None` when there is no `visit:` marker or the following token is not
-/// an `http(s)` URL. Dependency-free (no `regex`) — plain string ops.
-pub(super) fn extract_visit_url(line: &str) -> Option<String> {
+/// Parse the URL after `visit:`, on the same or next non-empty line.
+/// Reuse `awaiting_url` across a stream's lines to handle the next-line form.
+pub(super) fn extract_visit_url(line: &str, awaiting_url: &mut bool) -> Option<String> {
     const MARKER: &str = "visit:";
     let line = strip_osc8(line);
-    let idx = line.find(MARKER)?;
-    let rest = line[idx + MARKER.len()..].trim();
+    if line.trim().is_empty() {
+        return None;
+    }
+    let idx = line.find(MARKER);
+    let after_visit = *awaiting_url;
+    *awaiting_url = idx.is_some();
+    let rest = match idx {
+        Some(idx) => &line[idx + MARKER.len()..],
+        None if after_visit => &line,
+        None => return None,
+    };
     // The URL is the first whitespace-delimited token after the marker.
     let token = rest.split_whitespace().next()?;
     if !(token.starts_with("http://") || token.starts_with("https://")) {
         return None;
     }
+    *awaiting_url = false;
     // Strip trailing sentence punctuation the CLI might append (`.` / `)`).
     let trimmed = token.trim_end_matches(|c| c == '.' || c == ')');
     Some(trimmed.to_string())
@@ -152,7 +160,7 @@ mod tests {
     fn extract_visit_url_pulls_the_authorize_url() {
         let line = "If the browser didn't open, visit: https://claude.ai/oauth/authorize?code=abc&state=xyz";
         assert_eq!(
-            extract_visit_url(line).as_deref(),
+            extract_visit_url(line, &mut false).as_deref(),
             Some("https://claude.ai/oauth/authorize?code=abc&state=xyz")
         );
     }
@@ -162,13 +170,13 @@ mod tests {
         // The CLI could wrap the URL in a sentence: `visit: <url>.`
         let line = "If the browser didn't open, visit: https://claude.ai/oauth/authorize?code=abc.";
         assert_eq!(
-            extract_visit_url(line).as_deref(),
+            extract_visit_url(line, &mut false).as_deref(),
             Some("https://claude.ai/oauth/authorize?code=abc")
         );
         // …or in parentheses.
         let line = "(visit: https://claude.ai/oauth/authorize?code=abc)";
         assert_eq!(
-            extract_visit_url(line).as_deref(),
+            extract_visit_url(line, &mut false).as_deref(),
             Some("https://claude.ai/oauth/authorize?code=abc")
         );
     }
@@ -180,27 +188,70 @@ mod tests {
         let url = "https://claude.com/cai/oauth/authorize?code=true&client_id=abc&state=xyz";
         let line =
             format!("If the browser didn't open, visit: \u{1b}]8;;{url}\u{7}{url}\u{1b}]8;;\u{7}");
-        assert_eq!(extract_visit_url(&line).as_deref(), Some(url));
+        assert_eq!(extract_visit_url(&line, &mut false).as_deref(), Some(url));
         // ESC-backslash terminated variant.
         let line = format!(
             "If the browser didn't open, visit: \u{1b}]8;;{url}\u{1b}\\{url}\u{1b}]8;;\u{1b}\\"
         );
-        assert_eq!(extract_visit_url(&line).as_deref(), Some(url));
+        assert_eq!(extract_visit_url(&line, &mut false).as_deref(), Some(url));
     }
 
     #[test]
     fn extract_visit_url_drops_an_unterminated_osc8_tail() {
         // A truncated read mid-sequence must not surface raw escape bytes.
         let line = "visit: \u{1b}]8;;https://claude.com/cai/oauth/authorize?x=1";
-        assert_eq!(extract_visit_url(line), None);
+        assert_eq!(extract_visit_url(line, &mut false), None);
     }
 
     #[test]
     fn extract_visit_url_returns_none_without_a_marker_or_url() {
         // No `visit:` marker.
-        assert_eq!(extract_visit_url("Opening browser to sign in"), None);
+        assert_eq!(
+            extract_visit_url("Opening browser to sign in", &mut false),
+            None
+        );
         // Marker but no http(s) token.
-        assert_eq!(extract_visit_url("please visit: the docs"), None);
+        assert_eq!(
+            extract_visit_url("please visit: the docs", &mut false),
+            None
+        );
+    }
+
+    #[test]
+    fn extract_visit_url_reads_the_next_nonempty_line() {
+        let url = "https://claude.ai/oauth/authorize?code=abc";
+        for marker in ["visit:", "please visit: the docs"] {
+            let mut awaiting_url = false;
+            assert_eq!(extract_visit_url(marker, &mut awaiting_url), None);
+            assert_eq!(extract_visit_url("  ", &mut awaiting_url), None);
+            assert_eq!(
+                extract_visit_url("\u{1b}]8;;\u{7}", &mut awaiting_url),
+                None
+            );
+            let link = format!("\u{1b}]8;;{url}\u{1b}\\{url}\u{1b}]8;;\u{1b}\\");
+            assert_eq!(
+                extract_visit_url(&link, &mut awaiting_url).as_deref(),
+                Some(url)
+            );
+            assert_eq!(extract_visit_url(url, &mut awaiting_url), None);
+        }
+    }
+
+    #[test]
+    fn extract_visit_url_stops_waiting_after_a_non_url_line() {
+        let mut awaiting_url = false;
+        assert_eq!(extract_visit_url("visit:", &mut awaiting_url), None);
+        assert_eq!(
+            extract_visit_url("Opening browser to sign in", &mut awaiting_url),
+            None
+        );
+        assert_eq!(
+            extract_visit_url(
+                "https://claude.ai/oauth/authorize?code=abc",
+                &mut awaiting_url
+            ),
+            None
+        );
     }
 
     #[test]

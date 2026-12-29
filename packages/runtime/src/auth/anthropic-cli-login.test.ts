@@ -119,31 +119,53 @@ function harness(opts?: {
   };
 }
 
-test("CLI login: URL surfaced, code relayed to stdin, minted oauth stored", async () => {
-  const h = harness();
-  // Real CLI shape: the URL is OSC-8 hyperlink-wrapped even on a pipe.
-  h.child.stdout.write("Opening browser to sign in…\n");
-  h.child.stdout.write(
-    `If the browser didn't open, visit: \u001b]8;;${AUTHORIZE_URL}\u0007${AUTHORIZE_URL}\u001b]8;;\u0007\n`,
-  );
+test.each(["same line", "next line"])(
+  "CLI login: URL on the %s is surfaced, code relayed, oauth stored",
+  async (layout) => {
+    const h = harness();
+    // Real CLI shape: the URL is OSC-8 hyperlink-wrapped even on a pipe.
+    h.child.stdout.write("Opening browser to sign in…\n");
+    h.child.stdout.write("If the browser didn't open, visit:");
+    if (layout === "next line") {
+      h.child.stdout.write("\n\n  \n");
+      await tick();
+      expect(h.authInfos).toEqual([]);
+    }
+    h.child.stdout.write(
+      ` \u001b]8;;${AUTHORIZE_URL}\u0007${AUTHORIZE_URL}\u001b]8;;\u0007\n`,
+    );
+    await tick();
+    expect(h.authInfos).toEqual([{ url: AUTHORIZE_URL }]); // no instructions → open-URL + paste-code rendering
+    h.paste("the-verification-code");
+    await tick();
+    expect(h.child.stdinWrites).toEqual(["the-verification-code\n"]);
+    h.child.exit(0);
+    await h.login;
+    expect(h.stored.oauth).toEqual([
+      {
+        access: "sk-ant-oat01-access",
+        refresh: "sk-ant-ort01-refresh",
+        expires: 1755555555555,
+      },
+    ]);
+    expect(h.stored.tokens).toEqual([]);
+    expect(h.cleaned).toEqual(["/tmp/fake-login-dir"]); // the refresh-bearing dir never lingers
+    expect(h.keychainDiscarded).toEqual(["/tmp/fake-login-dir"]);
+    expect(h.child.killed).toBe(true);
+  },
+);
+
+test("CLI login: a stderr line between stdout's visit: and its URL line does not lose the URL", async () => {
+  const h = harness({ pasteNever: true });
+  h.child.stdout.write("If the browser didn't open, visit:\n");
   await tick();
-  expect(h.authInfos).toEqual([{ url: AUTHORIZE_URL }]); // no instructions → open-URL + paste-code rendering
-  h.paste("the-verification-code");
+  h.child.stderr.write("(node:42) ExperimentalWarning: something\n");
   await tick();
-  expect(h.child.stdinWrites).toEqual(["the-verification-code\n"]);
-  h.child.exit(0);
-  await h.login;
-  expect(h.stored.oauth).toEqual([
-    {
-      access: "sk-ant-oat01-access",
-      refresh: "sk-ant-ort01-refresh",
-      expires: 1755555555555,
-    },
-  ]);
-  expect(h.stored.tokens).toEqual([]);
-  expect(h.cleaned).toEqual(["/tmp/fake-login-dir"]); // the refresh-bearing dir never lingers
-  expect(h.keychainDiscarded).toEqual(["/tmp/fake-login-dir"]);
-  expect(h.child.killed).toBe(true);
+  h.child.stdout.write(`${AUTHORIZE_URL}\n`);
+  await tick();
+  expect(h.authInfos).toEqual([{ url: AUTHORIZE_URL }]);
+  h.child.exit(1);
+  await expect(h.login).rejects.toThrow(/exit 1/);
 });
 
 test("CLI login in the shared dir (a host that never serves anthropic): the dir is the holder, nothing stored or discarded", async () => {
@@ -322,6 +344,26 @@ test("extractVisitUrl parses plain, punctuated, and OSC-8 wrapped lines", () => 
 
 test("stripOsc8 leaves plain text alone", () => {
   expect(stripOsc8("plain visit: text")).toBe("plain visit: text");
+});
+
+test.each(["visit:", "please visit: the docs"])(
+  "extractVisitUrl reads the next non-empty line after %s",
+  (marker) => {
+    const state = { awaitingUrl: false };
+    expect(extractVisitUrl(marker, state)).toBeNull();
+    expect(extractVisitUrl("  ", state)).toBeNull();
+    expect(extractVisitUrl("\u001b]8;;\u0007", state)).toBeNull();
+    const link = `\u001b]8;;${AUTHORIZE_URL}\u001b\\${AUTHORIZE_URL}\u001b]8;;\u001b\\`;
+    expect(extractVisitUrl(link, state)).toBe(AUTHORIZE_URL);
+    expect(extractVisitUrl(AUTHORIZE_URL, state)).toBeNull();
+  },
+);
+
+test("extractVisitUrl stops waiting after a non-URL line", () => {
+  const state = { awaitingUrl: false };
+  expect(extractVisitUrl("visit:", state)).toBeNull();
+  expect(extractVisitUrl("Opening browser to sign in", state)).toBeNull();
+  expect(extractVisitUrl(AUTHORIZE_URL, state)).toBeNull();
 });
 
 test("scrubTokens redacts sk-ant material", () => {
