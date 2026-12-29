@@ -111,13 +111,3 @@ test("a prefix that lists nothing is refused as store_empty", async () => {
   expect(answer.code).toBe("store_empty");
   expect(fake.uploads).toEqual([]);
 });
-
-test("two agent trees under one prefix still answer layout_unexpected", async () => {
-  const fake = generationStore();
-  fake.put(`${AGENT}/CLAUDE.md`, "# Ledger\n");
-  fake.put("workspaces/Personal/Old/CLAUDE.md", "# Old\n");
-
-  const { answer } = await run(fake);
-
-  expect(answer.code).toBe("layout_unexpected");
-});

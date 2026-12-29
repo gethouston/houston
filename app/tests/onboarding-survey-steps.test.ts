@@ -4,7 +4,6 @@ import { describe, it } from "node:test";
 import {
   isSurveyQuestion,
   missingSurveySteps,
-  ONBOARDING_SURVEY_STEPS,
   surveySourceScreen,
   surveyStepPlan,
   surveyStepViewedEvent,
@@ -24,13 +23,6 @@ const answered = (
 ) => ({ industryAnswered, roleAnswered, companySizeAnswered, goalAnswered });
 
 describe("survey step plan", () => {
-  it("asks the four questions in a fixed order, the industry first", () => {
-    assert.deepEqual(
-      [...ONBOARDING_SURVEY_STEPS],
-      ["industry", "role", "companySize", "goal"],
-    );
-  });
-
   it("names its own questions and nothing else", () => {
     assert.equal(isSurveyQuestion("role"), true);
     assert.equal(isSurveyQuestion("segment"), false);
@@ -127,7 +119,6 @@ describe("survey analytics vocabulary", () => {
     ]) {
       assert.ok(source.includes(`"${event}"`), `tracks ${event}`);
     }
-    assert.doesNotMatch(source, /onboarding_segment_/);
     assert.match(source, /missing_steps: missing\.join\(","\)/);
   });
 
@@ -224,17 +215,11 @@ describe("survey locales", () => {
   for (const locale of ["en", "es", "pt"] as const) {
     it(`${locale} translates every question`, () => {
       const setup = JSON.parse(read(`../src/locales/${locale}/setup.json`)) as {
-        onboardingSegment?: unknown;
         onboardingSurvey: {
-          industry?: unknown;
           goal: { title: string };
           completion: { notNow: string };
         };
       };
-      // The department question is retired, and the industry question reads
-      // the hire flow's own headline: neither keeps copy here to drift.
-      assert.equal(setup.onboardingSegment, undefined);
-      assert.equal(setup.onboardingSurvey.industry, undefined);
       assert.ok(setup.onboardingSurvey.goal.title.trim());
       assert.ok(setup.onboardingSurvey.completion.notNow.trim());
       const roleSetup = (
@@ -261,18 +246,13 @@ describe("survey locales", () => {
         read(`../src/locales/${locale}/assistant.json`),
       ) as {
         onboarding: {
-          goals?: unknown;
-          goal: { placeholder: string; hint: string; skip?: unknown };
+          goal: { placeholder: string; hint: string };
           questions: { companySize: string };
           companySize: Record<string, string>;
         };
       };
-      // The fixed goal answers are gone: the goal is the person's own words.
-      assert.equal(assistant.onboarding.goals, undefined);
       assert.ok(assistant.onboarding.goal.placeholder.trim());
       assert.ok(assistant.onboarding.goal.hint.trim());
-      // The goal cannot be skipped: no Skip copy is left to drift.
-      assert.equal(assistant.onboarding.goal.skip, undefined);
       assert.ok(assistant.onboarding.questions.companySize.trim());
       for (const id of ONBOARDING_COMPANY_SIZE_IDS) {
         assert.ok(assistant.onboarding.companySize[id]?.trim(), `size ${id}`);

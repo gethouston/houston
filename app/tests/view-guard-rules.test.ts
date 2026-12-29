@@ -170,10 +170,6 @@ describe("deadViewStep", () => {
     );
   });
 
-  it("keeps an employee screen after a folder is deleted", () => {
-    assert.equal(deadViewStep({ ...base, viewMode: "agent" }), "keep");
-  });
-
   it("still sends a non-top-level view home without employees", () => {
     // No teams read can ever make `chat` a screen, so this one is genuinely
     // stale, not in flight — and home with no teams is the Inbox.

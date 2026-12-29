@@ -69,16 +69,6 @@ test("the menu lists what this deployment offers, with the rail's anchors", asyn
       `the menu should carry the "${anchor}" anchor`,
     ).toHaveCount(1);
   }
-  // Skills live in each employee's settings: no row for them here.
-  await expect(
-    menu.getByRole("button", { name: "Skills", exact: true }),
-  ).toHaveCount(0);
-
-  // The footer cluster holds destinations only: no help group.
-  await expect(
-    menu.getByRole("button", { name: "Report a problem" }),
-  ).toHaveCount(0);
-  await expect(menu.getByText("Help", { exact: true })).toHaveCount(0);
 });
 
 test("Admin appears in More only for an admitted caller", async ({

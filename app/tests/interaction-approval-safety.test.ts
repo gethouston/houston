@@ -1,4 +1,4 @@
-import { deepStrictEqual, ok, strictEqual } from "node:assert";
+import { deepStrictEqual, strictEqual } from "node:assert";
 import { test } from "node:test";
 import type { InteractionStep } from "@houston/protocol";
 import {
@@ -10,7 +10,6 @@ import {
 } from "../../ui/chat/src/interaction-card-logic.ts";
 import { approvalsFromAnswers } from "../src/lib/interaction-approvals.ts";
 import { hydrateParkedState } from "../src/lib/interaction-draft-hydrate.ts";
-import { interactionDraftKey } from "../src/stores/interaction-drafts.ts";
 
 const card = {
   kind: "question" as const,
@@ -81,10 +80,6 @@ const second = [
   approvalCard("r2", "rm -rf ~/documents"),
   folderQuestion,
 ] satisfies InteractionStep[];
-
-test("a parked approval belongs to the request it was clicked for", () => {
-  ok(interactionDraftKey(first) !== interactionDraftKey(second));
-});
 
 test("a restored card cannot approve what the user never saw", () => {
   const parked = answerWithOption(

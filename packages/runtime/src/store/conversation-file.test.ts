@@ -93,18 +93,6 @@ test("assistant message persists token usage so the indicator survives a reload"
   });
 });
 
-test("assistant message without usage stores no usage field (degrades cleanly)", () => {
-  const dir = freshDir();
-  appendUserMessageAt(dir, "c1", "hi");
-  appendAssistantMessageAt(dir, "c1", "hello!");
-
-  const history = getHistoryAt(dir, "c1");
-  if (!history) throw new Error("getHistoryAt returned null after append");
-  const msg = history.messages.find((m) => m.role === "assistant");
-  if (!msg) throw new Error("no assistant message found in history");
-  expect(msg.usage ?? null).toBeNull();
-});
-
 test("assistant message persists the provider-switch marker so the divider survives a reload", () => {
   const dir = freshDir();
   appendUserMessageAt(dir, "c1", "hi");
@@ -125,17 +113,6 @@ test("assistant message persists the provider-switch marker so the divider survi
     summarized: true,
     pre_tokens: 280_000,
   });
-});
-
-test("assistant message with no switch stores no providerSwitch field", () => {
-  const dir = freshDir();
-  appendUserMessageAt(dir, "c1", "hi");
-  appendAssistantMessageAt(dir, "c1", "hello!");
-
-  const msg = getHistoryAt(dir, "c1")?.messages.find(
-    (m) => m.role === "assistant",
-  );
-  expect(msg?.providerSwitch ?? null).toBeNull();
 });
 
 test("assistant message persists the pending interaction so a reload settles needs_you", () => {
@@ -169,6 +146,9 @@ test("assistant message with no pending interaction stays interaction-free in th
   // Absent, not present-and-undefined — a plain turn's record is unchanged.
   const raw = readFileSync(join(dir, "c1.json"), "utf8");
   expect(raw).not.toContain("pendingInteraction");
+  expect(raw).not.toContain("usage");
+  expect(raw).not.toContain("providerSwitch");
+  expect(raw).not.toContain("turnId");
 });
 
 test("a user message from an acting-as token persists its author (C5), served on read-back", () => {
@@ -193,14 +173,6 @@ test("turnId persists on BOTH messages of a turn (matches the live stream's fram
     ["user", "t-1"],
     ["assistant", "t-1"],
   ]);
-});
-
-test("messages without a turnId stay turnId-free in the JSON (pre-turn-id records unchanged)", () => {
-  const dir = freshDir();
-  appendUserMessageAt(dir, "c1", "hi");
-  appendAssistantMessageAt(dir, "c1", "hello!");
-  const raw = readFileSync(join(dir, "c1.json"), "utf8");
-  expect(raw).not.toContain("turnId");
 });
 
 test("a user message persists displayText beside content; the model input (content) is untouched", () => {

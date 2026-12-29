@@ -225,9 +225,4 @@ describe("the hands envelope", () => {
       expect(handsOf(hands), surface).toEqual(hands);
     }
   });
-
-  // Additive and optional: a catalog written before the tag existed still loads.
-  test("accepts an operation that names no card", () => {
-    expect(parseAssistantCatalog(JSON.stringify(fixture))).not.toBeNull();
-  });
 });

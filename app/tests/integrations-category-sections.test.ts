@@ -59,16 +59,6 @@ describe("groupCatalogByCategory (new module)", () => {
     ]);
   });
 
-  it("places a multi-category app in its first category only", () => {
-    // notion is [collaboration, developer-tools] → collaboration only.
-    const sections = groupCatalogByCategory({
-      catalog: [tk("notion", "Notion", ["collaboration", "developer-tools"])],
-      query: "",
-      connected: new Set(),
-    });
-    deepStrictEqual(categoryShape(sections), [["collaboration", ["notion"]]]);
-  });
-
   it("collapses missing and empty-array categories into UNCATEGORIZED, sorted last", () => {
     const sections = groupCatalogByCategory({
       catalog: [

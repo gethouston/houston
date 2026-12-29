@@ -1,11 +1,7 @@
-import { ok, strictEqual } from "node:assert";
+import { ok } from "node:assert";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import {
-  KANBAN_LIST_RAIL_CLASS_NAME,
-  KANBAN_LIST_RAIL_LEFT_CLASS_NAME,
-} from "../../ui/board/src/kanban-list-layout.ts";
 import { visibleAgentSections } from "../src/lib/team-sections.ts";
 
 const read = (path: string) =>
@@ -31,13 +27,6 @@ const handoffSource = read("../src/hooks/use-archived-handoff.ts");
 // rather than a mode the Tasks board swaps into.
 
 describe("archived mission layout", () => {
-  it("keeps a centered column and a full-width left rail variant", () => {
-    strictEqual(KANBAN_LIST_RAIL_CLASS_NAME, "mx-auto w-full max-w-2xl");
-    // The Archived (left) rail drops the max-w cap so cards fill the pane and
-    // shrink with it when the chat panel opens.
-    strictEqual(KANBAN_LIST_RAIL_LEFT_CLASS_NAME, "w-full");
-  });
-
   it("left-aligns the archived list", () => {
     ok(archivedSource.includes('listAlign="left"'));
   });

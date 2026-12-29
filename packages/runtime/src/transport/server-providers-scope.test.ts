@@ -7,9 +7,7 @@ import { afterAll, afterEach, expect, test, vi } from "vitest";
 /**
  * `GET /providers` END-TO-END under two acting identities (HOU-976).
  *
- * server-acting.test.ts proves the transport wrap reaches a route, but it mocks
- * `./provider-routes` away — so the REAL route's per-scope behavior was never
- * exercised. This suite runs the unmocked route through an actual HTTP server
+ * This suite runs the unmocked route through an actual HTTP server
  * and asserts the two things a member's model picker depends on:
  *  1. each identity's `configured` comes from ITS OWN credential file, and no
  *     member's connection is ever visible to another member or to the team;

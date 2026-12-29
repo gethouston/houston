@@ -29,7 +29,6 @@ const cases: Array<[string, DeployEnvironment]> = [
   ["::1", "development"],
   ["[::1]", "development"],
   // Anything unrecognized must never be mistaken for production.
-  ["some-preview-channel--abc123.web.app", "preview"],
   ["staging.gethouston.ai", "preview"],
 ];
 

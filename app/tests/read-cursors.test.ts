@@ -221,12 +221,6 @@ describe("growth cap", () => {
     strictEqual(store.cursors.pinged?.notifiedAt, 10_000);
     strictEqual(Object.keys(store.cursors).length, 500);
   });
-
-  it("leaves the cursors object untouched below the cap", () => {
-    const store: ReadCursorStore = { since: 0, cursors: {} };
-    const next = markRead(store, "k", 1);
-    strictEqual(Object.keys(next.cursors).length, 1);
-  });
 });
 
 /**

@@ -17,16 +17,11 @@ describe("agentDestination on the desktop", () => {
     });
   });
 
-  it("opens that employee's routines and files", () => {
+  it("opens that employee's routines", () => {
     deepStrictEqual(agentDestination("a2", "routines", false), {
       kind: "agent-view",
       agentId: "a2",
       section: "routines",
-    });
-    deepStrictEqual(agentDestination("a2", "files", false), {
-      kind: "agent-view",
-      agentId: "a2",
-      section: "files",
     });
   });
 

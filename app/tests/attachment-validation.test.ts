@@ -85,39 +85,21 @@ describe("composer attachment validation", () => {
     );
   });
 
-  it("still applies the size cap to archives", () => {
-    deepStrictEqual(
-      validateComposerAttachment({
-        name: "huge.zip",
-        size: MAX_COMPOSER_ATTACHMENT_BYTES + 1,
-        type: "application/zip",
-      }),
-      { kind: "tooLarge", maxBytes: MAX_COMPOSER_ATTACHMENT_BYTES },
-    );
-  });
-
-  it("still applies the size cap to media files", () => {
-    deepStrictEqual(
-      validateComposerAttachment({
-        name: "feature-film.mp4",
-        size: MAX_COMPOSER_ATTACHMENT_BYTES + 1,
-        type: "video/mp4",
-      }),
-      { kind: "tooLarge", maxBytes: MAX_COMPOSER_ATTACHMENT_BYTES },
-    );
-  });
-
   it("rejects files above the engine per-file limit", () => {
-    const reason = validateComposerAttachment({
-      name: "huge.pdf",
-      size: MAX_COMPOSER_ATTACHMENT_BYTES + 1,
-      type: "application/pdf",
-    });
-
-    deepStrictEqual(reason, {
-      kind: "tooLarge",
-      maxBytes: MAX_COMPOSER_ATTACHMENT_BYTES,
-    });
+    for (const file of [
+      { name: "huge.pdf", type: "application/pdf" },
+      { name: "feature-film.mp4", type: "video/mp4" },
+      { name: "huge.zip", type: "application/zip" },
+    ]) {
+      deepStrictEqual(
+        validateComposerAttachment({
+          ...file,
+          size: MAX_COMPOSER_ATTACHMENT_BYTES + 1,
+        }),
+        { kind: "tooLarge", maxBytes: MAX_COMPOSER_ATTACHMENT_BYTES },
+        file.name,
+      );
+    }
   });
 });
 

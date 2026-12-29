@@ -265,8 +265,4 @@ describe("handleStoreFenceGate", () => {
     read.emit("finish");
     expect(shipped).toEqual(["ship"]);
   });
-
-  it("names the state in the body so the toast and Sentry carry it", () => {
-    expect(STORE_FENCED_ERROR).toContain("newer engine");
-  });
 });

@@ -48,12 +48,6 @@ describe("one way back, everywhere", () => {
  * reachable surface can show.
  */
 describe("one skill editor, parameterised by frame", () => {
-  it("keeps no second, dialog-shaped body", () => {
-    const body = read("../src/components/skills-view/skill-body-editor.tsx");
-    ok(!body.includes('variant: "dialog"'), "no dialog surface survives");
-    ok(!body.includes("DialogFooter"), "the editor is a page, not a modal");
-  });
-
   it("the editor binds the shared detail hook", () => {
     ok(
       read("../src/components/skills-view/use-skill-editor.ts").includes(

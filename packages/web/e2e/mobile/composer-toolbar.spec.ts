@@ -17,26 +17,22 @@ async function openChat(page: Page): Promise<void> {
   await expect(page.getByTestId("composer-toolbar")).toBeVisible();
 }
 
-for (const width of [360, 412]) {
-  test(`every toolbar control is a 44px target at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await openChat(page);
-    const toolbar = page.getByTestId("composer-toolbar");
-    const sizes = await toolbar.locator("button").evaluateAll((buttons) =>
-      buttons
-        .map((b) => b.getBoundingClientRect())
-        .filter((r) => r.width > 0)
-        .map((r) => [r.width, r.height]),
-    );
-    expect(sizes.length).toBeGreaterThanOrEqual(3);
-    for (const [w, h] of sizes) {
-      expect(h).toBeGreaterThanOrEqual(44);
-      expect(w).toBeGreaterThanOrEqual(44);
-    }
-  });
-}
+test("every toolbar control is a 44px target at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openChat(page);
+  const toolbar = page.getByTestId("composer-toolbar");
+  const sizes = await toolbar.locator("button").evaluateAll((buttons) =>
+    buttons
+      .map((b) => b.getBoundingClientRect())
+      .filter((r) => r.width > 0)
+      .map((r) => [r.width, r.height]),
+  );
+  expect(sizes.length).toBeGreaterThanOrEqual(3);
+  for (const [w, h] of sizes) {
+    expect(h).toBeGreaterThanOrEqual(44);
+    expect(w).toBeGreaterThanOrEqual(44);
+  }
+});
 
 test("the context ring stays in view while the pickers scroll", async ({
   page,

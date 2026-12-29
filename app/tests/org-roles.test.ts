@@ -90,13 +90,6 @@ const teams = (role: OrgRole): Capabilities =>
   caps({ multiplayer: true, role, teams: true });
 
 describe("canSeeAiModelsPage (HOU-976)", () => {
-  // Six role/deployment cases used to be spelled out here against a function
-  // that now returns a constant, so not one of them could fail. The gate itself
-  // needs exactly one line; what CAN regress is the SEPARATION below.
-  it("is true for everyone, in every deployment", () => {
-    strictEqual(canSeeAiModelsPage(teams("user")), true);
-  });
-
   it("does not carry the owner/admin matrix that guards team consumption", () => {
     // Opening the hub (every member connects their OWN AI account there) must
     // not widen the space-wide spend surface with it: the team roll-up lives in

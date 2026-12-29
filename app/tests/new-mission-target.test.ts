@@ -47,16 +47,4 @@ describe("newMissionTarget", () => {
     // what the user sees, and the menu never gets a chance to render.
     assert.deepEqual(newMissionTarget(null, []), { kind: "menu" });
   });
-
-  it("never answers direct without naming who", () => {
-    for (const [pin, scope] of [
-      [kai, [kai, marisol]],
-      [null, [marisol]],
-      [null, [kai, marisol]],
-      [null, []],
-    ] as const) {
-      const target = newMissionTarget(pin, [...scope]);
-      if (target.kind === "direct") assert.ok(target.agent.id);
-    }
-  });
 });

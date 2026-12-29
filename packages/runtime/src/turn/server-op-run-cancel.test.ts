@@ -368,12 +368,15 @@ test("a vouched-for row joins the history in start order and never evicts a newe
   ]);
 });
 
-test("a JSON null body is the 400 a bad stop gets, never a handler failure", async () => {
-  const { base, storedRuns } = await seedAgent([running]);
-  const { json } = await postCancel(base, "r1", "run-1", "null");
-  expect(json.status).toBe(400);
-  expect(storedRuns()).toEqual([running]);
-});
+test.each(["null", "[]"])(
+  "a JSON %s body is refused as a bad stop",
+  async (body) => {
+    const { base, storedRuns } = await seedAgent([running]);
+    const { json } = await postCancel(base, "r1", "run-1", body);
+    expect(json.status).toBe(400);
+    expect(storedRuns()).toEqual([running]);
+  },
+);
 
 test("an unreadable start elsewhere in the history never lets an old stop evict a newer run", async () => {
   const at = (minutes: number) =>
@@ -398,10 +401,4 @@ test("an unreadable start elsewhere in the history never lets an old stop evict 
   });
   expect((await postCancel(base, "r1", "run-old", old)).json.status).toBe(409);
   expect(storedRuns()).toEqual([legacy, ...newer]);
-});
-
-test("a JSON array body is refused like any other body that is not an object", async () => {
-  const { base, storedRuns } = await seedAgent([running]);
-  expect((await postCancel(base, "r1", "run-1", "[]")).json.status).toBe(400);
-  expect(storedRuns()).toEqual([running]);
 });

@@ -168,12 +168,18 @@ test("/clear on an ordinary conversation runs no summarizer at all", async () =>
 
 test("a failed fact harvest never costs the user the clear", async () => {
   vi.mocked(compactWithFactHarvest).mockRejectedValueOnce(new Error("no key"));
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const id = ASSISTANT_CONVERSATION_ID;
 
   await runConversationCommand(id, "clear", "/clear");
 
   expect(disposeConversation).toHaveBeenCalled();
   expect(getHistory(id)?.messages.at(-1)?.contextCleared).toBe(true);
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining("fact harvest before /clear failed"),
+    "no key",
+  );
+  warn.mockRestore();
 });
 
 test("a session too small to harvest is noted, never warned about", async () => {
@@ -193,19 +199,6 @@ test("a session too small to harvest is noted, never warned about", async () => 
     expect.stringContaining("session too small"),
   );
   info.mockRestore();
-  warn.mockRestore();
-});
-
-test("a harvest that really failed still warns", async () => {
-  vi.mocked(compactWithFactHarvest).mockRejectedValueOnce(new Error("no key"));
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-  await runConversationCommand(ASSISTANT_CONVERSATION_ID, "clear", "/clear");
-
-  expect(warn).toHaveBeenCalledWith(
-    expect.stringContaining("fact harvest before /clear failed"),
-    "no key",
-  );
   warn.mockRestore();
 });
 

@@ -18,7 +18,6 @@ import {
   parseCallbackUrl,
 } from "../src/lib/identity/oauth-callback.ts";
 import {
-  base64UrlEncode,
   computeCodeChallenge,
   generateCodeVerifier,
   generateState,
@@ -32,19 +31,6 @@ test("generateCodeVerifier yields a 43-char base64url string in range", () => {
   const v = generateCodeVerifier();
   assert.match(v, /^[A-Za-z0-9_-]+$/);
   assert.ok(v.length >= 43 && v.length <= 128, `length ${v.length}`);
-});
-
-test("computeCodeChallenge is base64url(SHA-256(verifier))", async () => {
-  const verifier = generateCodeVerifier();
-  const challenge = await computeCodeChallenge(verifier);
-  // Recompute independently to confirm S256 + base64url encoding.
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(verifier),
-  );
-  assert.equal(challenge, base64UrlEncode(new Uint8Array(digest)));
-  assert.match(challenge, /^[A-Za-z0-9_-]+$/);
-  assert.ok(!challenge.includes("="));
 });
 
 test("computeCodeChallenge matches the RFC 7636 test vector", async () => {

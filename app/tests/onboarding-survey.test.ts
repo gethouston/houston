@@ -110,12 +110,6 @@ describe("onboarding survey ids", () => {
     strictEqual(normalizeOnboardingRoleChoice(7), null);
   });
 
-  it("shares one skip sentinel across the questions", () => {
-    strictEqual(ONBOARDING_INDUSTRY_SKIPPED, ONBOARDING_ROLE_SKIPPED);
-    strictEqual(ONBOARDING_COMPANY_SIZE_SKIPPED, ONBOARDING_ROLE_SKIPPED);
-    strictEqual(ONBOARDING_INDUSTRY_SKIPPED, "skipped");
-  });
-
   it("scopes the localStorage mirror key by uid", () => {
     strictEqual(
       onboardingSurveyLocalKey("uid-1"),

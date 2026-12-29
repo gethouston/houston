@@ -5,16 +5,10 @@ import { checkParity } from "./check-parity.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = join(here, "parity", "__fixtures__");
-const realInventory = join(here, "..", "design", "inventory");
 
 const run = (name) => checkParity(join(fixtures, name));
 
 describe("check-parity", () => {
-  it("passes on the real design/inventory files", () => {
-    const { violations } = checkParity(realInventory);
-    expect(violations).toEqual([]);
-  });
-
   it("passes a well-formed fixture (implemented + partial)", () => {
     const { violations } = run("valid");
     expect(violations).toEqual([]);

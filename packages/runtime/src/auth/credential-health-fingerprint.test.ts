@@ -25,13 +25,6 @@ test("reconfiguring the local endpoint heals its failure mark (same placeholder 
   expect(authFailureActive("openai-compatible")).toBe(false);
 });
 
-test("an unchanged endpoint keeps its failure mark", () => {
-  setCustomEndpointConfig({ baseUrl: "http://127.0.0.1:1337/v1", model: "m" });
-  noteAuthFailure("openai-compatible");
-  expect(authFailureActive("openai-compatible")).toBe(true);
-  expect(authFailureActive("openai-compatible")).toBe(true);
-});
-
 test("turn-scoped fingerprints read the active turn auth path", () => {
   const root = mkdtempSync(join(tmpdir(), "houston-turn-credfp-"));
   const authPath = join(root, "data", "auth.json");

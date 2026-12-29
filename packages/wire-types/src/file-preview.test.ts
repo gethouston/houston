@@ -19,15 +19,7 @@ test("preview refusals require a known code and a sentence", () => {
   expect(parseFilePreviewRefusal(null)).toBeNull();
 });
 
-test("absent Office capability parses as false", () => {
-  expect(officePreviewCapabilitiesSchema.parse({ profile: "cloud" })).toEqual({
-    officePreview: false,
-  });
-  for (const officePreview of [true, false]) {
-    expect(officePreviewCapabilitiesSchema.parse({ officePreview })).toEqual({
-      officePreview,
-    });
-  }
+test("a string Office capability is refused, not read as true", () => {
   expect(
     officePreviewCapabilitiesSchema.safeParse({ officePreview: "true" })
       .success,

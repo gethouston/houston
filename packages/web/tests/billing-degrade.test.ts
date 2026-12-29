@@ -55,14 +55,13 @@ test("getBilling() hits /v1/org/billing and returns the parsed summary on 200", 
   expect(calls).toEqual(["https://host.example/v1/org/billing"]);
 });
 
-test("getBilling() degrades a 404 (host predates billing) to null", async () => {
-  stubFetch(404, { error: "no route" });
-  await expect(getBilling(CFG)).resolves.toBeNull();
-});
-
-test("getBilling() degrades a 403 (personal space / plain member) to null", async () => {
-  stubFetch(403, { error: "personal_space" });
-  await expect(getBilling(CFG)).resolves.toBeNull();
+test("getBilling() degrades 404 and 403 to null", async () => {
+  for (const status of [404, 403]) {
+    stubFetch(status, {
+      error: status === 404 ? "no route" : "personal_space",
+    });
+    await expect(getBilling(CFG)).resolves.toBeNull();
+  }
 });
 
 test("getBilling() degrades a 503 (billing not configured) to null — HOU-904", async () => {

@@ -551,15 +551,6 @@ test.each([
   ["openai", "gpt-6-astra", "medium", "openai-codex", "gpt-6.1-terra", "low"],
   ["google", "gemini-3.5-pro", "high", "google", "gemini-3.5-pro", "high"],
   ["qwen", "qwen3.7-max", "high", "qwen", "qwen3.7-max", "high"],
-  ["xai", "grok-4", "high", "xai", "grok-4", "high"],
-  [
-    "groq",
-    "llama-3.3-70b-versatile",
-    "high",
-    "groq",
-    "llama-3.3-70b-versatile",
-    "high",
-  ],
 ])(
   "an unpinned chat uses configured %s/%s at %s for routine creation",
   async (

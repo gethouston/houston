@@ -8,14 +8,26 @@ import { describe, it } from "node:test";
 // the inventory below until someone decides how it is gated in the store apps.
 
 const SRC = join(import.meta.dirname, "../src");
-const read = (file: string) => readFileSync(join(SRC, file), "utf8");
+const sources = new Map<string, string>();
+function read(file: string): string {
+  const cached = sources.get(file);
+  if (cached !== undefined) return cached;
+  const source = readFileSync(join(SRC, file), "utf8");
+  sources.set(file, source);
+  return source;
+}
 
+const filesByDirectory = new Map<string, string[]>();
 function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+  const cached = filesByDirectory.get(dir);
+  if (cached) return cached;
+  const files = readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(path);
     return /\.tsx?$/.test(entry.name) ? [relative(SRC, path)] : [];
   });
+  filesByDirectory.set(dir, files);
+  return files;
 }
 
 /** Opens checkout or the portal, formats a price, or draws a sale. */
@@ -95,15 +107,19 @@ describe("purchase entry points", () => {
     deepEqual(found, Object.keys(GATED_BY).sort());
   });
 
-  for (const [file, gate] of Object.entries(GATED_BY))
-    it(`${file} is gated by the purchase policy`, () => {
-      ok(consultsPolicy(gate), `${gate} does not consult purchase-policy`);
-    });
+  it("every entry point is gated by the purchase policy", () => {
+    const ungated = Object.entries(GATED_BY)
+      .filter(([, gate]) => !consultsPolicy(gate))
+      .map(([file]) => file);
+    deepEqual(ungated, [], `Ungated entry points: ${ungated.join(", ")}`);
+  });
 
-  for (const file of UPSELL_SURFACES)
-    it(`${file} consults the purchase policy`, () => {
-      ok(consultsPolicy(file), file);
-    });
+  it("every upsell surface consults the purchase policy", () => {
+    deepEqual(
+      UPSELL_SURFACES.filter((file) => !consultsPolicy(file)),
+      [],
+    );
+  });
 });
 
 /** The body of `export [async] function <name>(`, up to the next export. */
@@ -186,10 +202,12 @@ describe("owner-directed upgrade copy", () => {
     deepEqual(found, OWNER_UPGRADE_SURFACES);
   });
 
-  for (const file of OWNER_UPGRADE_SURFACES)
-    it(`${file} has a store-app variant`, () => {
-      ok(consultsPolicy(file), file);
-    });
+  it("every owner-directed upgrade surface has a store-app variant", () => {
+    deepEqual(
+      OWNER_UPGRADE_SURFACES.filter((file) => !consultsPolicy(file)),
+      [],
+    );
+  });
 });
 
 describe("AI Manager purchases and payment links", () => {

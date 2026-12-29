@@ -17,20 +17,31 @@ test("a server-emitted domain event triggers a client refetch", async ({
   page,
   emitHostEvent,
 }) => {
+  const routinePath = `/agents/${SEED_AGENT_ID}/routines`;
   let routineFetches = 0;
   page.on("request", (req) => {
-    if (req.method() === "GET" && req.url().includes("/routines"))
+    if (req.method() === "GET" && new URL(req.url()).pathname === routinePath)
       routineFetches += 1;
   });
 
-  await page.goto("/");
-  await openTeamSection(page, "Routines");
+  await Promise.all([
+    page.waitForResponse(
+      (res) => new URL(res.url()).pathname === "/v1/events" && res.ok(),
+    ),
+    page.goto("/"),
+  ]);
+  const [initial] = await Promise.all([
+    page.waitForResponse(
+      (res) =>
+        res.request().method() === "GET" &&
+        new URL(res.url()).pathname === routinePath,
+    ),
+    openTeamSection(page, "Routines"),
+  ]);
+  expect(await initial.finished()).toBeNull();
   await expect(
     page.getByRole("button", { name: "New routine" }).first(),
   ).toBeVisible();
-
-  // Let the mount-time fetches settle, then take the baseline.
-  await page.waitForTimeout(500);
   const baseline = routineFetches;
 
   // A host-side change (e.g. the agent writing routines.json caught by the

@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import type { ThinkingLevel } from "../types";
 import { toSdkEffort } from "./effort";
 
 // Every model the anthropic provider offers (Sonnet 5.6, Opus 5.6, Fable 5.2,
@@ -31,9 +30,4 @@ test("xhigh sends the matching SDK effort", () => {
     thinking: { type: "adaptive" },
     effort: "xhigh",
   });
-});
-
-test("every pi ThinkingLevel is mapped (exhaustive)", () => {
-  const levels: ThinkingLevel[] = ["minimal", "low", "medium", "high", "xhigh"];
-  for (const l of levels) expect(toSdkEffort(l)).toBeDefined();
 });

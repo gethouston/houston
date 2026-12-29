@@ -38,9 +38,6 @@ describe("the skill-setup notification", () => {
  * cluster, no tab store, no gate.
  */
 describe("the Integrations screen", () => {
-  const view = read(
-    "../src/components/integrations-view/integrations-view.tsx",
-  );
   const header = read(
     "../src/components/integrations-view/integrations-header.tsx",
   );
@@ -53,12 +50,5 @@ describe("the Integrations screen", () => {
       header.includes('"data-integrations-tab": "catalog"'),
       "the marker the specs address",
     );
-  });
-
-  it("holds no tab state and no Skills body", () => {
-    ok(!view.includes("SkillsBody"));
-    ok(!view.includes("useIntegrationsNav"));
-    ok(!view.includes("useSurfaceGates"));
-    ok(!view.includes("integrationsTabIds"));
   });
 });

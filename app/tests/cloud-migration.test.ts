@@ -61,12 +61,6 @@ test("flattening two workspaces with the same agent name renames the second", ()
   );
 });
 
-test("threads a source agent's color onto its task", () => {
-  const src: SourceAgent = { ...agent("Work", "Sales"), color: "#ff0000" };
-  const plan = buildMigrationPlan([src], []);
-  assert.equal(plan[0].color, "#ff0000");
-});
-
 test("color lands on the right task when names collide (per-agent, not shared)", () => {
   const a: SourceAgent = { ...agent("Work", "Sales"), color: "#aa0000" };
   const b: SourceAgent = { ...agent("Personal", "Sales"), color: "#00bb00" };

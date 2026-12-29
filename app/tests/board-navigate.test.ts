@@ -56,7 +56,7 @@ describe("navigateBoard", () => {
     );
   });
 
-  it("stops at the bottom of a column (no wrap)", () => {
+  it("stops at either end of a column (no wrap)", () => {
     strictEqual(
       navigateBoard(
         { items: ITEMS, columns: COLUMNS, selectedId: "n3" },
@@ -64,9 +64,6 @@ describe("navigateBoard", () => {
       ),
       null,
     );
-  });
-
-  it("stops at the top of a column (no wrap)", () => {
     strictEqual(
       navigateBoard({ items: ITEMS, columns: COLUMNS, selectedId: "n1" }, "up"),
       null,
@@ -95,7 +92,7 @@ describe("navigateBoard", () => {
     );
   });
 
-  it("returns null when there is no column on the right", () => {
+  it("returns null with no column on that side", () => {
     strictEqual(
       navigateBoard(
         { items: ITEMS, columns: COLUMNS, selectedId: "d1" },
@@ -103,9 +100,6 @@ describe("navigateBoard", () => {
       ),
       null,
     );
-  });
-
-  it("returns null when there is no column on the left", () => {
     strictEqual(
       navigateBoard(
         { items: ITEMS, columns: COLUMNS, selectedId: "r1" },

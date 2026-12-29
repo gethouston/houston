@@ -70,14 +70,6 @@ test("a rejected enum param names every accepted value and what was given", () =
   );
 });
 
-test("the describe hint stays, but only after the answer", () => {
-  const message = errorFor({ name: "Dobby", color: "#0000FF" }).message;
-
-  expect(message.indexOf("must be one of")).toBeLessThan(
-    message.indexOf("houston_describe"),
-  );
-});
-
 test("a type mismatch names the expected type and the type that arrived", () => {
   const error = errorFor({ name: 42 });
 

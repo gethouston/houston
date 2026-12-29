@@ -2,11 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import enOnboarding from "../src/locales/en/agent-onboarding.json" with { type: "json" };
 import enShell from "../src/locales/en/shell.json" with { type: "json" };
-import esOnboarding from "../src/locales/es/agent-onboarding.json" with { type: "json" };
 import esShell from "../src/locales/es/shell.json" with { type: "json" };
-import ptOnboarding from "../src/locales/pt/agent-onboarding.json" with { type: "json" };
 import ptShell from "../src/locales/pt/shell.json" with { type: "json" };
 
 /**
@@ -162,21 +159,6 @@ describe("the flow's copy ships in all three locales", () => {
         const value: string = shell.newAgent[key];
         assert.ok(value.length > 0, `${locale}: newAgent.${key} is empty`);
       }
-    }
-  });
-
-  it("leaves the industry question with no copy link of its own", () => {
-    // Hiring or copying is answered on the first screen; a second door under
-    // the industry chips would ask the same question twice.
-    for (const [locale, copy] of [
-      ["en", enOnboarding],
-      ["es", esOnboarding],
-      ["pt", ptOnboarding],
-    ] as const) {
-      assert.ok(
-        !Object.hasOwn(copy.roleSetup, "copyExisting"),
-        `${locale}: the retired copy-link key is still shipped`,
-      );
     }
   });
 });

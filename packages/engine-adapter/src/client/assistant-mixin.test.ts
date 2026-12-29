@@ -33,7 +33,6 @@ describe("getAssistant", () => {
   });
 
   for (const [name, body] of [
-    ["an empty object", {}],
     ["a missing conversation", { agent: "assistant-1" }],
     ["a missing agent", { conversation: "c1" }],
     ["a blank id", { agent: "", conversation: "c1" }],

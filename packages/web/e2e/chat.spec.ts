@@ -94,36 +94,43 @@ test("first message keeps the chat panel mounted while the board refetches", asy
   await expect(composer).toBeVisible();
   await composer.fill("no flicker please");
 
-  // Once the create path has written the new activity (the PUT), stall every
-  // re-read of the board's activity list (both the files-first activity.json
-  // read and the REST route): the created activity stays absent from the
-  // board query for a beat — exactly the window where the panel used to
-  // unmount. The create path's own read-modify-write must NOT stall, so the
-  // stall arms only after the PUT.
+  const activityList = /\/activity\.json$|\/activities$/;
+  let stalled = false;
+  let release!: () => void;
+  const resume = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  // Stall only the board's re-reads after the create path has written the
+  // activity: the create path's own read-modify-write must not stall.
   let activityWritten = false;
-  await page.route(/\/activity\.json$|\/activities$/, async (route) => {
-    const req = route.request();
-    if (req.method() === "PUT") {
-      activityWritten = true;
-    } else if (activityWritten && req.method() === "GET") {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.route(activityList, async (route) => {
+    const method = route.request().method();
+    if (method === "PUT" || method === "POST") activityWritten = true;
+    if (activityWritten && method === "GET") {
+      stalled = true;
+      await resume;
     }
     await route.continue();
   });
 
-  await composer.press("Enter");
-
-  // The user's message renders right away, well before the stalled refetch
-  // resolves...
   const message = userRow(page, "no flicker please");
-  await expect(message).toBeVisible({ timeout: 1_000 });
-
-  // ...and never disappears — neither while the refetch is still pending nor
-  // when it lands and the panel switches to the resolved activity.
-  for (let i = 0; i < 10; i++) {
-    await page.waitForTimeout(200);
-    await expect(message).toBeVisible({ timeout: 100 });
+  try {
+    await composer.press("Enter");
+    await expect(message).toBeVisible({ timeout: 1_000 });
+    await expect.poll(() => stalled).toBe(true);
+    await expect(message).toBeVisible();
+    const refetch = page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        activityList.test(response.url()),
+    );
+    release();
+    expect(await (await refetch).finished()).toBeNull();
+  } finally {
+    release();
   }
+  await expect(message).toHaveCount(1);
+  await expect(message).toBeVisible();
 });
 
 /**

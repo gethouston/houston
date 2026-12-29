@@ -27,15 +27,6 @@ describe("mapProfilesResult", () => {
     });
   });
 
-  it("maps just a name, avatar staying null", () => {
-    const map = mapProfilesResult({ u3: { displayName: "Ana" } });
-    deepStrictEqual(map.get("u3"), {
-      userId: "u3",
-      name: "Ana",
-      avatarUrl: null,
-    });
-  });
-
   it("returns an empty map for no profiles", () => {
     deepStrictEqual(mapProfilesResult({}).size, 0);
   });

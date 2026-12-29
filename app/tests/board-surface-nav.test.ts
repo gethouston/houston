@@ -25,6 +25,7 @@ const rows = [
 describe("pendingMissionSurface", () => {
   it("is null when nothing is published", () => {
     assert.equal(pendingMissionSurface(rows, null), null);
+    assert.equal(pendingMissionSurface(undefined, null), null);
   });
 
   it("sends an archived mission to the ARCHIVE", () => {
@@ -45,10 +46,6 @@ describe("pendingMissionSurface", () => {
   it("sends every target to the ACTIVE board before the sweep answers", () => {
     assert.equal(pendingMissionSurface(undefined, "filed"), "active");
     assert.equal(pendingMissionSurface([], "filed"), "active");
-  });
-
-  it("is null with no pending id even when the sweep is missing", () => {
-    assert.equal(pendingMissionSurface(undefined, null), null);
   });
 
   it("treats a row with no status at all as ACTIVE", () => {

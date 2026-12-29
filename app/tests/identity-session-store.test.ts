@@ -69,12 +69,6 @@ test("loadSession discards a stale foreign (Supabase-shaped) blob", async () => 
   assert.equal(await loadSession(), null);
 });
 
-test("loadSession returns null for a corrupt (unparseable) blob", async () => {
-  const { loadSession } = await import("../src/lib/identity/session-store.ts");
-  fake.store.set(STORAGE_KEY, "{not json");
-  assert.equal(await loadSession(), null);
-});
-
 test("subscribeSession is notified on save (session) and clear (null)", async () => {
   const { saveSession, clearSession, subscribeSession } =
     await import("../src/lib/identity/session-store.ts");

@@ -38,20 +38,6 @@ describe("pickDefaultProviderModel", () => {
     );
   });
 
-  it("uses the Anthropic catalog default", () => {
-    deepStrictEqual(
-      pickDefaultProviderModel({
-        lastUsedProvider: "anthropic",
-        connectedProviders: ["anthropic"],
-      }),
-      {
-        provider: "anthropic",
-        model: getDefaultModel("anthropic"),
-        confirmed: true,
-      },
-    );
-  });
-
   it("falls back to Anthropic when no provider or model was stored", () => {
     deepStrictEqual(
       pickDefaultProviderModel({

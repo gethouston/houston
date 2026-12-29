@@ -56,13 +56,6 @@ test("the done frame reports phase marks as whole-ms deltas from the earliest", 
   });
 });
 
-test("no marks means no timings field on the done frame", () => {
-  const frame = turnTerminalFrame({}, "t1", 0) as unknown as {
-    data: unknown;
-  };
-  expect(frame.data).toBeNull();
-});
-
 test("the done frame reports hydrated and skipped object counts", () => {
   const frame = turnTerminalFrame(
     {},

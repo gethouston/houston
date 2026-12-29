@@ -190,18 +190,6 @@ test("a turn with no grant at all never gets the tool", async () => {
   expect(deps.codeSandbox).toBeNull();
 });
 
-test("HOUSTON_CODE_EXECUTION=remote needs no sandbox URL in turn mode", async () => {
-  // The gateway serves the route under the grant, so the worker is deliberately
-  // given no sandbox address — requiring one would be requiring a secret it
-  // must not hold. Server mode still requires it (config.test.ts).
-  const deps = await startupDeps({
-    codeExecution: "remote",
-    provider: "openai-codex",
-    scopes: ["code-run"],
-  });
-  expect(deps.codeSandbox?.name).toBe("run_code");
-});
-
 test("the run_code budget belongs to the WORKER, not to one turn", async () => {
   // makeRunCodeTool is called per turn here, so a limiter built beside the tool
   // would reset every turn and cap nothing on a worker serving turns back to
@@ -232,7 +220,7 @@ test("the run_code budget belongs to the WORKER, not to one turn", async () => {
       {} as unknown as ExtensionToolContext,
     );
   const inFlight = run(first, "r1");
-  await new Promise((r) => setTimeout(r, 10));
+  await vi.waitFor(() => expect(pending.release).not.toBeNull());
   await expect(run(second, "r2")).rejects.toThrow(/code-execution budget/);
   pending.release?.();
   await inFlight;

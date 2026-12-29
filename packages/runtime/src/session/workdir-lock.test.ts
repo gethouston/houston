@@ -12,8 +12,6 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 test("second acquire waits until the first holder releases", async () => {
   const order: string[] = [];
   let release: () => void = () => {};
@@ -30,7 +28,7 @@ test("second acquire waits until the first holder releases", async () => {
     order.push("second");
   });
 
-  await sleep(20);
+  await new Promise<void>((resolve) => setImmediate(resolve));
   expect(order).toEqual(["first-start"]); // second must not have run yet
 
   release();
@@ -77,7 +75,7 @@ test("equivalent paths canonicalize to the same lock", async () => {
     order.push("second");
   });
 
-  await sleep(20);
+  await new Promise<void>((resolve) => setImmediate(resolve));
   expect(order).toEqual(["first"]);
   release();
   await Promise.all([first, second]);

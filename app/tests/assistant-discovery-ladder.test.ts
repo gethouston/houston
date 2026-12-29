@@ -69,7 +69,7 @@ describe("runDiscoveryLadder", () => {
       },
       signal: cancel.signal,
     });
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise<void>((resolve) => setImmediate(resolve));
     cancel.abort();
 
     await assert.rejects(run);

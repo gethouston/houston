@@ -71,6 +71,9 @@ test("checkSandboxToken: exact match passes, anything else fails", () => {
   expect(checkSandboxToken("s3cret-longer", "s3cret")).toBe(false);
   expect(checkSandboxToken(undefined, "s3cret")).toBe(false);
   expect(checkSandboxToken(["s3cret"], "s3cret")).toBe(false); // repeated header
+  // Authorization belongs to Cloud Run IAM; if a caller mistakenly sends
+  // "Bearer <token>" in X-Sandbox-Token it must fail loudly, not half-work.
+  expect(checkSandboxToken("Bearer s3cret", "s3cret")).toBe(false);
 });
 
 test("an empty token refuses unless the local-dev override is explicit", () => {
@@ -93,10 +96,4 @@ test("a configured token ignores the override entirely", () => {
   expect(sandboxRequestAuthorized("s3cret", gate)).toBe(true);
   expect(sandboxRequestAuthorized("wrong", gate)).toBe(false);
   expect(sandboxRequestAuthorized(undefined, gate)).toBe(false);
-});
-
-test("checkSandboxToken: a Bearer-prefixed value does NOT match (token rides X-Sandbox-Token raw)", () => {
-  // Authorization belongs to Cloud Run IAM; if a caller mistakenly sends
-  // "Bearer <token>" in X-Sandbox-Token it must fail loudly, not half-work.
-  expect(checkSandboxToken("Bearer s3cret", "s3cret")).toBe(false);
 });

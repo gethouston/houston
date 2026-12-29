@@ -155,15 +155,6 @@ describe("resolveEffectiveProvider — frozen once a conversation has messages",
     );
   });
 
-  it("a fresh (message-less) composer still auth-switches off a logged-out preference", () => {
-    // Same inputs as the freeze case but with no messages → initial selection,
-    // so picking the connected provider is correct here.
-    strictEqual(
-      resolveEffectiveProvider(null, null, "openai", ["openrouter"], false),
-      "openrouter",
-    );
-  });
-
   it("still honors an explicit provider with messages (explicit wins over the freeze)", () => {
     strictEqual(
       resolveEffectiveProvider(

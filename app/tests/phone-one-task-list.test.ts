@@ -17,18 +17,4 @@ describe("the phone's one task list", () => {
       ),
     );
   });
-
-  it("opens every task, archived ones included, as the pushed chat", () => {
-    const screen = readFileSync(
-      src("agents-home/agent-missions-screen.tsx"),
-      "utf8",
-    );
-    ok(!screen.includes("openAgentBoard"));
-    ok(screen.includes("useDrillInMissionTarget(agent, conversations)"));
-    const chat = readFileSync(
-      src("mission-chat/mission-chat-screen.tsx"),
-      "utf8",
-    );
-    ok(chat.includes("<ArchivedMissionChat"));
-  });
 });

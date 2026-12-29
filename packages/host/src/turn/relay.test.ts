@@ -135,8 +135,12 @@ test("an upstream that dies mid-turn synthesizes an error at watermark+1 (client
   const seen: SequencedFrame[] = [];
   relay.subscribe("a1/c1", (e) => seen.push(e));
   await relay.start("a1", "a1/c1", async (publish) => {
-    await publish({ type: "user", data: { content: "hi", ts: 1 } }); // 1
-    await publish({ type: "text", data: "partial…" }); // 2
+    await publish({
+      type: "user",
+      data: { content: "hi", ts: 1 },
+      turnId: "t-dead",
+    }); // 1
+    await publish({ type: "text", data: "partial…", turnId: "t-dead" }); // 2
     // resolves with the conversation still marked running — no done/error frame
   });
   await drainTick();
@@ -146,6 +150,7 @@ test("an upstream that dies mid-turn synthesizes an error at watermark+1 (client
     type: "error",
     data: { message: "The turn ended unexpectedly" },
     seq: 3,
+    turnId: "t-dead",
   });
   expect((await relay.snapshot("a1/c1")).running).toBe(false);
 });
@@ -208,29 +213,6 @@ test("turnId rides the relay: pumped frames, the snapshot, and the sync read-out
   expect((await relay.snapshot("a1/c1")).turnId).toBeUndefined();
   finish();
   await drainTick();
-});
-
-test("the pump-death error carries the turnId of the turn it terminates", async () => {
-  const relay = new TurnRelay();
-  const seen: SequencedFrame[] = [];
-  relay.subscribe("a1/c1", (e) => seen.push(e));
-  await relay.start("a1", "a1/c1", async (publish) => {
-    await publish({
-      type: "user",
-      data: { content: "hi", ts: 1 },
-      turnId: "t-dead",
-    });
-    // resolves still running — no terminal frame
-  });
-  await drainTick();
-  await drainTick();
-  const last = seen[seen.length - 1];
-  expect(last).toEqual({
-    type: "error",
-    data: { message: "The turn ended unexpectedly" },
-    seq: 2,
-    turnId: "t-dead",
-  });
 });
 
 test("seq continues across turns — even when the next turn runs on another replica", async () => {

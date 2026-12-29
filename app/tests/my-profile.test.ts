@@ -1,4 +1,4 @@
-import { deepStrictEqual, strictEqual } from "node:assert";
+import { strictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import {
   avatarUrlFromProfiles,
@@ -107,18 +107,6 @@ describe("resolveMyProfile — name precedence", () => {
         profile: { userId: "u1", name: null, avatarUrl: "https://cdn/up.png" },
       }).name,
       "OAuth Name",
-    );
-  });
-
-  it("carries the userId straight through", () => {
-    deepStrictEqual(
-      resolveMyProfile({
-        userId: "u1",
-        email: "a@b.co",
-        metadata: {},
-        profile: null,
-      }).userId,
-      "u1",
     );
   });
 });

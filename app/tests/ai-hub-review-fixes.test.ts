@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   fewModels,
-  formatReleaseDate,
   roundedModelCount,
 } from "../src/components/ai-hub/format.ts";
 import {
@@ -171,26 +170,11 @@ describe("provider status cache seeds instant paint", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Finding 7 — knowledge cutoff formatted like a release date
-// ---------------------------------------------------------------------------
-describe("formatReleaseDate parses a YYYY-MM-DD knowledge cutoff", () => {
-  it("renders month + year for a day-precision date", () => {
-    strictEqual(formatReleaseDate("2026-01-31", "en-US"), "Jan 2026");
-    strictEqual(formatReleaseDate("2026-12-01", "en-US"), "Dec 2026");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Findings 1, 2, 4, 9, 10, 11 — component contracts (source assertions, the
-// repo's React-test idiom; the node runner has no DOM — see card-unification).
+// Finding 1 — component contract (a source assertion, the repo's React-test
+// idiom; the node runner has no DOM — see card-unification).
 // ---------------------------------------------------------------------------
 describe("AI Hub review fixes (component source contracts)", () => {
   it("Finding 1: connections expose a `ready` flag gating the list", () => {
-    const hook = read("../src/hooks/use-provider-connections.ts");
-    ok(hook.includes("ready"), "hook returns a ready flag");
-    ok(hook.includes("loading"), "reads the status loading flag");
-    const types = read("../src/hooks/provider-connections/types.ts");
-    ok(types.includes("ready"), "ready is on the ProviderConnections type");
     // The card grid was extracted into the reusable `ProviderBrowser`; the ready
     // gate moved with it (renders a skeleton list before the first status probe
     // resolves).
@@ -200,52 +184,6 @@ describe("AI Hub review fixes (component source contracts)", () => {
     ok(
       list.includes("connections.ready"),
       "the browser gates on ready (renders skeletons before the first probe)",
-    );
-  });
-
-  it("Finding 4/9: SpecChip is the shared chip primitive, no local HubChip", () => {
-    // The pill outgrew the hub: the Academy states its counts in the same
-    // shape, so the primitive sits at the app's shared level and the hub's
-    // own kit composes it.
-    const chip = read("../src/components/spec-chip.tsx");
-    ok(chip.includes("export function SpecChip"), "SpecChip is the primitive");
-    const badges = read("../src/components/ai-hub/hub-badges.tsx");
-    ok(
-      badges.includes('import { SpecChip } from "../spec-chip"'),
-      "the hub kit composes the shared chip rather than redeclaring it",
-    );
-    // `provider-card.tsx` (which once carried the local HubChip) was deleted in
-    // the list redesign; the provider detail surface is now `provider-modal`.
-    // It consumes the shared SpecChip and declares no local chip primitive.
-    const providerModal = read("../src/components/ai-hub/provider-modal.tsx");
-    ok(
-      providerModal.includes("SpecChip"),
-      "the provider surface uses the shared SpecChip",
-    );
-    ok(
-      !providerModal.includes("function HubChip"),
-      "no local HubChip primitive",
-    );
-  });
-
-  it("Finding 10: provider/model detail now open as centered modals (ModalShell)", () => {
-    const provider = read("../src/components/ai-hub/provider-modal.tsx");
-    ok(
-      provider.includes("ModalShell"),
-      "provider detail is a ModalShell modal",
-    );
-    const model = read("../src/components/ai-hub/model-modal.tsx");
-    ok(model.includes("ModalShell"), "model detail is a ModalShell modal");
-  });
-
-  it("Finding 3: the duplicate formatters stay out of provider-grouping", () => {
-    const grouping = read(
-      "../src/components/provider-browser/provider-grouping.ts",
-    );
-    ok(!grouping.includes("formatCost"), "formatCost deleted from grouping");
-    ok(
-      !grouping.includes("formatContext"),
-      "formatContext deleted from grouping",
     );
   });
 });

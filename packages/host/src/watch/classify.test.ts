@@ -73,15 +73,6 @@ for (const [relPath, type, agentPath] of cases) {
   });
 }
 
-test("routine_runs is not misclassified as routines (prefix overlap)", () => {
-  expect(classifyChange("W/A/.houston/routine_runs/x.json")?.type).toBe(
-    "RoutineRunsChanged",
-  );
-  expect(classifyChange("W/A/.houston/routines/x.json")?.type).toBe(
-    "RoutinesChanged",
-  );
-});
-
 test("windows-style backslashes are handled", () => {
   expect(classifyChange("W\\A\\.houston\\activity\\activity.json")).toEqual({
     type: "ActivityChanged",

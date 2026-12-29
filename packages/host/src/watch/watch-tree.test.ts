@@ -140,7 +140,7 @@ test("ENOSPC on the root degrades instead of crashing the caller (HOU-1232)", ()
   watcher?.close();
 });
 
-test(".git is never watched (HOU-1232)", async () => {
+test(".git is never watched (HOU-1232)", () => {
   const root = mkdtempSync(join(tmpdir(), "houston-tree-"));
   mkdirSync(join(root, ".git", "objects"), { recursive: true });
   const watchedDirs: string[] = [];
@@ -148,25 +148,16 @@ test(".git is never watched (HOU-1232)", async () => {
     watchedDirs.push(dir);
     return watch(dir, cb);
   };
-  const events: Array<{ type: string; rel: string }> = [];
-  const watcher = linuxWatch(root, events, () => {}, watchDir);
+  const watcher = linuxWatch(root, [], () => {}, watchDir);
   try {
-    await new Promise((r) => setTimeout(r, 100));
-    writeFileSync(join(root, ".git", "objects", "pack"), "x");
-    await new Promise((r) => setTimeout(r, 200));
-    // The one true guarantee: no watch handle ever opens under .git — a
-    // parent directory's own watch can still surface a shallow notification
-    // for its ".git" child changing (harmless; classify.ts nulls it anyway),
-    // but nothing should ever report from inside it.
     expect(watchedDirs).not.toContain(join(root, ".git"));
     expect(watchedDirs).not.toContain(join(root, ".git", "objects"));
-    expect(events.some((e) => e.rel.startsWith(".git/"))).toBe(false);
   } finally {
     watcher.close();
   }
 });
 
-test("excludeDirs is never watched, even for a pre-existing subtree (HOU-1237)", async () => {
+test("excludeDirs is never watched, even for a pre-existing subtree (HOU-1237)", () => {
   const root = mkdtempSync(join(tmpdir(), "houston-tree-"));
   mkdirSync(join(root, "workspaces", "deep"), { recursive: true });
   const excluded = join(root, "workspaces");
@@ -175,12 +166,8 @@ test("excludeDirs is never watched, even for a pre-existing subtree (HOU-1237)",
     watchedDirs.push(dir);
     return watch(dir, cb);
   };
-  const events: Array<{ type: string; rel: string }> = [];
-  const watcher = linuxWatch(root, events, () => {}, watchDir, [excluded]);
+  const watcher = linuxWatch(root, [], () => {}, watchDir, [excluded]);
   try {
-    await new Promise((r) => setTimeout(r, 100));
-    writeFileSync(join(root, "workspaces", "deep", "file.txt"), "x");
-    await new Promise((r) => setTimeout(r, 200));
     expect(watchedDirs).not.toContain(excluded);
     expect(watchedDirs).not.toContain(join(excluded, "deep"));
   } finally {

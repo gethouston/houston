@@ -108,9 +108,6 @@ describe("resolveActivityOverride (Mission Control send-path override drop fix)"
       resolveActivityOverride("activity-missing", [opus47Activity]),
       {},
     );
-  });
-
-  it("returns an empty object when the activities list is undefined", () => {
     deepStrictEqual(
       resolveActivityOverride("activity-anything", undefined),
       {},
@@ -218,9 +215,6 @@ describe("resolveFollowUpOverrides (no pod read before the bubble)", () => {
         modeOverride: "plan",
       },
     );
-  });
-
-  it("falls back to the composer's pick when the row is not in the cache", () => {
     deepStrictEqual(
       resolveFollowUpOverrides("activity-missing", [opus47Activity], composer),
       {

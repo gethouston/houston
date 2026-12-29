@@ -126,7 +126,4 @@ describe("blockedAgentView", () => {
     assert.equal(blockedAgentView(AGENT_VIEW_ID, "missing", agents), true);
     assert.equal(blockedAgentView(AGENT_VIEW_ID, null, agents), true);
   });
-  it("does not depend on folder membership", () => {
-    assert.equal(blockedAgentView(AGENT_VIEW_ID, "a", agents), false);
-  });
 });

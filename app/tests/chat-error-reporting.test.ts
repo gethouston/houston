@@ -59,7 +59,7 @@ test("a rejection never escapes as an unhandled one", async () => {
   process.on("unhandledRejection", onUnhandled);
   try {
     reportRejection(Promise.reject(new Error("x")), "chat.x", report);
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise<void>((resolve) => setImmediate(resolve));
   } finally {
     process.off("unhandledRejection", onUnhandled);
   }

@@ -38,6 +38,13 @@ describe("isAssistantUnavailableError", () => {
       body: { error: "no agent tree", code: ASSISTANT_UNAVAILABLE },
     });
     assert.equal(isAssistantUnavailableError(err), true);
+    assert.equal(
+      isAssistantUnavailableError({
+        status: 503,
+        body: { error: "engine unavailable", detail: "agent is waking" },
+      }),
+      true,
+    );
   });
 
   it("matches whatever the engine adapter's nested body shape carries", () => {
@@ -262,22 +269,6 @@ describe("assistant discovery retry policy", () => {
       assistantDiscoveryRetryDelayMs(0, { status: 503, retryAfterMs: 600_000 }),
       ASSISTANT_RETRY_MAX_DELAY_MS,
     );
-  });
-});
-
-describe("isAssistantUnavailableError stays the reporting-silence predicate", () => {
-  it("silences absence AND a waking pod, never a real failure", () => {
-    assert.equal(isAssistantUnavailableError({ status: 501 }), true);
-    assert.equal(isAssistantUnavailableError({ status: 503 }), true);
-    assert.equal(
-      isAssistantUnavailableError({
-        status: 503,
-        body: { error: "engine unavailable", detail: "agent is waking" },
-      }),
-      true,
-    );
-    assert.equal(isAssistantUnavailableError({ status: 404 }), true);
-    assert.equal(isAssistantUnavailableError({ status: 500 }), false);
   });
 });
 

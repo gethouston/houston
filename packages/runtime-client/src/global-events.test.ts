@@ -8,7 +8,7 @@ import { WAKE_SETTLE_MS } from "./global-events-contract";
  * The global-events loop against a REAL local SSE server: each test scripts the
  * server per connection (frames, drops, refusals) and asserts what the caller
  * observes (parsed frames, reconnect count, the auth/query each attempt carried,
- * and which hooks fired). Mirrors `resume.test.ts`'s harness.
+ * and which hooks fired).
  */
 
 type Conn = {

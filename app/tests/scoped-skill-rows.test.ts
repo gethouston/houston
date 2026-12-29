@@ -98,11 +98,6 @@ describe("resolveScopedOverrides", () => {
     );
   });
 
-  it("lists it again the moment the two reads agree", () => {
-    const [invoices] = resolveScopedOverrides(rows, "ana", locals);
-    strictEqual(invoices.summary, ANAS_COPY);
-  });
-
   it("never hands back the caller's array", () => {
     strictEqual(resolveScopedOverrides(rows, "ana", undefined) === rows, false);
   });

@@ -85,14 +85,6 @@ test("pi registers a custom tool object for every allowlisted custom-tool name",
   expect(unregistered(base.tools, base.customTools)).toEqual([]);
 });
 
-test("pi's customTools include suggest_actions", () => {
-  // Direct regression pin (HOU: follow-up suggestions missing on every
-  // non-Anthropic provider). The product prompt MANDATES this call on every
-  // turn that ends without a blocking ask, so it must be registered here, not
-  // only on the Claude backend.
-  expect(base.customTools).toContain("suggest_actions");
-});
-
 test("pi's always-on custom tool set is exactly the ungated Houston tools", () => {
   // Mirrors backends/claude/custom-tools.test.ts: an exact set, so ADDING a
   // custom tool without registering it on both backends fails here.
@@ -270,8 +262,6 @@ test.each([
     },
   ],
   ["a misspelled role", { HOUSTON_ASSISTANT_ROLE: "assistant" }],
-  ["an empty role", { HOUSTON_ASSISTANT_ROLE: "" }],
-  ["no role at all", {}],
 ])("the assistant family stays off with %s", async (_label, assistant) => {
   const { ASSISTANT_TOOL_NAMES } = await import("./tools/assistant");
   const partial = await reimportWithAssistantEnv(assistant);

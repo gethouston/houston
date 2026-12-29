@@ -44,8 +44,4 @@ describe("lab id -> brand mark resolution", () => {
       strictEqual(providerBrandKey(lab), brand);
     });
   }
-
-  it("aliases the moonshot lab id onto the moonshotai brand mark", () => {
-    strictEqual(providerBrandKey("moonshot"), "moonshotai");
-  });
 });

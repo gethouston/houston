@@ -118,8 +118,4 @@ describe("collectTaughtByIds", () => {
     ];
     deepStrictEqual(collectTaughtByIds(rows), ["u1", "u2"]);
   });
-
-  it("is empty for a set with no provenance", () => {
-    deepStrictEqual(collectTaughtByIds([{}, {}]), []);
-  });
 });

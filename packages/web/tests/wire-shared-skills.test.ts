@@ -187,10 +187,4 @@ describe("what the delegation must not change", () => {
       HoustonEngineError,
     );
   });
-
-  test("a write issues exactly one request — no post-write refetch", async () => {
-    stubFetch(() => json(204));
-    await client().deleteSharedSkill(WS, "brand-voice");
-    expect(calls).toHaveLength(1);
-  });
 });

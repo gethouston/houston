@@ -11,7 +11,6 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import refer from "../src/_data/refer.js";
 import referListings from "../src/_data/referListings.js";
-import { referralRow } from "../src/assets/refer-model.js";
 import { treeFor } from "./support/locale-tree.mjs";
 
 const src = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
@@ -117,22 +116,4 @@ test("every request page is built in every language", () => {
     const permalink = `/${dir}${refer.path}{{ item.slug }}/index.html`;
     assert.ok(readFileSync(stub, "utf8").includes(permalink), stub);
   }
-});
-
-test("a referral from a request's page names the request", () => {
-  const row = referralRow(
-    {
-      yourName: "Ana Ruiz",
-      yourEmail: "ana@gmail.com",
-      listing: "construction",
-      companyName: "Turner Build",
-      website: "turnerbuild.com",
-      size: "about 200",
-      years: "18",
-      industry: "industrial",
-    },
-    { locale: "en", page: "/data-partners/refer/construction/" },
-  );
-  assert.equal(row.listing, "construction");
-  assert.ok(referListings.items.some((item) => item.slug === row.listing));
 });

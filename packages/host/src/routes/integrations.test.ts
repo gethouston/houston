@@ -208,30 +208,18 @@ test("the frontend keeps the gateway session fresh via PUT /v1/integrations/sess
 });
 
 test("no session sink (cloud) → PUT session is a no-op", async () => {
-  const { base, stop } = await setup();
-  try {
-    const res = await fetch(`${base}/v1/integrations/session`, {
-      method: "PUT",
-      headers: auth,
-      body: JSON.stringify({ token: "jwt" }),
-    });
-    expect(res.status).toBe(200);
-  } finally {
-    stop();
-  }
-});
-
-test("no integrations configured → PUT session is still a no-op", async () => {
-  const { base, stop } = await setup({ withIntegrations: false });
-  try {
-    const res = await fetch(`${base}/v1/integrations/session`, {
-      method: "PUT",
-      headers: auth,
-      body: JSON.stringify({ token: "jwt" }),
-    });
-    expect(res.status).toBe(200);
-  } finally {
-    stop();
+  for (const withIntegrations of [true, false]) {
+    const { base, stop } = await setup({ withIntegrations });
+    try {
+      const res = await fetch(`${base}/v1/integrations/session`, {
+        method: "PUT",
+        headers: auth,
+        body: JSON.stringify({ token: "jwt" }),
+      });
+      expect(res.status).toBe(200);
+    } finally {
+      stop();
+    }
   }
 });
 

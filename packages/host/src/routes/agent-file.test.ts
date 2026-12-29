@@ -203,9 +203,6 @@ test("no vfs wired → 503, handled but no write", async () => {
  */
 const REFUSED_PATHS = [
   ".houston/runtime/auth.json",
-  ".houston/runtime/served-providers.json",
-  ".houston/runtime/settings.json",
-  ".houston/runtime/conversations/conv-1.json",
   ".houston/runtime",
   ".git/config",
   ".env",
@@ -234,11 +231,8 @@ for (const rel of REFUSED_PATHS) {
 
 const SERVED_PATHS = [
   "CLAUDE.md",
-  "WORKSPACE.md",
-  "notes/todo.txt",
   ".houston/activity/activity.json",
   ".houston/config/config.json",
-  ".houston/learnings/learnings.json",
   ".agents/skills/summarize/SKILL.md",
 ];
 

@@ -44,14 +44,6 @@ describe("agentSettingsSections", () => {
     ]);
   });
 
-  it("keeps Settings first, for the managers who are the page's only audience", () => {
-    // The page's one door is the agent's own Settings section, drawn for its
-    // managers alone, so it leads the rail and there is no per-caller gate
-    // left in this list.
-    strictEqual(agentSettingsSections(TEAMS).at(0), "manage");
-    strictEqual(agentSettingsSections(null).at(0), "manage");
-  });
-
   it("keeps only People on legacy multiplayer", () => {
     deepStrictEqual(agentAccessSections(LEGACY_MULTIPLAYER), ["people"]);
     deepStrictEqual(agentAccessSections(null), []);

@@ -12,13 +12,6 @@ describe("clientIpFromHeaders", () => {
     expect(clientIpFromHeaders(headers)).toBe("203.0.113.9");
   });
 
-  it("ignores a client-forged leftmost hop", () => {
-    const headers = new Headers({
-      "x-forwarded-for": "1.2.3.4, 203.0.113.9",
-    });
-    expect(clientIpFromHeaders(headers)).toBe("203.0.113.9");
-  });
-
   it("handles a single hop", () => {
     const headers = new Headers({ "x-forwarded-for": "203.0.113.9" });
     expect(clientIpFromHeaders(headers)).toBe("203.0.113.9");

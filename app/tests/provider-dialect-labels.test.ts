@@ -9,13 +9,11 @@ import {
 import { providerBrandKey } from "../src/components/shell/provider-logo-map.ts";
 import { providerModelLabel } from "../src/lib/model-labels.ts";
 import {
-  PROVIDER_OVERRIDES,
   toCanonicalProviderId,
   toDisplayProviderId,
 } from "../src/lib/provider-overrides.ts";
 import {
   getDefaultModel,
-  getProvider,
   hydrateProviderCatalog,
   PROVIDERS,
   providerName,
@@ -37,10 +35,6 @@ describe("the label path aliases the provider dialect, like the icon path", () =
   it("names the canonical Codex id the way the picker does", () => {
     strictEqual(providerName("openai-codex"), providerName("openai"));
     strictEqual(providerName("openai-codex"), "OpenAI");
-  });
-
-  it("finds the catalog entry for a canonical id", () => {
-    strictEqual(getProvider("openai-codex")?.id, "openai");
   });
 
   it("names the pair for a canonical id (routine rows, picker trigger)", () => {
@@ -127,15 +121,6 @@ describe("getDefaultModel never crosses providers", () => {
  * configs. One table owns it now.
  */
 describe("the app catalog reads its defaults from the domain table", () => {
-  it("has no default of its own to drift", () => {
-    for (const [id, override] of Object.entries(PROVIDER_OVERRIDES)) {
-      ok(
-        !("defaultModel" in override),
-        `PROVIDER_OVERRIDES["${id}"] restates a default the domain table owns`,
-      );
-    }
-  });
-
   it("serves the domain default for every seeded provider", () => {
     for (const provider of PROVIDERS) {
       const expected = DEFAULT_MODEL[toCanonicalProviderId(provider.id)];

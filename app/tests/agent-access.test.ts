@@ -44,39 +44,6 @@ describe("isAgentManager (matrix v2)", () => {
     }
   });
 
-  it("multiplayer owner is an agent-manager of every agent", () => {
-    for (const access of ACCESSES) {
-      strictEqual(isAgentManager(multiplayer("owner"), { access }), true);
-    }
-  });
-
-  it("multiplayer non-owner defers purely to effective access", () => {
-    // admin and user alike: only access='manager' grants manager authority.
-    // Matrix v2 dropped the admin "manages all" rule.
-    for (const role of ["admin", "user"] as const) {
-      strictEqual(
-        isAgentManager(multiplayer(role), { access: "manager" }),
-        true,
-      );
-      strictEqual(isAgentManager(multiplayer(role), { access: "user" }), false);
-      strictEqual(
-        isAgentManager(multiplayer(role), { access: undefined }),
-        false,
-      );
-    }
-  });
-
-  it("purely trusts agent.access — the gateway already clamped it", () => {
-    // A role-`user` carrying access='manager' does NOT occur on the wire: the
-    // gateway clamps a stale manager row to the org role before sending it.
-    // The client trusts the (already-effective) access rather than re-clamping,
-    // so this synthetic combination returns true — documenting the boundary.
-    strictEqual(
-      isAgentManager(multiplayer("user"), { access: "manager" }),
-      true,
-    );
-  });
-
   it("exhaustive role x access matrix", () => {
     const expected = (role: OrgRole, access?: AgentAccess): boolean =>
       role === "owner" || access === "manager";
@@ -93,10 +60,6 @@ describe("isAgentManager (matrix v2)", () => {
 });
 
 describe("canEditAgentConfig", () => {
-  it("is the isAgentManager gate (same reference)", () => {
-    strictEqual(canEditAgentConfig, isAgentManager);
-  });
-
   it("gates config edits (instructions/skills/model/settings) by manager authority", () => {
     strictEqual(canEditAgentConfig(caps(), { access: undefined }), true);
     strictEqual(

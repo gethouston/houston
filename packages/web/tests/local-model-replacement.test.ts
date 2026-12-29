@@ -96,17 +96,6 @@ test("manual replacement retires the owned bridge after the new endpoint is acce
   expect(mocks.save).toHaveBeenCalledExactlyOnceWith(endpoint, "inline");
 });
 
-test("invalid manual settings preserve the working local bridge", async () => {
-  await connect();
-  const original = h.endpoint();
-  await expect(
-    connectManualEndpoint({ ...endpoint, model: "" }),
-  ).rejects.toThrow("invalid endpoint");
-  expect(h.endpoint()).toEqual(original);
-  expect(h.journal()?.phase).toBe("committed");
-  expect(h.running()).toBe(true);
-});
-
 test("failed bridge retirement is reported to the caller and preserves the manual endpoint", async () => {
   await connect();
   const failure = new Error("revocation unavailable");

@@ -92,7 +92,7 @@ test("a two-person mission shows both faces, no overflow chip", async ({
   await expect(overflowChip(page, "Plan a trip to Tokyo")).toHaveCount(0);
 });
 
-test("a seven-person mission caps at five faces and shows a +2 chip", async ({
+test("the +N chip expands to every contributor, none unreachable", async ({
   page,
   request,
 }) => {
@@ -106,17 +106,7 @@ test("a seven-person mission caps at five faces and shows a +2 chip", async ({
   const chip = overflowChip(page, "Draft the launch email");
   await expect(chip).toBeVisible();
   await expect(chip).toHaveText("+2");
-});
-
-test("the +N chip expands to every contributor, none unreachable", async ({
-  page,
-  request,
-}) => {
-  await armTeams(request);
-  await openTeamBoard(page);
-  await expect(page.getByText("Draft the launch email")).toBeVisible();
-
-  await overflowChip(page, "Draft the launch email").click();
+  await chip.click();
 
   // All seven, including the two hidden behind the chip.
   for (const name of [

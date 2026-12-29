@@ -1,5 +1,6 @@
-import { FAKE_HOST_URL } from "@houston/fake-host";
+import { FAKE_HOST_URL, SEED_AGENT_ID } from "@houston/fake-host";
 import { expect, test } from "./support/fixtures";
+import { missionCard } from "./support/team-nav";
 
 /**
  * Event-bus handler health: firing every common global event type must not
@@ -23,8 +24,14 @@ test("global events do not make any bus handler throw", async ({
   });
   page.on("pageerror", (err) => errors.push(`pageerror: ${err.stack ?? err}`));
 
-  await page.goto("/");
-  await page.waitForTimeout(1500);
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/v1/events" && response.ok(),
+    ),
+    page.goto("/"),
+  ]);
+  await expect(missionCard(page, "Plan a trip to Tokyo")).toBeVisible();
 
   for (const type of [
     "FilesChanged",
@@ -38,12 +45,22 @@ test("global events do not make any bus handler throw", async ({
     "WorkspacesChanged",
     "CustomIntegrationsChanged",
   ]) {
-    await request.post(`${FAKE_HOST_URL}/__test__/emit`, {
+    const emitted = await request.post(`${FAKE_HOST_URL}/__test__/emit`, {
       data: { type, agentPath: "Personal/Seed Agent" },
     });
-    await page.waitForTimeout(200);
+    expect(emitted.ok()).toBe(true);
   }
-  await page.waitForTimeout(1000);
+
+  // This write emits the last ActivityChanged on the same ordered stream.
+  const marker = "Event delivery marker";
+  const written = await request.post(
+    `${FAKE_HOST_URL}/agents/${SEED_AGENT_ID}/activities`,
+    {
+      data: { id: "event-delivery-marker", title: marker, status: "needs_you" },
+    },
+  );
+  expect(written.ok()).toBe(true);
+  await expect(missionCard(page, marker)).toBeVisible();
 
   const thrown = errors.filter((e) => /handler threw/i.test(e));
   for (const e of thrown) console.log("CAPTURED:", e);

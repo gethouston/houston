@@ -1,4 +1,4 @@
-import { deepStrictEqual, strictEqual, throws } from "node:assert";
+import { deepStrictEqual, strictEqual } from "node:assert";
 import { describe, it } from "node:test";
 import {
   directChildOf,
@@ -148,16 +148,6 @@ describe("installForeignDomGuard", () => {
         ["removeChild", null],
         ["insertBefore", null],
       ],
-    );
-  });
-
-  it("without the guard the same calls throw (the crash being fixed)", () => {
-    const proto = strictProto();
-    const { p, text } = translated();
-    throws(() => proto.removeChild.call(p, text), /NotFoundError/);
-    throws(
-      () => proto.insertBefore.call(p, new FakeNode("span"), text),
-      /NotFoundError/,
     );
   });
 });

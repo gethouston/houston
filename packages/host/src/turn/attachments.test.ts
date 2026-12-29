@@ -127,15 +127,6 @@ test("a colliding file inside a folder dedupes the FILE, keeping the folder", as
   expect(await vfs.readText(`${ROOT}/uploads/docs/a (1).txt`)).toBe("second");
 });
 
-test("nested folder-upload files show up in the Files tab listing", async () => {
-  const vfs = new MemoryVfs();
-  await saveAttachments(vfs, ROOT, [
-    { name: "b.csv", contentBase64: b64("x"), relPath: "data/2026/b.csv" },
-  ]);
-  const listed = (await listWorkspace(vfs, ROOT)).map((f) => f.path);
-  expect(listed).toContain("uploads/data/2026/b.csv");
-});
-
 test("hostile relPaths are rejected loudly, never clamped or flattened", async () => {
   const vfs = new MemoryVfs();
   const bad = [

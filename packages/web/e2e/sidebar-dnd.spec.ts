@@ -72,6 +72,14 @@ async function addAgent(page: Page, name: string) {
  */
 async function dragOnto(page: Page, source: Locator, target: Locator, dx = 0) {
   await source.hover({ trial: true });
+  const sourceName = await source
+    .getByRole("button")
+    .first()
+    .getAttribute("title");
+  const targetName = await target
+    .getByRole("button")
+    .first()
+    .getAttribute("title");
   const start = await source.boundingBox();
   if (!start) throw new Error("drag source is not visible");
   const x = start.x + start.width / 2;
@@ -83,7 +91,14 @@ async function dragOnto(page: Page, source: Locator, target: Locator, dx = 0) {
   await page.mouse.move(x, end.y + end.height / 2, { steps: 8 });
   if (dx !== 0)
     await page.mouse.move(x + dx, end.y + end.height / 2, { steps: 4 });
-  await page.waitForTimeout(120);
+  const ghost = page.locator("[data-sidebar-row].opacity-40");
+  await expect(ghost).toBeVisible();
+  // The live region names the projected slot even when row heights differ.
+  await expect(
+    page.getByRole("status").filter({
+      hasText: `${sourceName} over ${targetName}.`,
+    }),
+  ).toBeVisible();
   await page.mouse.up();
 }
 

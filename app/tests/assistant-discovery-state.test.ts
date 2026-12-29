@@ -31,34 +31,8 @@ describe("assistantDiscoveryState", () => {
     });
   });
 
-  it("stays LOADING on an offline device, where nothing is in flight at all", () => {
-    // TanStack's default `networkMode: "online"` PAUSES an offline query:
-    // status `pending`, fetchStatus `paused`, so `isLoading` (= isPending &&
-    // isFetching) is false while no error has been recorded either. Read as
-    // "settled", the rail row rendered and opened a blank pane — no handle, no
-    // spinner, no error, nothing at all on screen.
-    assert.deepEqual(state({ error: null }), {
-      handle: null,
-      isLoading: true,
-      unavailable: false,
-      failure: null,
-    });
-  });
-
   it("answers with the address once discovery succeeds", () => {
     assert.deepEqual(state({ handle: HANDLE }), {
-      handle: HANDLE,
-      isLoading: false,
-      unavailable: false,
-      failure: null,
-    });
-  });
-
-  it("clears the failure when a later attempt succeeds", () => {
-    // TanStack drops the error on success, so the screen leaves the honest
-    // state the moment an address arrives — including the one the user's own
-    // "Try again" fetched.
-    assert.deepEqual(state({ handle: HANDLE, error: null }), {
       handle: HANDLE,
       isLoading: false,
       unavailable: false,

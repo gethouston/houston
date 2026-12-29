@@ -70,7 +70,9 @@ test("the bar hides under a pushed chat and returns when it pops", async ({
   await page.goBack();
   await expect(page.getByTestId("mission-chat-screen")).toHaveCount(0);
   await expect(navBar(page)).toBeVisible();
+  // Still in the app, exactly where the push happened.
   await expect(screen(page)).toHaveAttribute("data-screen", "agents-home");
+  await expect(page.getByTestId("agent-missions-screen")).toBeVisible();
 });
 
 test("an employee's own screen lights AI Employees", async ({ page }) => {

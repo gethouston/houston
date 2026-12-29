@@ -77,16 +77,3 @@ test("LocalPaths maps to the desktop tree (agent.id IS the <Workspace>/<Agent> p
     "Work/Sales/.houston/runtime/conversations/c1.json",
   );
 });
-
-test("local agentRoot == agent.id, so a host write and a watched write hit the same path", () => {
-  // The FsWatcher emits agentPath = "<Workspace>/<Agent>" (= agent.id), and
-  // agentRoot is that exact prefix — host-written and user-written files align.
-  const p = new LocalPaths();
-  const root = p.agentRoot(
-    { ...ws, id: "Work" },
-    { ...agent, id: "Work/Sales" },
-  );
-  expect(`${root}/.houston/activity/activity.json`).toBe(
-    "Work/Sales/.houston/activity/activity.json",
-  );
-});

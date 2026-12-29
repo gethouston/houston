@@ -19,11 +19,11 @@ const report = (turnId: string): ModelCallReport => ({
 
 function harness(status: number | Error) {
   const sent: { url: string; init: RequestInit }[] = [];
-  const fetchImpl: typeof fetch = async (url, init) => {
+  const fetchImpl = vi.fn<typeof fetch>(async (url, init) => {
     sent.push({ url: String(url), init: init ?? {} });
     if (status instanceof Error) throw status;
     return new Response(null, { status });
-  };
+  });
   const warn = vi.fn();
   const error = vi.fn();
   const forward = createModelCallForwarder({
@@ -32,7 +32,7 @@ function harness(status: number | Error) {
     warn,
     error,
   });
-  return { sent, warn, error, forward };
+  return { sent, warn, error, forward, fetchImpl };
 }
 
 test("posts the report once per turn with the pod bearer", async () => {
@@ -51,12 +51,12 @@ test("posts the report once per turn with the pod bearer", async () => {
 });
 
 test("a gateway without the ingest (or refusing the token) warns once", async () => {
-  const { sent, forward, warn, error } = harness(404);
+  const { sent, forward, warn, error, fetchImpl } = harness(404);
   forward(report("t1"));
   forward(report("t2"));
   await vi.waitFor(() => expect(sent).toHaveLength(2));
   await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
-  await new Promise((r) => setTimeout(r, 10));
+  await Promise.all(fetchImpl.mock.results.map((result) => result.value));
   expect(warn).toHaveBeenCalledTimes(1);
   expect(error).not.toHaveBeenCalled();
 });
@@ -72,6 +72,8 @@ test("transient failures warn; a contract refusal errors once", async () => {
   refused.forward(report("t2"));
   await vi.waitFor(() => expect(refused.sent).toHaveLength(2));
   await vi.waitFor(() => expect(refused.error).toHaveBeenCalledTimes(1));
-  await new Promise((r) => setTimeout(r, 10));
+  await Promise.all(
+    refused.fetchImpl.mock.results.map((result) => result.value),
+  );
   expect(refused.error).toHaveBeenCalledTimes(1);
 });

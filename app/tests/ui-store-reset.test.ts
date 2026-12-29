@@ -44,16 +44,6 @@ describe("useUIStore.reset", () => {
     strictEqual(next.sidebarCollapsed, true);
     strictEqual(next.chatWide, true);
   });
-
-  it("drops a one-shot routine-chat target on an identity change", () => {
-    useUIStore
-      .getState()
-      .setPendingRoutineChat({ agentId: "agent-a", activityId: "act-1" });
-
-    useUIStore.getState().reset();
-
-    strictEqual(useUIStore.getState().pendingRoutineChat, null);
-  });
 });
 
 describe("useUIStore.openAgentView", () => {

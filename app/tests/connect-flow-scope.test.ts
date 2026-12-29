@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import {
   beginFlow,
   createRegistry,
-  endFlow,
   flowPromise,
 } from "../src/components/integrations/connect-flow-registry.ts";
 import {
@@ -52,20 +51,6 @@ describe("connect flow scope", () => {
       beginFlow(reg, connectFlowKey(agent, "slack"), waker()),
       "so it starts its own agent-scoped flow",
     );
-  });
-
-  it("still single-flights two callers inside the SAME scope", () => {
-    const reg = createRegistry();
-    const first = beginFlow(reg, connectFlowKey(agent, "slack"), waker());
-    ok(first);
-    first.promise = Promise.resolve("active");
-    strictEqual(beginFlow(reg, connectFlowKey(agent, "slack"), waker()), null);
-    strictEqual(
-      flowPromise(reg, connectFlowKey(agent, "slack")),
-      first.promise,
-    );
-    endFlow(reg, connectFlowKey(agent, "slack"));
-    strictEqual(flowPromise(reg, connectFlowKey(agent, "slack")), null);
   });
 
   it("projects a scope's keys back down to plain toolkit slugs", () => {

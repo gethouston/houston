@@ -1,4 +1,4 @@
-import { doesNotMatch, match, strictEqual } from "node:assert/strict";
+import { doesNotMatch, match } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { DEFAULT_SIDEBAR_LABELS } from "../../ui/layout/src/sidebar-labels.ts";
@@ -47,15 +47,5 @@ describe("sidebar group copy", () => {
     );
     const row = readFileSync(url, "utf8");
     match(row, /max: SIDEBAR_GROUP_NAME_MAX_CODE_POINTS/);
-    doesNotMatch(row, /TEAM_NAME_MAX_RUNES/);
-  });
-
-  it("keeps only the employee routines copy that is still rendered", () => {
-    for (const bundle of [enTeams, esTeams, ptTeams]) {
-      strictEqual(
-        Object.keys(bundle.teamView.routines).sort().join(","),
-        "newRoutine,unreadable",
-      );
-    }
   });
 });

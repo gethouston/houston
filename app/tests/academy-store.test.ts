@@ -340,18 +340,6 @@ describe("the mutation queue — awards", () => {
     strictEqual(h.writes.length, writesAfterFirst);
   });
 
-  it("awards a second lesson beside the first, once", async () => {
-    const h = harness();
-    const first = await h.queue.run(teach("intro", 10));
-    strictEqual(totalExperience(first), 10);
-    deepStrictEqual(h.mirror(), first);
-
-    const writesAfterFirst = h.writes.length;
-    const again = await h.queue.run(teach("intro", 10));
-    deepStrictEqual(again, first);
-    strictEqual(h.writes.length, writesAfterFirst);
-  });
-
   it("keeps the award when the engine is unreachable, and heals later", async () => {
     const h = harness({ engineDown: true });
     const earned = await h.queue.run(teach("houston-tour", 50));

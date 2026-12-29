@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { installGracefulShutdown } from "./shutdown";
 
 /**
@@ -54,16 +54,22 @@ test("a second signal is a no-op (no double close)", () => {
   expect(calls.close).toBe(1);
 });
 
-test("force-exits after the grace window when streams never end", async () => {
-  const { server } = fakeServer(); // close() callback never fires
-  const exits: number[] = [];
-  const drain = installGracefulShutdown(server, {
-    graceMs: 30,
-    log: () => {},
-    exit: (c) => exits.push(c),
-  });
-  drain("SIGTERM");
-  expect(exits).toEqual([]);
-  await new Promise((r) => setTimeout(r, 60));
-  expect(exits).toEqual([0]);
+test("force-exits after the grace window when streams never end", () => {
+  vi.useFakeTimers();
+  try {
+    const graceMs = 30;
+    const { server } = fakeServer(); // close() callback never fires
+    const exits: number[] = [];
+    const drain = installGracefulShutdown(server, {
+      graceMs,
+      log: () => {},
+      exit: (c) => exits.push(c),
+    });
+    drain("SIGTERM");
+    expect(exits).toEqual([]);
+    vi.advanceTimersByTime(graceMs);
+    expect(exits).toEqual([0]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

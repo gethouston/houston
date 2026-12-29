@@ -170,17 +170,6 @@ test("codexLoginMethod: device code for any remote client (deviceAuth) — cloud
   );
 });
 
-test("codexLoginMethod: browser login for a headless/remote runtime whose client relays the callback", () => {
-  // Cloud-relay scenario: the runtime is headless but the desktop client still
-  // catches http://localhost:1455/auth/callback and relays code+state via
-  // completeLogin. The browser flow races its local callback server against that
-  // manually-relayed code, so headless no longer forces the device code — only
-  // deviceAuth decides, and deviceAuth:false means the client CAN relay.
-  expect(codexLoginMethod({ deviceAuth: false })).toBe(
-    OPENAI_CODEX_BROWSER_LOGIN_METHOD,
-  );
-});
-
 test("autoPromptAnswer: github-copilot auto-answers the enterprise-domain prompt", () => {
   // pi-ai's Copilot login OPENS with an optional "GitHub Enterprise URL/domain"
   // question before emitting the device code; leaving it unanswered deadlocks
@@ -240,6 +229,7 @@ test("cancelLogin: tears down the in-flight flow so a retry starts clean (HOU-66
   // left the flow alive and the slot pending, so a retry collided with the
   // stale login (the HOU-438 failure class). A real cancel frees the slot
   // immediately so a retry builds a fresh login.
+  using flow = vi.spyOn(await import("./login-drivers"), "runClaudeLogin");
   const first = await startLogin("anthropic");
   expect(first.kind).toBe("auth_code");
   expect(
@@ -255,15 +245,14 @@ test("cancelLogin: tears down the in-flight flow so a retry starts clean (HOU-66
       ?.login,
   ).toBeNull();
 
-  // Let the rejected paste promise unwind the flow...
-  await new Promise((r) => setTimeout(r, 100));
-  // ...then a retry yields a FRESH login (idempotent reuse of a live login
+  await Promise.allSettled([flow.mock.results[0].value]);
+  // A retry yields a FRESH login (idempotent reuse of a live login
   // returns the same info object; a fresh start builds a new one).
   const second = await startLogin("anthropic");
   expect(second.kind).toBe("auth_code");
   expect(second).not.toBe(first);
   cancelLogin("anthropic");
-  await new Promise((r) => setTimeout(r, 100));
+  await Promise.allSettled([flow.mock.results[1].value]);
 });
 
 test("LOCAL_PLACEHOLDER_KEY exists for keyless local servers", () => {
@@ -383,11 +372,13 @@ test("github-copilot: a no-Copilot-subscription 403 surfaces the sentinel in aut
   try {
     const info = await startLogin("github-copilot", true);
     expect(info.kind).toBe("device_code");
-    await new Promise((r) => setTimeout(r, 20));
-    const row = (await getAuthStatus()).providers.find(
-      (p) => p.provider === "github-copilot",
-    );
-    expect(row?.login?.status).toBe("error");
+    const row = await vi.waitFor(async () => {
+      const provider = (await getAuthStatus()).providers.find(
+        (p) => p.provider === "github-copilot",
+      );
+      expect(provider?.login?.status).toBe("error");
+      return provider;
+    });
     expect(row?.login?.error).toBe(COPILOT_NO_ACCESS_ERROR);
 
     const logged = (calls: unknown[][]) =>

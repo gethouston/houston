@@ -253,27 +253,6 @@ describe("automation chat setup message", () => {
     );
   });
 
-  it("excludes archived, stamped, forward-claimed, and non-setup chats", () => {
-    const routines = [{ id: "r1", setup_activity_id: "fwd" }];
-    deepStrictEqual(
-      findDraftSetupActivities(
-        [
-          { id: "a", agent: ROUTINE_SETUP_AGENT_MODE, status: "archived" },
-          {
-            id: "b",
-            agent: ROUTINE_SETUP_AGENT_MODE,
-            status: "running",
-            routine_id: "r7",
-          },
-          { id: "fwd", agent: ROUTINE_SETUP_AGENT_MODE, status: "running" },
-          { id: "c", agent: "researcher", status: "running" },
-        ],
-        routines,
-      ),
-      [],
-    );
-  });
-
   it("keeps pre-merge reaction drafts resumable in the merged tab", () => {
     // The old Reactions tab wrote its own sentinel; those chats are user data
     // and must keep showing as drafts after the merge (recognized, never

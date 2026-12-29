@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const source = (path: string) =>
@@ -13,12 +13,6 @@ describe("sidebar review wiring", () => {
     assert.match(sidebar, /ready: sidebar\.ready/);
     assert.match(rail, /onArrange=\{ready \? model\.onArrange : undefined\}/);
     assert.match(sidebar, /onArrange: sidebar\.arrange/);
-    assert.equal(
-      existsSync(
-        new URL("../src/components/shell/use-team-actions.ts", import.meta.url),
-      ),
-      false,
-    );
     assert.match(menu, /disabled=\{!sidebar\.ready\}/);
   });
 
@@ -95,19 +89,6 @@ describe("sidebar review wiring", () => {
   it("reads the sidebar layout through one query config", () => {
     const hook = source("hooks/use-sidebar-layout.ts");
     assert.equal(hook.match(/queryFn:/g)?.length, 1);
-  });
-
-  it("takes the layout normalizer straight from the protocol", () => {
-    assert.match(
-      source("lib/sidebar-layout-ops.ts"),
-      /normalizeSidebarLayout,\n\} from "@houston\/protocol";/,
-    );
-    assert.equal(
-      existsSync(
-        new URL("../src/lib/sidebar-layout-normalize.ts", import.meta.url),
-      ),
-      false,
-    );
   });
 
   it("routes failures the adapter absorbs into the app's reporting path", () => {

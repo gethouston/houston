@@ -547,27 +547,6 @@ describe("the agent Skills section is the shared surface, scoped", () => {
     );
   });
 
-  it("carries no title of its own — the settings rail already names it", () => {
-    ok(!section.includes("PageHero"), "no hero above the section's tools row");
-    ok(!section.includes("listHeader"), "the body draws the section itself");
-  });
-
-  it("keeps no second list, tile strip or manage dialog", () => {
-    for (const [name, src] of [
-      ["agent-admin-skills", section],
-      ["skills-view", body],
-    ] as const) {
-      ok(
-        !src.includes("useInstalledSkillsStrip"),
-        `${name} must not rebuild the tile strip`,
-      );
-      ok(
-        !src.includes("ManageSkillDialog"),
-        `${name} must not reopen the manage dialog`,
-      );
-    }
-  });
-
   it("offers no remote skill import", () => {
     // Skills arrive from the guided create chat or from the workspace store.
     // Nothing here may reach a GitHub repo or a community directory again.

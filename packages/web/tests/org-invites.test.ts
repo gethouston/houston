@@ -76,14 +76,11 @@ test("acceptOrgInvite percent-encodes the invite id", async () => {
   );
 });
 
-test("acceptOrgInvite throws a 403 needs_upgrade instead of degrading", async () => {
+test("acceptOrgInvite throws 403 needs_upgrade, 409 already_member and 404 invite_not_found", async () => {
   stubFetch(403, { error: "team needs upgrade", code: "needs_upgrade" });
   await expect(cp().acceptOrgInvite("inv-1")).rejects.toThrow(
     HoustonEngineError,
   );
-});
-
-test("acceptOrgInvite throws a 409 already_member and a 404 invite_not_found", async () => {
   stubFetch(409, { error: "already a member", code: "already_member" });
   await expect(cp().acceptOrgInvite("inv-1")).rejects.toThrow(
     HoustonEngineError,

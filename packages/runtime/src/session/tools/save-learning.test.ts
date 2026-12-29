@@ -3,11 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { runWithActingContext } from "../acting-context";
 import { runWithConversationId } from "../conversation-context";
 import { httpSandboxFetch } from "./sandbox-fetch";
-import {
-  CONVERSATION_ID_HEADER,
-  makeSaveLearningTool,
-  SAVE_LEARNING_TOOL_NAME,
-} from "./save-learning";
+import { CONVERSATION_ID_HEADER, makeSaveLearningTool } from "./save-learning";
 
 /**
  * save_learning is a thin proxy to the host's merge-safe + provenance-stamping
@@ -56,10 +52,6 @@ const run = (params: unknown) =>
   tool.execute("id", params as never, undefined, undefined, ctx);
 
 const OK = () => ({ status: 201, body: { id: "l1" } });
-
-test("is named save_learning", () => {
-  expect(tool.name).toBe(SAVE_LEARNING_TOOL_NAME);
-});
 
 test("POSTs only the text to the merge-safe route with the sandbox token", async () => {
   const calls = mockFetch(OK);

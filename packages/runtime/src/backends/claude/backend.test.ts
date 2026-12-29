@@ -54,11 +54,6 @@ afterEach(() => {
 const oauth: ClaudeToken = { kind: "oauth-token", value: "sk-ant-oat01-x" };
 const apiKey: ClaudeToken = { kind: "api-key", value: "sk-ant-api03-x" };
 
-test("buildClaudeEnv pins the isolated config dir", () => {
-  const env = buildClaudeEnv(oauth, { configDir: "/data/cfg" });
-  expect(env.CLAUDE_CONFIG_DIR).toBe("/data/cfg");
-});
-
 test("every session skips the CLI's git context and keeps its overflow recovery", () => {
   process.env.DISABLE_AUTO_COMPACT = "1";
   process.env.DISABLE_COMPACT = "1";

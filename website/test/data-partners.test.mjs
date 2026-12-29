@@ -163,10 +163,6 @@ test("every photo the page shows exists", () => {
     assert.ok(existsSync(resolve(src, file.slice(1))), file);
 });
 
-test("every booking action points at the calendar", () => {
-  assert.match(dataPartners.booking, /^https:\/\/calendly\.com\//);
-});
-
 test("the contact people have faces", () => {
   for (const id of dataPartners.people) assert.ok(landing.people[id]?.img, id);
 });

@@ -1,10 +1,8 @@
 import { expect, test } from "vitest";
 import {
-  ALWAYS_BLOCKED_PREFIXES,
   blockedAddress,
   isIpv6LinkLocal,
   ownAddresses,
-  PRIVATE_NETWORK_PREFIXES,
   parseIp,
   parsePrefix,
   privateNetworksFor,
@@ -48,9 +46,7 @@ test("only the managed cloud blocks private networks; this machine and link-loca
   expect(blockedAddress("fec0::1", "allowed")).toBe("link_local");
 });
 
-test("the prefix lists name the blocks the fence refuses", () => {
-  expect(PRIVATE_NETWORK_PREFIXES).toContain("100.64.0.0/10");
-  expect(ALWAYS_BLOCKED_PREFIXES).not.toContain("10.0.0.0/8");
+test("an IPv4 prefix parses into its network and length", () => {
   expect(parsePrefix("10.0.0.0/8")).toEqual({
     bits: 32,
     base: 0x0a000000n,

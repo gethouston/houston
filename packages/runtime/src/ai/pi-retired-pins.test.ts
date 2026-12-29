@@ -102,13 +102,13 @@ const retiredIn180 = [
   ["zai-coding-cn", "glm-5.3-highspeed"],
 ] as const;
 
-test.each([...retiredIn170, ...retiredIn180])(
-  "pi 1.8.0 keeps %s / %s for the switch-model card",
-  (provider, stale) => {
-    expect(piModelIds(provider)).not.toContain(stale);
-    expect(canonicalModelId(provider, stale)).toBe(stale);
-    expect(() => safeGetModel(provider, stale, true)).toThrow(
+test("pi 1.8.0 keeps retired pins for the switch-model card", () => {
+  for (const [provider, stale] of [...retiredIn170, ...retiredIn180]) {
+    const row = `${provider} / ${stale}`;
+    expect(piModelIds(provider), row).not.toContain(stale);
+    expect(canonicalModelId(provider, stale), row).toBe(stale);
+    expect(() => safeGetModel(provider, stale, true), row).toThrow(
       ModelNotOfferedError,
     );
-  },
-);
+  }
+});

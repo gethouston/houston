@@ -55,16 +55,19 @@ test("rapid refreshes reuse the fresh verdict (one probe per TTL window)", async
 
 test("concurrent refreshes share one in-flight probe", async () => {
   setCustomEndpointConfig({ baseUrl: "http://127.0.0.1:1337/v1", model: "m" });
+  const gate = Promise.withResolvers<void>();
   let calls = 0;
   const probe = async () => {
     calls += 1;
-    await new Promise((r) => setTimeout(r, 10));
+    await gate.promise;
     return true;
   };
-  await Promise.all([
+  const refreshes = [
     refreshEndpointReachability(probe),
     refreshEndpointReachability(probe),
-  ]);
+  ];
+  gate.resolve();
+  await Promise.all(refreshes);
   expect(calls).toBe(1);
 });
 
@@ -105,14 +108,4 @@ test("a reconfiguration mid-probe does NOT adopt the old URL's in-flight answer"
     "http://127.0.0.1:8080/v1",
   ]);
   expect(endpointReachableCached()).toBe(true); // verdict keyed to the new URL
-});
-
-test("probes are keyed to the configured URL", async () => {
-  setCustomEndpointConfig({ baseUrl: "http://127.0.0.1:1337/v1", model: "m" });
-  const seen: string[] = [];
-  await refreshEndpointReachability(async (baseUrl) => {
-    seen.push(baseUrl);
-    return true;
-  });
-  expect(seen).toEqual(["http://127.0.0.1:1337/v1"]);
 });

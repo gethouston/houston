@@ -7,18 +7,6 @@ import {
   isOpenLayerRole,
 } from "../src/components/shell/choice-key-scope.ts";
 
-test("a question with focus and nothing over it owns the key", () => {
-  assert.equal(
-    choiceOwnsKey({
-      trusted: true,
-      onScreen: true,
-      focusWithin: true,
-      layersAbove: 0,
-    }),
-    true,
-  );
-});
-
 test("a question owns the key only with focus AND a clear top", () => {
   for (const focusWithin of [true, false]) {
     for (const layersAbove of [0, 1, 2]) {
@@ -133,13 +121,6 @@ test("open layers are counted apart from the ones wrapping the question", () => 
 
 test("nothing open means nothing above", () => {
   assert.equal(countLayersAbove([]), 0);
-});
-
-test("a confirm opened over the question is a layer that takes keys", () => {
-  // Radix's AlertDialog renders role="alertdialog": a confirm asked ON TOP of
-  // the question owns Escape, and a question that does not count it swallows
-  // the key that was meant to answer the confirm.
-  assert.equal(isOpenLayerRole("alertdialog"), true);
 });
 
 test("every layer kind that covers the question is counted", () => {

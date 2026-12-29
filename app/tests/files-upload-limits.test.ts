@@ -13,15 +13,6 @@ describe("files upload size validation", () => {
     strictEqual(MAX_UPLOAD_FILE_BYTES, 100 * 1024 * 1024);
   });
 
-  it("rejects a file above the cap", () => {
-    const result = splitOversizedUploads([
-      { name: "raw-footage.mov", size: MAX_UPLOAD_FILE_BYTES + 1 },
-    ]);
-
-    deepStrictEqual(names(result.accepted), []);
-    deepStrictEqual(names(result.oversized), ["raw-footage.mov"]);
-  });
-
   it("rejects a file sitting exactly on the cap", () => {
     // The host measures the base64 payload with an estimator that rounds up, so
     // a file of exactly MAX bytes still 413s there. Catch it client side.

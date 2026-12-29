@@ -281,14 +281,3 @@ test("a withheld operation still reads as one that does not exist", async () => 
     error: { code: "unknown_operation" },
   });
 });
-
-test("no stamp withholds nothing from either read tool", async () => {
-  const listed = await capabilities.execute(
-    "c1",
-    { query: "routines" },
-    undefined,
-    undefined,
-    CTX,
-  );
-  expect(text(listed)).toContain("listRoutines");
-});

@@ -100,15 +100,6 @@ describe("composeInteractionReply", () => {
     strictEqual(reply.includes("Connected Slack."), true);
   });
 
-  it("hides a single connect-only reply too", () => {
-    const reply = composeInteractionReply({
-      ...base,
-      connectedNames: ["Gmail"],
-    });
-    strictEqual(isAutoContinueMessage(reply), true);
-    strictEqual(reply.endsWith("Connected Gmail."), true);
-  });
-
   // ── Sign-in composition ────────────────────────────────────────────────
   it("adds the signed-in line before Connected lines in a question+signin+connect sequence", () => {
     const reply = composeInteractionReply({
@@ -333,18 +324,6 @@ describe("finalConnectNames", () => {
     );
     deepStrictEqual(connectedNames, ["Slack"]);
     deepStrictEqual(skippedConnectNames, []);
-  });
-
-  // Skip -> Back -> skip again: the key overwrite keeps exactly ONE skip line.
-  it("keeps a single skip line when a step is skipped more than once", () => {
-    const map = outcomes([["c1", { name: "Gmail", connected: false }]]);
-    map.set("c1", { name: "Gmail", connected: false });
-    const { connectedNames, skippedConnectNames } = finalConnectNames(
-      ["c1"],
-      map,
-    );
-    deepStrictEqual(skippedConnectNames, ["Gmail"]);
-    deepStrictEqual(connectedNames, []);
   });
 
   it("omits a step that was never reached (no recorded outcome)", () => {

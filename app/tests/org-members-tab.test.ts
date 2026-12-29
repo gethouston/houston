@@ -6,7 +6,6 @@ import {
   describeAddResult,
   grantsOwner,
   initialsFor,
-  personDisplayName,
   rosterPersonName,
 } from "../src/components/organization/people-tab-model.ts";
 
@@ -24,19 +23,6 @@ describe("people tab model — rosterPersonName", () => {
     userId: "u1",
     email: "ada@x.io",
     displayName: "Ada Lovelace",
-  });
-
-  it("is the shared display rule, with a translated label as its last resort", () => {
-    for (const person of [
-      row,
-      member({ userId: "u1", email: "ada@x.io" }),
-      member({ userId: "u1" }),
-    ]) {
-      strictEqual(
-        rosterPersonName(person, "Unnamed account"),
-        personDisplayName(person, "Unnamed account"),
-      );
-    }
   });
 
   it("names a person by the name they set, not their email", () => {

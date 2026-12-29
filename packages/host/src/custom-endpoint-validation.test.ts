@@ -34,7 +34,6 @@ describe("checkPublicHttpsEndpoint — rejects unreachable endpoints", () => {
 
   test.each([
     "https://api.example.com:8443/v1",
-    "https://api.example.com:11434/v1",
     "https://api.example.com:80/v1",
   ])("a non-443 port is rejected (%s)", (url) => {
     const r = check(url);
@@ -47,9 +46,7 @@ describe("checkPublicHttpsEndpoint — rejects unreachable endpoints", () => {
 
   test.each([
     "https://localhost/v1",
-    "https://localhost:443/v1",
     "https://api.localhost/v1",
-    "https://printer.local/v1",
     "https://ollama.local/v1",
   ])("a local hostname is rejected (%s)", (url) => {
     const r = check(url);

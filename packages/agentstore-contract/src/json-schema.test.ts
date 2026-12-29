@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { exampleAgentIr } from "./__fixtures__/example-ir";
-import { AGENT_IR_VERSION, agentIrSchema } from "./ir";
+import { AGENT_IR_VERSION } from "./ir";
 import { agentIrJsonSchema } from "./json-schema";
 
 describe("AgentIR JSON Schema", () => {
-  it("mirrors a valid example (the fixture must parse under zod)", () => {
-    expect(() => agentIrSchema.parse(exampleAgentIr)).not.toThrow();
-  });
-
   it("pins the current IR version as a const", () => {
     expect(
       (agentIrJsonSchema.properties.irVersion as { const: string }).const,

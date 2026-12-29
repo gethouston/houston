@@ -34,17 +34,6 @@ describe("onboarding survey analytics", () => {
     }
   });
 
-  it("retires the department question's events", () => {
-    for (const event of [
-      "onboarding_segment_screen_viewed",
-      "onboarding_segment_selected",
-      "onboarding_segment_continued",
-    ]) {
-      strictEqual(EVENTS.has(event), false, `"${event}" is still declared`);
-    }
-    strictEqual(PROPERTY_UNION.has("selected_segment"), false);
-  });
-
   it("whitelists every survey event property", () => {
     for (const prop of [
       "selected_industry",

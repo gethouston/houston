@@ -209,15 +209,7 @@ describe("sign-out", () => {
    * The announcement is therefore part of sign-out's contract on every profile
    * and every routing path, not a courtesy of the screen that asked for it.
    */
-  test("announces the connection change on the per-agent path", async () => {
-    const client = await withAgent();
-
-    const events = await busEvents(() => client.providerLogout("anthropic"));
-
-    expect(events).toContainEqual(signedOut("anthropic"));
-  });
-
-  test("announces it on the agentless setup-runtime path too", async () => {
+  test("announces the connection change on the agentless setup-runtime path", async () => {
     const client = await withNoAgent();
 
     const events = await busEvents(() => client.providerLogout("anthropic"));

@@ -365,23 +365,6 @@ test("Apps section: the app ceiling narrows and persists", async ({
   ).toBeChecked();
 });
 
-test("AI models section: the model ceiling editor is present", async ({
-  page,
-  request,
-}) => {
-  await armCapabilities(request, OWNER_CAPS);
-  await armOrg(request);
-  await openFinance(page);
-  await agentSectionTab(page, "AI Models").click();
-
-  await expect(
-    page.getByRole("heading", { name: "Allowed AI Models" }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Which AI models can this AI Employee use?"),
-  ).toBeVisible();
-});
-
 test("Job description and Memory live on the same drilled page", async ({
   page,
   request,

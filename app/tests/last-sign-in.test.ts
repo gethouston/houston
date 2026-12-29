@@ -112,14 +112,6 @@ test("describeLastSignIn maps each provider to its pill and brand name", () => {
   });
 });
 
-test("describeLastSignIn shows the FULL address (never masked)", () => {
-  assert.equal(
-    describeLastSignIn({ provider: "google.com", email: "jane@gethouston.ai" })
-      .email,
-    "jane@gethouston.ai",
-  );
-});
-
 test("describeLastSignIn hides a withheld or malformed address", () => {
   for (const bad of ["nobody", "@domain.com", "local@"]) {
     assert.equal(

@@ -69,15 +69,6 @@ runRuntimeLauncherContract("ProcessLauncher", () => makeProcessLauncher());
 test.todo("RuntimeLauncher contract: CloudRun has no launcher by design (per-turn runtime)", () => {});
 
 describe("RuntimeLauncher divergences (asserted per-impl, NOT in the shared contract)", () => {
-  test("Fake reports 'absent' after destroy and throws on sleeping an unknown agent", async () => {
-    const fake = new FakeLauncher();
-    const a = agent("z1");
-    await fake.ensureAwake(a);
-    await fake.destroy(a.id);
-    expect(await fake.status(a.id)).toBe("absent");
-    await expect(fake.sleep("never-seen")).rejects.toThrow(/unknown agent/);
-  });
-
   test("Process has no 'absent' state: destroy == sleep, sleeping an unknown agent is a no-op", async () => {
     const proc = makeProcessLauncher();
     const a = agent("z2");

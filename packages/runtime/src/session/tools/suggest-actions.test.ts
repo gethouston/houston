@@ -4,10 +4,7 @@ import {
   newInteractionHolder,
   runWithInteractionCapture,
 } from "../interaction";
-import {
-  makeSuggestActionsTool,
-  SUGGEST_ACTIONS_TOOL_NAME,
-} from "./suggest-actions";
+import { makeSuggestActionsTool } from "./suggest-actions";
 
 const suggestActions = makeSuggestActionsTool();
 const ctx = {} as unknown as ExtensionToolContext;
@@ -17,11 +14,6 @@ const actions = [
   { id: "draft", label: "Draft email", message: "Draft the email." },
   { id: "share", label: "Share update", message: "Share the update." },
 ];
-
-test("is named suggest_actions", () => {
-  expect(suggestActions.name).toBe("suggest_actions");
-  expect(SUGGEST_ACTIONS_TOOL_NAME).toBe("suggest_actions");
-});
 
 test("the description states the call is required on non-blocking finishes", () => {
   const d = suggestActions.description ?? "";

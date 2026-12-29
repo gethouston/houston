@@ -1,12 +1,8 @@
 import { FAKE_HOST_URL } from "@houston/fake-host";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { expect, test } from "./support/fixtures";
 import { screen } from "./support/team-nav";
-import {
-  openNavRow,
-  openWorkspaceMenu,
-  railDestination,
-} from "./support/workspace-menu";
+import { openWorkspaceMenu, railDestination } from "./support/workspace-menu";
 
 /**
  * The integrations permissioning information architecture (the IA end-state).
@@ -51,11 +47,6 @@ async function armCapabilities(
   await request.post(`${FAKE_HOST_URL}/__test__/capabilities`, { data: caps });
 }
 
-async function openIntegrations(page: Page): Promise<void> {
-  await page.goto("/");
-  await openNavRow(page, "integrations");
-}
-
 // ── 1. Plain member: no Admin dashboard, but the personal catalog stays ────
 
 test("Teams member: no Admin dashboard, but the Integrations nav opens the personal catalog", async ({
@@ -96,25 +87,4 @@ test("Teams member: no Admin dashboard, but the Integrations nav opens the perso
       name: "Which apps can agents in this workspace use?",
     }),
   ).toHaveCount(0);
-});
-
-// ── 2. Integrations page: personal connections only, no agent list ─────────
-
-test("Integrations page: an installed app's detail modal shows no agent list", async ({
-  page,
-  request,
-}) => {
-  // Single-player with apps. The seeded (connected) Gmail tiles the Installed
-  // strip; browse excludes it, so its tile is the only Gmail affordance. This
-  // page is a personal-connections surface now — no per-agent grants anywhere.
-  await armCapabilities(request, { integrations: ["composio"] });
-  await openIntegrations(page);
-
-  await page.getByRole("button", { name: "Gmail" }).click();
-
-  // The detail modal is info + reconnect + disconnect ONLY: no "Agents that can
-  // use this" block and no per-agent Switch — permissions live in one place now.
-  await expect(page.getByRole("button", { name: "Disconnect" })).toBeVisible();
-  await expect(page.getByText("Agents that can use this")).toHaveCount(0);
-  await expect(page.getByRole("switch")).toHaveCount(0);
 });

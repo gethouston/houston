@@ -213,9 +213,8 @@ export function importedHistoryNote(ts: number): Message {
 }
 
 /**
- * A pi-ai Message for one user/assistant pair. The literals mirror exactly what
- * packages/runtime/src/session/resume.test.ts proves restores via
- * continueRecent() (same field set the SDK persists for a real turn).
+ * A pi-ai Message for one user/assistant pair. The literals carry the same
+ * field set the SDK persists for a real turn, so a resumed session restores them.
  */
 export function messageFor(p: SessionPair): Message {
   if (p.role === "user") {

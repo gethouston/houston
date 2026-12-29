@@ -1,5 +1,5 @@
 import type { AddressInfo } from "node:net";
-import { afterAll, expect, test } from "vitest";
+import { afterAll, expect, test, vi } from "vitest";
 import {
   FakeCdp,
   fakeTab,
@@ -43,7 +43,6 @@ const input = (cid: string, body: unknown, headers = {}) =>
     body: JSON.stringify(body),
   });
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const typed = (value: string) => [{ type: "text", text: value }];
 const viewer = "viewer-0001";
 
@@ -115,16 +114,30 @@ test("a navigate the policy refuses is named in the answer; the rest of the batc
 test("a finish racing a queued batch wins: the batch applies nothing and answers the end", async () => {
   const { conversationId, cdp, session } = handOver();
   const release = cdp.hold("Input.insertText");
+  const reached = Promise.withResolvers<void>();
+  const send = cdp.send.bind(cdp);
+  vi.spyOn(cdp, "send").mockImplementation((method, params) => {
+    const sent = send(method, params);
+    if (method === "Input.insertText") reached.resolve();
+    return sent;
+  });
   const running = input(conversationId, {
     handoff: session.handoffId,
     events: typed("a"),
   });
-  await sleep(50);
+  await reached.promise;
+  const applied = Promise.withResolvers<void>();
+  const apply = session.apply.bind(session);
+  vi.spyOn(session, "apply").mockImplementationOnce((...args) => {
+    const queued = apply(...args);
+    applied.resolve();
+    return queued;
+  });
   const queued = input(conversationId, {
     handoff: session.handoffId,
     events: typed("queued"),
   });
-  await sleep(50);
+  await applied.promise;
   const finished = await input(conversationId, {
     handoff: session.handoffId,
     finish: "done",

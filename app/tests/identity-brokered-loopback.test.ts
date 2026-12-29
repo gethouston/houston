@@ -143,9 +143,11 @@ test("a provider error on the callback rejects typed", async () => {
 test("an external cancel resolves null and frees the bound port", async () => {
   const deps = happyDeps("unused");
   deps.listen = async () => () => {}; // never delivers a callback
+  const opened = new Promise<void>((resolve) => {
+    deps.openUrl = async () => resolve();
+  });
   const pending = runBrokeredLoopbackAuthorize(deps);
-  // Let the attempt subscribe + open the browser before cancelling.
-  await new Promise((r) => setTimeout(r, 10));
+  await opened;
   cancelPendingAuthorize("sign-in screen unmounted");
   assert.equal(await pending, null);
   assert.deepEqual(deps.released, [{ attemptId: 7, why: "attempt abandoned" }]);

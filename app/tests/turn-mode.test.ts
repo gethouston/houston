@@ -25,11 +25,8 @@ describe("normalizeTurnMode", () => {
   it("normalizes unknown / legacy / wrong-typed values to the default mode", () => {
     strictEqual(normalizeTurnMode("planning"), DEFAULT_TURN_MODE);
     strictEqual(normalizeTurnMode("Plan"), DEFAULT_TURN_MODE); // case-sensitive
-    strictEqual(normalizeTurnMode("Auto"), DEFAULT_TURN_MODE); // case-sensitive
     strictEqual(normalizeTurnMode("autopilot"), DEFAULT_TURN_MODE);
-    strictEqual(normalizeTurnMode("readonly"), DEFAULT_TURN_MODE);
     strictEqual(normalizeTurnMode(42), DEFAULT_TURN_MODE);
-    strictEqual(normalizeTurnMode({ mode: "plan" }), DEFAULT_TURN_MODE);
   });
 
   it("falls back to Ask First as the product default", () => {

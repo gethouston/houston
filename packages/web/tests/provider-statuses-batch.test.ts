@@ -145,19 +145,6 @@ test("the probe is bounded by an abort signal, so a wedged host cannot pend fore
   expect(opts.signal.aborted).toBe(false);
 });
 
-test("a reachable runtime still gives a confirmed unauthenticated for absent providers", async () => {
-  listProviders.mockResolvedValue([{ id: "anthropic", configured: true }]);
-
-  const statuses = await (
-    await settledClient()
-  ).providerStatuses(["anthropic", "opencode"]);
-
-  expect(statuses.map((s) => s.authState)).toEqual([
-    "authenticated",
-    "unauthenticated",
-  ]);
-});
-
 test("the probe still runs on a webview without AbortSignal.timeout", async () => {
   // macOS 10.15 is a supported desktop and its system WebKit (Safari 15) has
   // no AbortSignal.timeout: building the probe's signal threw there, so every

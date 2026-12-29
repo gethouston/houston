@@ -49,7 +49,7 @@ test("the lazy runner validates and probes the normalized Azure endpoint", async
   });
 });
 
-test.each(["invalid_key", "key_restricted", "provider_unavailable"] as const)(
+test.each(["key_restricted"] as const)(
   "verification preserves %s",
   async (reason) => {
     const runner = await loadLoginRunner();

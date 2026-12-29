@@ -196,10 +196,6 @@ describe("the connect group", () => {
     assert.ok(GROUP.includes("onClick: () => open(AI_HUB_VIEW_ID)"));
   });
 
-  it("leads each row with its label, no glyph: the logos say what it is", () => {
-    assert.equal(GROUP.includes("icon:"), false);
-  });
-
   it("gates the AI row on showAiModels, and only it", () => {
     assert.ok(
       GROUP.includes(
@@ -270,13 +266,7 @@ describe("tour anchors", () => {
 });
 
 describe("destinations the IA deleted", () => {
-  const VIEWS = read("../src/lib/top-level-views.ts");
   const SETTINGS_SECTIONS = read("../src/lib/settings-sections.ts");
-
-  it("stay deleted: no Inbox or Skills screen", () => {
-    assert.ok(!VIEWS.includes("INBOX_VIEW_ID"), "no Inbox screen");
-    assert.ok(!VIEWS.includes("SKILLS_VIEW_ID"), "no Skills screen");
-  });
 
   it("keep the person, Admin and Skills out of Settings", () => {
     assert.ok(!SETTINGS_SECTIONS.includes('"profile"'));

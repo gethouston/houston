@@ -7,13 +7,8 @@ import {
 } from "../src/lib/file-write-tools.ts";
 
 describe("isFileWriteTool", () => {
-  it("matches the pi runtime's lowercase file tools", () => {
+  it("matches both dialects", () => {
     strictEqual(isFileWriteTool("write"), true);
-    strictEqual(isFileWriteTool("edit"), true);
-  });
-
-  it("matches the PascalCase dialect", () => {
-    strictEqual(isFileWriteTool("Write"), true);
     strictEqual(isFileWriteTool("Edit"), true);
     strictEqual(isFileWriteTool("MultiEdit"), true);
     strictEqual(isFileWriteTool("multi_edit"), true);

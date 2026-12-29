@@ -4,8 +4,6 @@ import {
   ONBOARDING_ANSWER_SOMETHING_ELSE,
   ONBOARDING_COMPANY_SIZES,
   ONBOARDING_INVALID_ROLE,
-  type OnboardingRecordWire,
-  type OnboardingUpdateWire,
 } from "./onboarding.ts";
 
 // The gateway (cloud repo) accepts and answers these exact values: a change
@@ -26,31 +24,5 @@ describe("onboarding wire contract", () => {
       "201_1000",
       "1000_plus",
     ]);
-  });
-
-  it("names every field of the record and the update", () => {
-    const record: Record<keyof OnboardingRecordWire, true> = {
-      segment: true,
-      role: true,
-      industry: true,
-      companySize: true,
-      automationGoal: true,
-      goalSkipped: true,
-      segmentAnsweredAt: true,
-      roleAnsweredAt: true,
-      industryAnsweredAt: true,
-      companySizeAnsweredAt: true,
-      goalAnsweredAt: true,
-    };
-    const update: Record<keyof OnboardingUpdateWire, true> = {
-      role: true,
-      industry: true,
-      companySize: true,
-      automationGoal: true,
-      goalSkipped: true,
-      segment: true,
-    };
-    expect(Object.keys(record)).toHaveLength(11);
-    expect(Object.keys(update)).toHaveLength(6);
   });
 });

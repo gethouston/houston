@@ -76,12 +76,14 @@ test("listActivities delegates a byte-identical single GET /agents/:id/activitie
   expect(rows).toEqual([mission]);
 });
 
-test("listActivities carries the live x-houston-org", async () => {
-  stubFetch(json(200, { items: [] }));
+test("listActivities and updateActivity carry the live x-houston-org", async () => {
+  stubFetch(json(200, { items: [] }), json(200, mission));
   const c = client();
   c.setActiveOrg(ORG);
   await c.listActivities("a1");
+  await c.updateActivity("a1", "m1", { title: "Renamed" });
   expect(calls[0].headers.get("x-houston-org")).toBe(ORG);
+  expect(calls[1].headers.get("x-houston-org")).toBe(ORG);
 });
 
 test("listActivities percent-encodes the agent id it splices", async () => {
@@ -137,14 +139,6 @@ test("keeping a conversation's mode is one PATCH whose body is only the mode", a
   expect(patch.headers.get("Content-Type")).toBe("application/json");
   expect(patch.headers.get("Authorization")).toBe("Bearer t");
   expect(updated.mode).toBe("auto");
-});
-
-test("updateActivity carries the live x-houston-org", async () => {
-  stubFetch(json(200, mission));
-  const c = client();
-  c.setActiveOrg(ORG);
-  await c.updateActivity("a1", "m1", { title: "Renamed" });
-  expect(calls[0].headers.get("x-houston-org")).toBe(ORG);
 });
 
 test("updateActivity percent-encodes both spliced ids", async () => {

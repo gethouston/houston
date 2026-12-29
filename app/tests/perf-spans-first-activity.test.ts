@@ -104,16 +104,4 @@ describe("PerfSpans first activity", () => {
       ["send_to_first_response", "send_to_first_response"],
     );
   });
-
-  it("measures nothing from app start to a reply", async () => {
-    const { spans, sent, mirrored } = harness();
-    spans.turnResponded(response(60_000, 65_000, "first_text", 62_000));
-    await spans.flush();
-    deepStrictEqual([...sent.flat(), ...mirrored].map((s) => s.span).sort(), [
-      "send_to_first_activity",
-      "send_to_first_activity",
-      "send_to_first_response",
-      "send_to_first_response",
-    ]);
-  });
 });

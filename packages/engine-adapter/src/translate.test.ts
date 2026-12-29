@@ -240,6 +240,7 @@ describe("historyToFeed (persisted history → feed replay)", () => {
       { role: "assistant", content: "hello", ts: 2 },
     ]);
     expect(feed.some((f) => f.feed_type === "provider_switched")).toBe(false);
+    expect(feed.some((f) => f.feed_type === "provider_error")).toBe(false);
   });
 
   test("replays a persisted provider_error card, mapping the runtime id to the app id", () => {
@@ -265,13 +266,5 @@ describe("historyToFeed (persisted history → feed replay)", () => {
       cause: "token_revoked",
       message: "Your session has ended. Please log in again.",
     });
-  });
-
-  test("a normal assistant turn replays no provider_error card", () => {
-    const feed = historyToFeed([
-      { role: "user", content: "hi", ts: 1 },
-      { role: "assistant", content: "hello", ts: 2 },
-    ]);
-    expect(feed.some((f) => f.feed_type === "provider_error")).toBe(false);
   });
 });

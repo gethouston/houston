@@ -89,14 +89,4 @@ describe("the Skills library consumes the pending id itself", () => {
       "the nav is itself a consumer of the one-shot id",
     );
   });
-
-  it("knows whether the rows have landed, so a miss is a real miss", () => {
-    ok(src.includes("rowsLoaded"), "takes the rows' loaded state");
-    ok(
-      read("../src/components/skills-view/skills-view.tsx").includes(
-        "rowsLoaded",
-      ),
-      "the library passes it",
-    );
-  });
 });

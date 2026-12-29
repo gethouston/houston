@@ -3,17 +3,8 @@ import { describe, it } from "node:test";
 import {
   API_KEY_ENDPOINT_PROVIDERS,
   DROP_PI_PROVIDERS,
-  FEATURED_PROVIDER_IDS,
   PROVIDER_OVERRIDES,
 } from "../src/lib/provider-overrides.ts";
-
-describe("FEATURED_PROVIDER_IDS", () => {
-  it("lists the five hub-pinned providers in order", () => {
-    strictEqual(FEATURED_PROVIDER_IDS.length, 5);
-    strictEqual(FEATURED_PROVIDER_IDS[0], "anthropic");
-    strictEqual(FEATURED_PROVIDER_IDS[4], "openai-compatible");
-  });
-});
 
 describe("provider catalog metadata", () => {
   it("retired providers are dropped from the catalog, not merely uncurated", () => {

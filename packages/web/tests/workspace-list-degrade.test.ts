@@ -26,6 +26,7 @@ const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -77,7 +78,10 @@ test("a transient failure is retried, not silently downgraded to personal", asyn
     json(200, [TEAM]),
   );
 
-  const spaces = await client().listWorkspaces();
+  vi.useFakeTimers();
+  const pending = client().listWorkspaces();
+  await vi.advanceTimersByTimeAsync(1000);
+  const spaces = await pending;
 
   expect(calls).toHaveLength(2);
   expect(spaces.map((w) => w.id)).toEqual(["default", TEAM.id]);

@@ -128,12 +128,6 @@ describe("shareCardCaps", () => {
       shareCardCaps(members.length),
     );
 
-  it("keeps four people whole", () => {
-    const four = team(roster(4));
-    strictEqual(four.branches.length, 4);
-    strictEqual(four.morePeople, 0);
-  });
-
   it("shows three and a +N from five people on, counting everyone", () => {
     for (const n of [5, 6, 12]) {
       const capped = team(roster(n));

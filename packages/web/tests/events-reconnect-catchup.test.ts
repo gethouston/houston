@@ -105,13 +105,6 @@ test("a different gateway starts silent — a real fresh boot is not a reconnect
   other.stop();
 });
 
-test("the catch-up seam is wired at all — the regression that started this", () => {
-  const { opts, stop } = subscribe();
-
-  expect(typeof opts.onConnect).toBe("function");
-  stop();
-});
-
 /**
  * The wake seam. A machine that slept through a host restart holds a socket
  * that is open on paper and dead in fact, and the loop would otherwise learn

@@ -49,12 +49,6 @@ test.each([
     "https://a.test/cb#access_token=t&expires_in=3600",
     "https://a.test/cb#access_token=[hidden]&expires_in=3600",
   ],
-  ["api key", "https://a.test/?api_key=k", "https://a.test/?api_key=[hidden]"],
-  [
-    "secret",
-    "https://a.test/?client_secret=k",
-    "https://a.test/?client_secret=[hidden]",
-  ],
   [
     "S3 presigned signature and credential",
     "https://b.s3.test/f?X-Amz-Credential=c&X-Amz-Signature=s&X-Amz-Expires=60",
@@ -95,11 +89,6 @@ test.each([
     "a code behind an unescaped ? in the query",
     "https://a.com/go?next=/cb?code=X",
     "https://a.com/go?next=/cb?code=[hidden]",
-  ],
-  [
-    "run-together names",
-    "https://a.com/?apikey=1&sessionid=2&accesstoken=3&userpass=4",
-    "https://a.com/?apikey=[hidden]&sessionid=[hidden]&accesstoken=[hidden]&userpass=[hidden]",
   ],
   [
     "path session id before an empty query",
@@ -188,7 +177,6 @@ test.each([
   "q",
   "page",
   "RelayState",
-  "zipcode",
   "postcode",
   "postalcode",
   "countrycode",

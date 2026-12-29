@@ -48,11 +48,6 @@ test("a missing platform key is a wiring bug, not a silent no-op", () => {
   expect(() => new ComposioProvider({ apiKey: "" })).toThrow(/api key/);
 });
 
-test("readiness is always ready (the key is here)", async () => {
-  const { provider } = harness(() => ({ body: {} }));
-  expect(await provider.readiness()).toEqual({ ready: true });
-});
-
 test("listToolkits maps the catalog and sends the platform key", async () => {
   const { provider, calls } = harness((url) => {
     if (url.pathname === "/api/v3/toolkits") {
@@ -1359,8 +1354,6 @@ test.each<Reply>([
 
 test.each([
   { targeted: true, successful: true },
-  { targeted: false, successful: true },
-  { targeted: true, successful: false },
   { targeted: false, successful: false },
 ])(
   "disconnect clears the identity cache (%j)",

@@ -26,13 +26,13 @@ describe("the unfinished-chat row's description", () => {
     ok(rows.includes("setupChat.draftInProgress"));
   });
 
-  for (const lang of ["en", "es", "pt"]) {
-    it(`carries the dated line in ${lang}`, () => {
+  it("carries the dated line in every locale", () => {
+    for (const lang of ["en", "es", "pt"]) {
       const { setupChat } = locale(lang);
       const dated = setupChat.draftInProgressAt;
       ok(typeof dated === "string" && dated.length > 0);
       ok(dated.includes("{{when}}"), "the relative time is interpolated");
       strictEqual(dated.includes("—"), false, "no em dashes in user copy");
-    });
-  }
+    }
+  });
 });

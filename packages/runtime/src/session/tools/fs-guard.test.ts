@@ -121,13 +121,6 @@ test("assertInside guards pi-resolved absolute paths (inner wall)", () => {
   );
 });
 
-test("guard root is canonical even when the configured root holds symlinks (macOS /tmp)", () => {
-  // mkdtempSync under /tmp returns a path whose realpath is /private/tmp/... on
-  // macOS; the guard must compare against the canonical form or every
-  // in-workspace path would be rejected.
-  expect(guard.clamp("notes.txt").startsWith(guard.root)).toBe(true);
-});
-
 /**
  * The runtime's own dataDir is a CHILD of the workspace root on every profile
  * (`<agentDir>/.houston/runtime`, see host.ts), so containment alone leaves

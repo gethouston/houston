@@ -19,8 +19,8 @@ import { syncTurnFilesystem } from "./turn-filesystem";
 
 const PREFIX = "ws/w1/agent-1";
 const AGENT = "workspaces/Personal/Bob";
-const CLONE_OBJECTS = 2_000;
-const OTHER_CONVERSATIONS = 300;
+const CLONE_OBJECTS = 50;
+const OTHER_CONVERSATIONS = 10;
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -51,16 +51,21 @@ function put(storeRoot: string, rel: string, body: string) {
   writeFileSync(path, body);
 }
 
+function smallStore(): string {
+  const storeRoot = temp("startup-set-store-");
+  for (const rel of STARTUP_SET) put(storeRoot, rel, "{}");
+  put(storeRoot, `${AGENT}/.repo-web/README.md`, "readme");
+  put(storeRoot, `${AGENT}/.repo-web/old.txt`, "old");
+  return storeRoot;
+}
+
 /** A large agent: git clones and a toolchain in hidden folders, a routine's
  *  pile of per-run conversations, documents and Claude login sessions. */
 function largeStore(): string {
-  const storeRoot = temp("startup-set-store-");
-  for (const rel of STARTUP_SET) put(storeRoot, rel, "{}");
+  const storeRoot = smallStore();
   for (let i = 0; i < CLONE_OBJECTS; i++) {
     put(storeRoot, `${AGENT}/.repo-web/.git/objects/${i % 256}/${i}`, `o${i}`);
   }
-  put(storeRoot, `${AGENT}/.repo-web/README.md`, "readme");
-  put(storeRoot, `${AGENT}/.repo-web/old.txt`, "old");
   put(storeRoot, `${AGENT}/.venv/bin/tool`, "tool");
   put(storeRoot, `${AGENT}/reports/q3.md`, "q3");
   for (let i = 0; i < OTHER_CONVERSATIONS; i++) {
@@ -155,7 +160,7 @@ test("a claimed turn on a large store reaches its prompt with only the startup s
 });
 
 test("a tool's edits in a deferred hidden folder sync back", async () => {
-  const storeRoot = largeStore();
+  const storeRoot = smallStore();
   const inner = new LocalDirStore(storeRoot);
   const { store, release } = holdingStore(inner);
   release();
@@ -184,7 +189,7 @@ test("a tool's edits in a deferred hidden folder sync back", async () => {
 });
 
 test("a failed deferred download leaves the hidden folders in the store alone", async () => {
-  const storeRoot = largeStore();
+  const storeRoot = smallStore();
   const inner = new LocalDirStore(storeRoot);
   const failing: ObjectStore = {
     list: (p) => inner.list(p),

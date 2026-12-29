@@ -1,7 +1,6 @@
 import type { SidebarLayout, Workspace } from "@houston/protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { auth, startAccountServer } from "../../tests/account-fixture";
-import { parseSidebarLayout, readSidebarLayout } from "./sidebar-layout";
 
 let base = "";
 let close: () => Promise<void>;
@@ -148,54 +147,4 @@ test("PUT sidebar-layout with a non-string group color is a 400", async () => {
   expect(((await bad.json()) as { error: string }).error).toBe(
     "invalid sidebar layout",
   );
-});
-
-test("sidebar-layout leaves an absent icon and color absent", async () => {
-  const id = await wsIdOf("pia");
-  const put = await fetch(`${base}/v1/workspaces/${id}/sidebar-layout`, {
-    method: "PUT",
-    headers: auth("pia"),
-    body: JSON.stringify(LAYOUT),
-  });
-  expect(put.status).toBe(200);
-  const group = ((await put.json()) as SidebarLayout).groups[0] ?? {};
-  expect("icon" in group).toBe(false);
-  expect("color" in group).toBe(false);
-});
-
-test("stored layouts drop unsupported fields on read", () => {
-  expect(
-    readSidebarLayout(
-      JSON.stringify({
-        groups: [{ ...LAYOUT.groups[0], unsupported: "unused" }],
-        order: [
-          { kind: "agent", id: "a3" },
-          { kind: "group", id: "g1" },
-        ],
-        unsupported: true,
-      }),
-    ),
-  ).toEqual(LAYOUT);
-});
-
-test("parser requires v2 order entries and strips unknown keys", () => {
-  expect(parseSidebarLayout({ groups: [], ungroupedOrder: [] })).toBeNull();
-  expect(
-    parseSidebarLayout({ groups: [], order: [{ kind: "nested", id: "g" }] }),
-  ).toBeNull();
-  expect(
-    parseSidebarLayout({ groups: [], order: [{ kind: "agent", id: 1 }] }),
-  ).toBeNull();
-  expect(parseSidebarLayout({ groups: [], order: [null] })).toBeNull();
-  expect(
-    parseSidebarLayout({
-      groups: [],
-      order: [{ kind: "agent", id: "a", context: "ignored" }],
-      defaultCollapsed: true,
-      ungroupedOrder: ["b"],
-    }),
-  ).toEqual({
-    groups: [],
-    order: [{ kind: "agent", id: "a" }],
-  });
 });

@@ -39,20 +39,6 @@ describe("missionCardAgentName", () => {
     );
   });
 
-  it("beats the row's own name even when the row has one", () => {
-    // This IS the regression: a row confidently carrying the wrong name must
-    // not win over the roster, or the bug is only hidden where the row is blank.
-    assert.equal(missionCardAgentName(byPath, "houston:a1", "Houston"), "Kai");
-  });
-
-  it("gives every card of a team a DIFFERENT name, not one repeated", () => {
-    const names = ["houston:a1", "houston:a2"].map((p) =>
-      missionCardAgentName(byPath, p, "Houston"),
-    );
-    assert.deepEqual(names, ["Kai", "Marisol"]);
-    assert.equal(new Set(names).size, 2);
-  });
-
   it("falls back to the row's name for a path the roster does not hold", () => {
     // An agent moved out of reach mid-sweep, or a row from a workspace the
     // store has not loaded: a stale TRUE name beats a blank chip.

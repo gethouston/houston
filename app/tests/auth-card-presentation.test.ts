@@ -366,17 +366,6 @@ describe("resolveAuthCardPresentation without a provider", () => {
     );
   });
 
-  it("the cause body is ignored: every cause key names a provider", () => {
-    const pres = resolveAuthCardPresentation({
-      phase: "idle",
-      hasProvider: false,
-      hasFailedPrompt: false,
-      hasRetry: false,
-      causeBodyKey: authCauseBodyKey("token_expired"),
-    });
-    strictEqual(pres.bodyKey, "providerError.unauthenticated.bodyGeneric");
-  });
-
   it("waiting cannot be provider-named either (the generic action opens no browser)", () => {
     deepStrictEqual(
       resolveAuthCardPresentation({

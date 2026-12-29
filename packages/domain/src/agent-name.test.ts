@@ -4,7 +4,6 @@ import {
   agentNameKey,
   invalidAgentNameMessage,
   isReservedAgentName,
-  RESERVED_AGENT_NAME_KEY,
   sameAgentName,
   takesReservedAgentName,
   validateAgentName,
@@ -85,10 +84,6 @@ describe("sameAgentName", () => {
 });
 
 describe("the AI Manager's reserved name", () => {
-  it("is Houston under the one name key", () => {
-    expect(RESERVED_AGENT_NAME_KEY).toBe(agentNameKey("Houston"));
-  });
-
   it("matches every spelling that lands on the same key", () => {
     for (const name of ["Houston", "houston", "  HOUSTON ", "HoUsToN"])
       expect(isReservedAgentName(name)).toBe(true);

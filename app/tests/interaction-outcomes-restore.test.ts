@@ -54,19 +54,4 @@ describe("restoring an interaction outcome log (PRODUCT-1902)", () => {
 
     deepStrictEqual(target, createInteractionOutcomes());
   });
-
-  it("restoring an untouched log is exactly a fresh log", () => {
-    const target = walkedOutcomes();
-
-    restoreInteractionOutcomes(target, createInteractionOutcomes());
-
-    deepStrictEqual(target, {
-      connects: new Map(),
-      credentials: new Map(),
-      handsOn: new Map(),
-      credentialModes: new Map(),
-      signin: "pending",
-      signinDeclineText: undefined,
-    });
-  });
 });

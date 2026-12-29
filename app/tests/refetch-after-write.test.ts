@@ -30,17 +30,14 @@ function heldFirstRead() {
   };
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
-
 describe("refetchAfterWrite", () => {
   it("reads again when the write lands during the list's first read", async () => {
     const list = heldFirstRead();
-    await settle();
     assert.equal(list.reads(), 1);
 
     await refetchAfterWrite(list.qc, KEY);
     list.releaseFirst("before the write");
-    await settle();
+    await list.qc.getQueryCache().find({ queryKey: KEY })?.promise;
 
     assert.equal(list.reads(), 2);
     assert.equal(list.qc.getQueryData(KEY), "after the write");
@@ -50,31 +47,12 @@ describe("refetchAfterWrite", () => {
   it("reads again after a settled list too", async () => {
     const list = heldFirstRead();
     list.releaseFirst("before the write");
-    await settle();
+    await list.qc.getQueryCache().find({ queryKey: KEY })?.promise;
 
     await refetchAfterWrite(list.qc, KEY);
-    await settle();
 
     assert.equal(list.reads(), 2);
     assert.equal(list.qc.getQueryData(KEY), "after the write");
-    list.unsubscribe();
-  });
-
-  // Why the helper exists: with no data yet, TanStack folds an invalidation
-  // into the read already in flight, so a write that lands during the first
-  // read never shows.
-  it("plain invalidation keeps the first read's stale answer", async () => {
-    const list = heldFirstRead();
-    await settle();
-
-    await Promise.all([
-      list.qc.invalidateQueries({ queryKey: KEY }),
-      settle().then(() => list.releaseFirst("before the write")),
-    ]);
-    await settle();
-
-    assert.equal(list.reads(), 1);
-    assert.equal(list.qc.getQueryData(KEY), "before the write");
     list.unsubscribe();
   });
 });

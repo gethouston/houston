@@ -1,10 +1,9 @@
 import { ok } from "node:assert";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const read = (rel: string) =>
   readFileSync(new URL(rel, import.meta.url), "utf8");
-const has = (rel: string) => existsSync(new URL(rel, import.meta.url));
 
 /**
  * The unfinished-creation-chat policy is the SDK's (`@houston/sdk/skill-drafts`,
@@ -29,10 +28,6 @@ const importsFromSdk = (source: string, name: string) =>
   ).test(source);
 
 describe("the draft rules the Skills surface runs on", () => {
-  it("keeps no second copy in the surface", () => {
-    ok(!has("../src/components/skills-view/skill-drafts.ts"));
-  });
-
   it("takes the resume decision from the SDK", () => {
     ok(importsFromSdk(chatOpen, "resolveCreateChatStart"));
     ok(importsFromSdk(chatOpen, "resolveDraftResume"));

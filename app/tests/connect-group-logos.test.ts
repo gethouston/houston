@@ -108,11 +108,6 @@ describe("pickConnectLogoIds", () => {
       ["openai-codex", "anthropic", "google"],
     );
   });
-
-  it("has three popular choices per row, one stack's worth", () => {
-    assert.equal(CONNECT_APPS_FALLBACK.length, 3);
-    assert.equal(CONNECT_AI_FALLBACK.length, 3);
-  });
 });
 
 describe("pickConnectAppIds", () => {

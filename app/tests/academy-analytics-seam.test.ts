@@ -99,10 +99,6 @@ describe("analytics.track's seam with the app", () => {
     ok(bail > notify, "track bails out on a missing key before notifying");
   });
 
-  it("re-exports the subscription as part of the analytics API", () => {
-    ok(SOURCE.includes('export { subscribeAnalytics } from "./analytics-bus"'));
-  });
-
   it("declares the Academy lesson events and their property", () => {
     for (const event of [
       "academy_lesson_started",

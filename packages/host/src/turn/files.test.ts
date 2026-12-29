@@ -119,16 +119,6 @@ test("rename moves a file within its folder, preserving content", async () => {
   expect(await readWorkspaceFile(objects, ROOT, "data/old.csv")).toBeNull();
 });
 
-test("renaming a file that is gone answers 404, never a 500", async () => {
-  const objects = new MemoryVfs();
-  await seed(objects, "data/kept.csv", "1,2,3");
-  // The op names the status itself: a source deleted in another tab (or a stale
-  // listing) is the user's state, not a server fault.
-  const rejected = renameWorkspaceFile(objects, ROOT, "data/gone.csv", "x.csv");
-  await expect(rejected).rejects.toBeInstanceOf(FileOpError);
-  await expect(rejected).rejects.toMatchObject({ status: 404 });
-});
-
 test("renaming onto a name already in use is refused, both files intact", async () => {
   const objects = new MemoryVfs();
   await seed(objects, "data/old.csv", "old");

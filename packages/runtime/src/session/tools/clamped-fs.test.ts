@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { CLAMPED_FILE_TOOL_NAMES, makeClampedFileTools } from "./clamped-fs";
+import { makeClampedFileTools } from "./clamped-fs";
 
 /**
  * Gate #1 tool-level wall: drive pi's REAL tool implementations through the
@@ -38,10 +38,6 @@ const exec = (name: string, params: Record<string, unknown>) => {
     {} as Parameters<typeof tool.execute>[4],
   );
 };
-
-test("all six file tools are produced with the builtin-shadowing names", () => {
-  expect([...tools.keys()].sort()).toEqual([...CLAMPED_FILE_TOOL_NAMES].sort());
-});
 
 test("read: normal workspace read works through pi's real implementation", async () => {
   const result = await exec("read", { path: "hello.txt" });

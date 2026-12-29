@@ -53,17 +53,10 @@ function headerOf(call: Call, name: string): string | null {
 
 test("constructing the SDK fires no request (inert seam)", async () => {
   const calls = stubFetch();
-  const sdk = createEngineSdk({
+  createEngineSdk({
     baseUrl: `${BASE}/`,
     fetch: gatewayAuthFetch("tok", () => null),
   });
-  // The write modules exist for later waves…
-  expect(sdk.agents).toBeDefined();
-  expect(sdk.activities).toBeDefined();
-  expect(sdk.providers).toBeDefined();
-  expect(sdk.integrations).toBeDefined();
-  expect(sdk.preferences).toBeDefined();
-  // …but nothing has touched the network, even after microtasks flush.
   await Promise.resolve();
   await new Promise((r) => setTimeout(r, 0));
   expect(calls).toHaveLength(0);

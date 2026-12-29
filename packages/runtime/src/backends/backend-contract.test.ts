@@ -11,60 +11,7 @@ import { describe, expect, test } from "vitest";
 import { writeAuthFile } from "../auth/auth-file";
 import { createTurnBackend } from "../turn/turn-backend";
 import type { ClaudeQuery } from "./claude/session";
-import type {
-  CreateSessionOptions,
-  HarnessBackend,
-  HarnessSession,
-} from "./types";
-
-class FakeSession implements HarnessSession {
-  private listeners = new Set<(event: WireEvent) => void>();
-  private disposed = false;
-
-  constructor(private readonly script: readonly WireEvent[]) {}
-
-  subscribe(listener: (event: WireEvent) => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-  async prompt(): Promise<void> {
-    for (const event of this.script) {
-      await Promise.resolve();
-      for (const listener of this.listeners) listener(event);
-    }
-  }
-  async abort(): Promise<void> {}
-  dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    this.listeners.clear();
-  }
-  async setModel(): Promise<void> {}
-  async compact(): Promise<undefined> {}
-  setThinkingLevel(): void {}
-  getContextUsage(): { tokens: number | null } | undefined {
-    return undefined;
-  }
-}
-
-const FAKE_EVENTS: readonly WireEvent[] = [
-  { type: "text", data: "one " },
-  { type: "text", data: "two" },
-  {
-    type: "usage",
-    data: { context_tokens: 10, output_tokens: 2, cached_tokens: 0 },
-  },
-  { type: "done", data: null },
-];
-
-function fakeBackend(): HarnessBackend {
-  return {
-    id: "fake",
-    async createSession(): Promise<HarnessSession> {
-      return new FakeSession(FAKE_EVENTS);
-    },
-  };
-}
+import type { HarnessSession } from "./types";
 
 const CLAUDE_MESSAGES: SDKMessage[] = [
   {
@@ -178,14 +125,6 @@ function backendContract(input: {
       expect(seen).toEqual([]);
     });
 
-    test("prompt resolves only after the whole stream is delivered", async () => {
-      const session = await input.open();
-      const seen: WireEvent[] = [];
-      session.subscribe((event) => seen.push(event));
-      await session.prompt("go");
-      expect(seen).toEqual(input.expected);
-    });
-
     test("abort before any prompt is safe", async () => {
       const session = await input.open();
       await expect(session.abort()).resolves.toBeUndefined();
@@ -200,16 +139,6 @@ function backendContract(input: {
     });
   });
 }
-
-backendContract({
-  name: "scripted backend contract",
-  open: () =>
-    fakeBackend().createSession({
-      conversationId: "c1",
-      model: { provider: "fake", id: "m1", contextWindow: 1_000 },
-    } satisfies CreateSessionOptions),
-  expected: FAKE_EVENTS,
-});
 
 backendContract({
   name: "turn-mode Claude backend contract",

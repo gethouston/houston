@@ -23,6 +23,7 @@ const cards = (events: WireEvent[]) =>
   events.filter((e) => e.type === "provider_error");
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -63,26 +64,38 @@ test("a provider that answers in time is sent one request", async () => {
 });
 
 test("a deadline of 0 (a custom endpoint) never hedges, however slow, and still reports its first byte", async () => {
+  const started = Promise.withResolvers<void>();
   const slow = async () => {
+    started.resolve();
     await new Promise((r) => setTimeout(r, DEADLINE_MS * 3));
     return fauxAssistantMessage("Slow local model");
   };
   const { faux, session, events, answered } = await hedgedSession([slow], 0);
-  await session.prompt("hello");
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  const prompt = session.prompt("hello");
+  await started.promise;
+  await vi.advanceTimersByTimeAsync(DEADLINE_MS * 3);
+  await prompt;
   expect(text(events)).toBe("Slow local model");
   expect(faux.state.callCount).toBe(1);
   expect(answered).toHaveLength(1);
 });
 
 test("a request pi retries itself at the provider level is never hedged", async () => {
+  const started = Promise.withResolvers<void>();
   const slow = async () => {
+    started.resolve();
     await new Promise((r) => setTimeout(r, DEADLINE_MS * 3));
     return fauxAssistantMessage("After a provider-level retry");
   };
   const { faux, session, events } = await hedgedSession([slow], DEADLINE_MS, {
     retry: { baseDelayMs: 0, provider: { maxRetries: 2 } },
   });
-  await session.prompt("hello");
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  const prompt = session.prompt("hello");
+  await started.promise;
+  await vi.advanceTimersByTimeAsync(DEADLINE_MS * 3);
+  await prompt;
   expect(text(events)).toBe("After a provider-level retry");
   expect(faux.state.callCount).toBe(1);
 });

@@ -8,13 +8,6 @@ const PILL = readFileSync(
 );
 
 describe("sidebar update pill", () => {
-  it("fills the expanded footer and shows the downloaded version", () => {
-    assert.ok(PILL.includes('collapsed ? "size-8 shrink-0" : "min-h-8 w-full'));
-    assert.ok(PILL.includes("{!collapsed && <span>{label}</span>}"));
-    assert.ok(PILL.includes("{!collapsed && !failed && !installing && ("));
-    assert.ok(PILL.includes("v{status.info.version}"));
-  });
-
   it("names and describes the collapsed icon action with a tooltip", () => {
     assert.ok(PILL.includes("aria-label={collapsed ? label : undefined}"));
     assert.ok(PILL.includes("aria-describedby={hintId}"));

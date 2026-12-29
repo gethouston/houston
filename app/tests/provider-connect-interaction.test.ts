@@ -108,8 +108,4 @@ test("a requested provider is named through the gated connect list", () => {
     steps.includes("title: resolveProviderName(step.provider)"),
     "the mapped title uses the gated resolver",
   );
-  ok(
-    !steps.includes('from "../lib/providers"'),
-    "the raw catalog lookup is gone from the step mapper",
-  );
 });

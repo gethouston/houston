@@ -39,51 +39,20 @@ test("a settled world with zero connected providers replaces the composer", () =
   assert.equal(shouldReplaceComposerWithConnectAi(settledEmpty), true);
 });
 
-test("a still-loading provider probe keeps the composer", () => {
-  assert.equal(
-    shouldReplaceComposerWithConnectAi({
-      ...settledEmpty,
-      statusesLoading: true,
-    }),
-    false,
-  );
-});
-
-test("a failed provider probe keeps the composer (it knows nothing, not zero)", () => {
-  assert.equal(
-    shouldReplaceComposerWithConnectAi({
-      ...settledEmpty,
-      statusesError: true,
-    }),
-    false,
-  );
-});
-
-test("a provider still checking keeps the composer", () => {
-  assert.equal(
-    shouldReplaceComposerWithConnectAi({ ...settledEmpty, checkingCount: 1 }),
-    false,
-  );
-});
-
-test("an unhydrated provider catalog keeps the composer", () => {
-  assert.equal(
-    shouldReplaceComposerWithConnectAi({
-      ...settledEmpty,
-      catalogReady: false,
-    }),
-    false,
-  );
-});
-
-test("capabilities still loading keeps the composer", () => {
-  assert.equal(
-    shouldReplaceComposerWithConnectAi({
-      ...settledEmpty,
-      capabilitiesLoaded: false,
-    }),
-    false,
-  );
+test("an uncertain provider or capability signal keeps the composer", () => {
+  for (const signal of [
+    { statusesLoading: true },
+    { statusesError: true },
+    { checkingCount: 1 },
+    { catalogReady: false },
+    { capabilitiesLoaded: false },
+  ]) {
+    assert.equal(
+      shouldReplaceComposerWithConnectAi({ ...settledEmpty, ...signal }),
+      false,
+      JSON.stringify(signal),
+    );
+  }
 });
 
 test("one connected provider keeps the composer", () => {

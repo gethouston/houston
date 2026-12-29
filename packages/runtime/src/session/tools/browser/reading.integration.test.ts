@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import type { ExtensionToolContext } from "@earendil-works/pi-coding-agent";
 import { afterAll, describe, expect, test } from "vitest";
 import type { BrowserParams } from "./actions";
@@ -170,22 +171,53 @@ describe.skipIf(!available)(
       expect(next.text).toContain("Page: Story");
     });
 
-    test("a page that hangs after loading fails the next look at the deadline, and closing still finishes", async () => {
+    test("a page that hangs after loading fails the next look at the deadline, and closing still finishes", async ({
+      onTestFinished,
+    }) => {
+      let start = Promise.withResolvers<void>();
+      let frozen = Promise.withResolvers<void>();
+      const fixture = createServer(async (req, res) => {
+        if (req.url === "/start") {
+          await start.promise;
+          res.end();
+        } else if (req.url === "/frozen") {
+          frozen.resolve();
+          res.end();
+        } else {
+          res.writeHead(200, { "content-type": "text/html" });
+          res.end(`<title>Later</title><p>Ready</p><script>
+            fetch("/start").then(() => {
+              navigator.sendBeacon("/frozen");
+              for (;;) {}
+            });
+          </script>`);
+        }
+      });
+      const url = `http://${SITE_HOST}:${await listen(fixture)}/freeze-later`;
+      onTestFinished(() => {
+        start.resolve();
+        fixture.closeAllConnections();
+        fixture.close();
+      });
       const browse = tool(agentWorkspace(), newPool({ deadlineMs: 3_000 }));
       const opened = await browse({
         action: "open",
-        url: `${origin}/freeze-later`,
+        url,
       });
       expect(opened.text).toContain("Ready");
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      start.resolve();
+      await frozen.promise;
       const look = await browse({ action: "snapshot" });
       expect(look.text).toContain("ERROR page_unresponsive");
+      start = Promise.withResolvers<void>();
+      frozen = Promise.withResolvers<void>();
       const again = await browse({
         action: "open",
-        url: `${origin}/freeze-later`,
+        url,
       });
       expect(again.details.ok).toBe(true);
-      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      start.resolve();
+      await frozen.promise;
       const started = Date.now();
       const closed = await browse({ action: "close" });
       expect(closed.text).toContain("may not be saved");

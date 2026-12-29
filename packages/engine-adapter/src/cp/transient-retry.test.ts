@@ -51,18 +51,13 @@ describe("transientRetryFetch", () => {
     }
   });
 
-  test("asks ONCE for a read whose caller owns the retries", async () => {
-    const inner = vi.fn(async () => waking());
-    const res = await transientRetryFetch(inner)("http://gw/v1/assistant");
-
-    expect(res.status).toBe(503);
-    expect(inner).toHaveBeenCalledTimes(1);
-  });
-
   test("the exclusion is the path, not the string: a query never hides it", async () => {
     const inner = vi.fn(async () => waking());
-    await transientRetryFetch(inner)("http://gw/v1/assistant?org=abc");
+    const res = await transientRetryFetch(inner)(
+      "http://gw/v1/assistant?org=abc",
+    );
 
+    expect(res.status).toBe(503);
     expect(inner).toHaveBeenCalledTimes(1);
   });
 

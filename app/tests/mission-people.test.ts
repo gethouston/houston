@@ -173,13 +173,6 @@ describe("missionMatchesMe", () => {
     strictEqual(missionMatchesMe(undefined, "me"), true);
     strictEqual(missionMatchesMe([], "me"), true);
   });
-
-  it("is strictly wider than missionMatchesPerson, only for unattributed work", () => {
-    // The two rules must not be confused: the filter-by-person control stays
-    // strict, so a named teammate never picks up unstamped missions.
-    strictEqual(missionMatchesPerson(undefined, "me"), false);
-    strictEqual(missionMatchesPerson([], "me"), false);
-  });
 });
 
 describe("distinctBoardPeople", () => {

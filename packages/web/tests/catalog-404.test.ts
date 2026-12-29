@@ -39,11 +39,11 @@ function stubFetch(response: Response): string[] {
 
 const CFG = { baseUrl: "https://host.example", token: "t" };
 
-test("getCatalog() hits /v1/catalog on the host meta surface", async () => {
-  const calls = stubFetch(json(200, [{ id: "anthropic", models: [] }]));
+test("getCatalog() hits /v1/catalog and returns a 200 catalog verbatim, an empty array included", async () => {
+  const calls = stubFetch(json(200, []));
   const client = new HoustonClient({ ...CFG });
 
-  await client.getCatalog();
+  await expect(client.getCatalog()).resolves.toEqual([]);
 
   expect(calls).toEqual(["https://host.example/v1/catalog"]);
 });
@@ -64,11 +64,4 @@ test("getCatalog() throws HoustonEngineError on a 500", async () => {
   const client = new HoustonClient({ ...CFG });
 
   await expect(client.getCatalog()).rejects.toThrow("boom (engine error 500)");
-});
-
-test("getCatalog() returns a 200 catalog verbatim (an empty array is valid, not an error)", async () => {
-  stubFetch(json(200, []));
-  const client = new HoustonClient({ ...CFG });
-
-  await expect(client.getCatalog()).resolves.toEqual([]);
 });

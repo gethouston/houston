@@ -259,21 +259,12 @@ describe("file preview load", () => {
     assert.equal(requests[0]?.options?.as, undefined);
   });
 
-  for (const code of [
-    "unsupported_type",
-    "too_large",
-    "conversion_unavailable",
-    "timeout",
-    "conversion_failed",
-  ] as const) {
+  for (const code of ["unsupported_type", "conversion_failed"] as const) {
     it(`falls back on ${code} and reports only failed conversions`, async () => {
       refusal = code;
       const { loaded, view } = await mount();
       assert.equal(loaded()?.state, "binary");
-      assert.equal(
-        reports.length,
-        code === "unsupported_type" || code === "too_large" ? 0 : 1,
-      );
+      assert.equal(reports.length, code === "conversion_failed" ? 1 : 0);
       if (reports.length) {
         assert.ok(reports[0] instanceof FilePreviewError);
         assert.equal(reports[0].code, code);

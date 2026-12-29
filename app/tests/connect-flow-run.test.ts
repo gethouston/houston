@@ -5,7 +5,6 @@ import type { FlowEntry } from "../src/components/integrations/connect-flow-regi
 import {
   CONNECT_SUCCESS_DWELL_MS,
   type ConnectRunDeps,
-  noticeFor,
   runConnectFlow,
 } from "../src/components/integrations/connect-flow-run.ts";
 import type { PollOutcome } from "../src/components/integrations/model.ts";
@@ -72,29 +71,6 @@ function harness(
   };
   return { deps, entry, events };
 }
-
-describe("runConnectFlow — phase order", () => {
-  it("stays on 'starting' until the browser is actually opened", async () => {
-    const { deps, events } = harness();
-    await runConnectFlow("slack", deps);
-    // The gate that matters: `waiting` (whose copy claims the app was opened in
-    // the browser) may only be published AFTER openUrl resolves.
-    const opening = events.indexOf("step:slack=starting");
-    const opened = events.indexOf("open");
-    const waiting = events.indexOf("step:slack=waiting");
-    strictEqual(opening < opened, true, "starting precedes the browser hop");
-    strictEqual(opened < waiting, true, "waiting only after the browser opens");
-  });
-
-  it("clears any stale outcome before publishing the new phase", async () => {
-    const { deps, events } = harness();
-    await runConnectFlow("slack", deps);
-    deepStrictEqual(events.slice(0, 2), [
-      "notice:slack=null",
-      "step:slack=starting",
-    ]);
-  });
-});
 
 describe("runConnectFlow — outcomes", () => {
   it("records the minted connection id on the entry so a disconnect can find the poll", async () => {
@@ -208,12 +184,6 @@ describe("runConnectFlow — outcomes", () => {
     strictEqual(events.includes("report:integrations.connectFlow.focus"), true);
   });
 
-  it("maps every settled outcome to the notice its row shows", () => {
-    strictEqual(noticeFor("active"), "connected");
-    strictEqual(noticeFor("timeout"), "stopped");
-    strictEqual(noticeFor("error"), "failed");
-  });
-
   it("a cancel is silent: no notice, no toast, still refreshes and releases", async () => {
     const { deps, entry, events } = harness({ statuses: ["pending"] });
     entry.cancelled = true;
@@ -274,22 +244,13 @@ describe("runConnectFlow — engine failures", () => {
       mintLink: () => Promise.reject(new Error("boom")),
     });
     strictEqual(await runConnectFlow("slack", deps), null);
+    strictEqual(events.includes("notice:slack=failed"), true);
     strictEqual(events.includes("release:slack"), true);
     strictEqual(
       events.filter((e) => e === "step:slack=null").length >= 1,
       true,
       "the live phase is always cleared",
     );
-  });
-
-  it("leaves a 'failed' notice on the row so the death is explained, not blank", async () => {
-    // call() toasts the engine failure, but the row the user pressed must not
-    // simply empty out: it says the same thing a provider rejection says.
-    const { deps, events } = harness({
-      mintLink: () => Promise.reject(new Error("boom")),
-    });
-    await runConnectFlow("slack", deps);
-    strictEqual(events.includes("notice:slack=failed"), true);
   });
 
   it("a broken refresh is REPORTED, never mistaken for a failed connect", async () => {

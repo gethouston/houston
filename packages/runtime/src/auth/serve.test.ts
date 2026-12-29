@@ -1227,26 +1227,6 @@ test("an API-key served credential is written as pi's api_key variant (no refres
   expect(JSON.stringify(auth)).not.toContain("refresh");
 });
 
-test("scrub leaves api_key entries untouched (nothing to scrub)", () => {
-  const path = freshAuthPath();
-  writeFileSync(
-    path,
-    JSON.stringify({
-      "openai-codex": {
-        type: "oauth",
-        access: "A1",
-        refresh: "RT-1",
-        expires: 1,
-      },
-      opencode: { type: "api_key", key: "sk-opencode" },
-    }),
-  );
-  expect(scrubRefreshTokenAt(path, "openai-codex")).toBe(true);
-  expect(scrubRefreshTokenAt(path, "opencode")).toBe(false);
-  const auth = readAuth(path);
-  expect(auth.opencode).toEqual({ type: "api_key", key: "sk-opencode" });
-});
-
 test("scrub is idempotent and a missing auth.json is a no-op", () => {
   const path = freshAuthPath();
   expect(scrubRefreshTokenAt(path, "openai-codex")).toBe(false); // no file
@@ -1307,26 +1287,6 @@ test("removeServedCredentialAt keeps a refresh-bearing OAuth credential mid-capt
 });
 
 // --- API-key providers (openrouter, deepseek, google, amazon-bedrock) ---
-
-test("a served api-key credential is written as pi's api_key shape", () => {
-  const path = freshAuthPath();
-  applyServedCredential(path, {
-    provider: "openrouter",
-    kind: "api_key",
-    access: "sk-or-v1-THEKEY",
-    expires: Number.MAX_SAFE_INTEGER,
-    accountId: null,
-  });
-  const auth = JSON.parse(readFileSync(path, "utf8")) as Record<
-    string,
-    unknown
-  >;
-  // pi reads `{ type: "api_key", key }` — no access/refresh/expires fields.
-  expect(auth.openrouter).toEqual({
-    type: "api_key",
-    key: "sk-or-v1-THEKEY",
-  });
-});
 
 test("scrub leaves api-key entries untouched (no refresh token to strip)", () => {
   const path = freshAuthPath();

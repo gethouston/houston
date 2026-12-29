@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { memberRoutinesSchema } from "./member-routines";
 
 const routine = {
@@ -10,37 +10,16 @@ const routine = {
   enabled: true,
 };
 
-describe("memberRoutinesSchema", () => {
-  test("parses the gateway answer, untitled and paused routines included", () => {
-    const body = {
-      routines: [
-        routine,
-        {
-          ...routine,
-          routineId: "inbox",
-          name: "",
-          kind: "trigger",
-          enabled: false,
-        },
-      ],
-    };
-    expect(memberRoutinesSchema.parse(body)).toEqual(body);
-  });
-
-  test("parses the empty answer", () => {
-    expect(memberRoutinesSchema.parse({ routines: [] })).toEqual({
-      routines: [],
-    });
-  });
-
-  test.each([
-    ["an unknown kind", { routines: [{ ...routine, kind: "cron" }] }],
-    ["a missing list", {}],
-    [
-      "a missing enabled flag",
-      { routines: [{ ...routine, enabled: undefined }] },
-    ],
-  ])("refuses %s", (_label, body) => {
-    expect(memberRoutinesSchema.safeParse(body).success).toBe(false);
-  });
+// The only check on how strict the gateway answer shape is: the SDK test's
+// body is wrong in many fields at once, so it would still pass if one of
+// these became optional.
+test.each([
+  ["an unknown kind", { routines: [{ ...routine, kind: "cron" }] }],
+  ["a missing list", {}],
+  [
+    "a missing enabled flag",
+    { routines: [{ ...routine, enabled: undefined }] },
+  ],
+])("memberRoutinesSchema refuses %s", (_label, body) => {
+  expect(memberRoutinesSchema.safeParse(body).success).toBe(false);
 });

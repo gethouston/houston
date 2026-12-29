@@ -182,17 +182,6 @@ describe("resolvePendingActivitySelection", () => {
       null,
     );
   });
-
-  it("returns null when nothing is pending", () => {
-    strictEqual(
-      resolvePendingActivitySelection({
-        pendingActivityId: null,
-        selectedId: null,
-        missionPanelOpen: false,
-      }),
-      null,
-    );
-  });
 });
 
 describe("shouldArmNotificationNav", () => {

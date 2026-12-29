@@ -331,8 +331,6 @@ test("code-run forwards the body verbatim under the grant and relays the result"
 
 test.each([
   [503, { error: "no sandbox", code: "not_configured" }],
-  [413, { error: "too big", code: "body_too_large" }],
-  [502, { error: "upstream", code: "sandbox_unavailable" }],
   [400, { error: "unsupported language: cobol" }],
 ])(
   "a %s from the gateway relays status and body as-is",

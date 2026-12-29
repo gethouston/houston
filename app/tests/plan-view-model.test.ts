@@ -361,6 +361,5 @@ test("offer copy carries no deadline or launch dates", () => {
       "announcementGiftBody",
     ] as const)
       assert.doesNotMatch(json[key] ?? "", /\{\{(date|from|until)\}\}/);
-    assert.equal(json.offerEnds, undefined);
   }
 });

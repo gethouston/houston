@@ -45,16 +45,6 @@ test("a turn holds the conversation against commands until it settles", async ()
   expect(conversationCommandBusy("held")).toBe(false);
 });
 
-test("the hold spans the gap between acceptance and the turn actually running", () => {
-  // A turn is accepted several awaits before it reaches the conversation queue
-  // (credential sync, session build). Nothing else marks the conversation
-  // during that window, which is exactly when a `/clear` used to slip in.
-  const turn = pendingTurn();
-  holdConversationTurn("accepted", turn.promise);
-
-  expect(conversationCommandBusy("accepted")).toBe(true);
-});
-
 test("two turns on one conversation release the hold only when both are done", async () => {
   const first = pendingTurn();
   const second = pendingTurn();

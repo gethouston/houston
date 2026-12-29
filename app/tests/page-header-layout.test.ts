@@ -3,7 +3,6 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 import {
-  HEADER_HEIGHT,
   headerCollapsesTabs,
   headerHoldsTools,
   headerMode,
@@ -48,10 +47,6 @@ describe("header mode semantics", () => {
   it("collapses the phone cluster below the strip's one-row width", () => {
     assert.equal(headerCollapsesTabs("stacked", true), true);
     assert.equal(headerCollapsesTabs("full", true), false);
-  });
-
-  it("declares the strip height once", () => {
-    assert.equal(HEADER_HEIGHT, "h-12");
   });
 });
 
@@ -109,7 +104,6 @@ describe("the page header's back slot", () => {
   const read = (rel: string) =>
     readFileSync(new URL(rel, import.meta.url), "utf8");
   const header = read("../src/components/shell/page-header/page-header.tsx");
-  const control = read("../src/components/shell/back-control.tsx");
 
   it("leads the strip, before the identity cluster", () => {
     assert.match(
@@ -118,23 +112,12 @@ describe("the page header's back slot", () => {
     );
   });
 
-  it("is optional, so an undrilled page is unchanged", () => {
-    assert.match(header, /back\?: BackTarget;/);
-  });
-
   it("shares ONE control with the back bar, so the two cannot drift", () => {
     assert.match(
       read("../src/components/shell/back-bar-screen.tsx"),
       /import \{ BackControl \} from "\.\/back-control";/,
     );
     assert.match(header, /import \{ BackControl, type BackTarget \}/);
-  });
-
-  it("keeps the chip inside the strip's height, and on screen", () => {
-    // 40px stands in the 48px strip; `shrink-0` keeps the way back from being
-    // squeezed out by the cluster scrolling beside it.
-    assert.match(control, /default:\s+"size-10 /);
-    assert.match(control, /inline-flex shrink-0/);
   });
 });
 

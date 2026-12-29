@@ -181,9 +181,6 @@ describe("routines tab model — latestRunByRoutine", () => {
 
   it("returns an empty map when runs are absent", () => {
     deepStrictEqual(latestRunByRoutine(undefined), {});
-  });
-
-  it("returns an empty map for an empty run list", () => {
     deepStrictEqual(latestRunByRoutine([]), {});
   });
 

@@ -39,19 +39,6 @@ describe("browseCatalog (new module)", () => {
     );
   });
 
-  it("keeps every app when `connected` is empty, still sorted alphabetically", () => {
-    const result = browseCatalog({
-      catalog: CATALOG,
-      query: "",
-      category: "all",
-      connected: new Set(),
-    });
-    deepStrictEqual(
-      result.map((t) => t.slug),
-      ["gmail", "googlecalendar", "notion", "serpapi", "slack"],
-    );
-  });
-
   it("sorts case-insensitively by name (mixed-case + out-of-order input)", () => {
     const mixed: IntegrationToolkit[] = [
       tk("z", "Zoom"),
