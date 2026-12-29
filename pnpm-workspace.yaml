@@ -77,11 +77,9 @@ overrides:
   # Drop when @firebase/firestore requires re2js >=2.8.7.
   "re2js@<2.8.7": "2.8.7"
   # Mobile assets pull css-select 4 through node-html-parser; css-what 8 retains its parser API.
+  # css-what 8 is ESM-only; CommonJS loading needs Node >=22.12.0.
   # Drop when css-select requires css-what >=8.1.0.
-  "css-select>css-what": "8.1.0"
-  # hast-util-from-html and hast-util-raw retain their parser and tokenizer APIs in parse5 8.
-  # Drop when both parents require parse5 >=8.1.1.
-  "parse5@>=7 <8.1.1": "8.1.1"
+  "css-select@4>css-what": "8.1.0"
 patchedDependencies:
   '@earendil-works/pi-ai@1.9.1': patches/@earendil-works__pi-ai@1.9.1.patch
   '@executor-js/sdk@1.5.37': patches/@executor-js__sdk@1.5.37.patch
