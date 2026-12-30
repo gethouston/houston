@@ -68,9 +68,9 @@ overrides:
   "@executor-js/plugin-mcp>zod": "4.6.7"
   "sharp@<0.35.5": "0.35.5"
   # @capacitor/assets lists @capacitor/cli 5.7.8, whose template extraction expects tar 6's default
-  # export; assets never calls it. CLI 8 awaits extract({ file, cwd }), also supported by tar 8.1.6.
-  # Drop when both CLI parents require tar >=8.1.6.
-  "tar@<8.1.6": "8.1.6"
+  # export; assets never calls it. CLI 8 awaits extract({ file, cwd }), also supported by tar 8.1.9.
+  # Drop when both CLI parents require tar >=8.1.9.
+  "tar@<8.1.9": "8.1.9"
   "uuid@<11.1.1": "11.1.1"
   "@grpc/grpc-js@<1.13.6": "^1.14.6"
   "fflate@<0.4.9": "0.4.9"
