@@ -21,6 +21,7 @@
     "nunjucks": "^3.2.4"
   },
   "overrides": {
+    "js-yaml@>=4 <4.3.3": "4.3.3",
     "satori": {
       "fflate": "0.7.5"
     }
